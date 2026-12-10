@@ -7,6 +7,11 @@ from pydantic import BaseModel
 
 DEFAULT_MODEL = "claude-opus-5-5"
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+NUMBER_WORD = re.compile(
+    r"\b(?:(?:zwei|drei|vier|fünf|zehn)(?:mal|fach\w*)?|sechs|sieben|neun|zwanzig|hundert|tausend|"
+    r"hälfte|drittel|viertel|doppelt\w*)\b",
+    re.IGNORECASE,
+)
 
 
 def model_name() -> str:
@@ -22,7 +27,7 @@ def numbers_in(text: str) -> set[str]:
 
 
 def only_known_numbers(texts: Iterable[str], allowed: set[str]) -> bool:
-    return all(numbers_in(text) <= allowed for text in texts)
+    return all(numbers_in(text) <= allowed and not NUMBER_WORD.search(text) for text in texts)
 
 
 def ask[Out: BaseModel](system: str, prompt: str, schema: type[Out]) -> Out | None:

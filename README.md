@@ -11,7 +11,7 @@ Built on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpar
 1. Click **Demo laden**. The lowest bid (Bieter D) is 23.0 % below the next one. The alert turns red.
 2. Bieter D is also 24,9 % below the town's own cost estimate, and Bieter C 24,9 % above it: an outside reference, not just the bids compared with each other.
 3. The Preisspiegel shows red cells (1-cent and 1-euro prices) and orange cells (disposal and day-work items at about three times the usual price). The cost-shift box links them: 30.489,69 € missing on site setup, 211.390,80 € extra on items whose quantities tend to grow.
-4. On the right, Claude has read the tender: "Floor-Flex" tiles and "Faserzement" in a 1972 school point to asbestos, but the tender has no TRGS 519 item. Each finding quotes the tender line.
+4. On the right, Claude has read the tender: "Floor-Flex" tiles and "Faserzement" in a 1972 school point to asbestos, and old mineral-fibre ceilings to KMF, but the tender has no TRGS 519 item. Each finding quotes the tender line.
 5. Confirm the flags, click **Entwurf erstellen**, and the draft letter appears with its legal sources. It names only Bieter D's own prices (bids are secret, § 14 Abs. 8 VOB/A) and asks whether the missing costs sit in other items.
 
 All data is synthetic, and all bidders are fictional.
@@ -60,7 +60,7 @@ cd frontend && corepack pnpm exec oxlint --type-aware --type-check && corepack p
 
 Rules we kept:
 
-- **Claude never does arithmetic.** Every number comes from code. If Claude's text contains a number that is not in the facts we sent, it is thrown away and a fixed text block is used instead.
+- **Claude never does arithmetic.** Every number comes from code. If Claude's text contains a number that is not in the facts we sent (or a number written as a word, like "dreimal"), it is thrown away and a fixed text block is used instead.
 - **Every claim has a source.** A risk is only shown if Claude's quote appears word for word in that tender item. Every legal citation links to its source.
 - **Draft only.** Nothing is sent. The letter is marked ENTWURF.
 - **No personal data goes to the API.** Bidders are sent as IDs; the data is synthetic.
