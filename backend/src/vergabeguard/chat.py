@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
@@ -6,21 +7,21 @@ from pydantic import BaseModel, Field
 
 from vergabeguard import fmt
 from vergabeguard.claude_ai import ask, is_configured, numbers_in, only_known_numbers
+from vergabeguard.history import REVIEW_DELAY_COUNT, REVIEW_DELAY_DAYS, REVIEW_OVERRUN_PCT, BidderHistory
 from vergabeguard.law import load_law
-from vergabeguard.review import Risk, Source, flag_facts
-from vergabeguard.scoring import Analysis
+from vergabeguard.review import Explanation, Risk, Source, flag_facts
+from vergabeguard.scoring import (
+    DUMPING_ABSOLUTE,
+    DUMPING_RATIO,
+    ESTIMATE_GAP,
+    MARKUP_RATIO,
+    REVIEW_GAP_AMBER,
+    REVIEW_GAP_RED,
+    Analysis,
+)
 
 MAX_QUESTION_CHARS = 1000
 MAX_HISTORY_TURNS = 6
-WORK_LOG = (
-    "1. Preisspiegel berechnet: alle Angebote je Position nebeneinander, Summen und Rangfolge (Code).",
-    "2. Preis-Hinweise gesetzt: Einheitspreise mit dem mittleren Angebot (Median) und der Kostenschätzung "
-    "verglichen, auffällig niedrige und hohe Preise markiert (Code).",
-    "3. Mögliche Kostenverschiebung je Bieter erkannt: niedrige und hohe Positionen desselben Bieters (Code).",
-    "4. Leistungsverzeichnis auf Schadstoffrisiken gelesen, jede Fundstelle wörtlich zitiert "
-    "(Claude, vom Code geprüft).",
-    "5. Rechtsgrundlagen für das Aufklärungsschreiben bereitgestellt (geprüfte Auszüge).",
-)
 
 
 class ChatStatus(StrEnum):
@@ -51,6 +52,69 @@ class ChatAnswer:
     sources: tuple[Source, ...]
 
 
+@dataclass(frozen=True)
+class ReviewTrail:
+    explanations: Sequence[Explanation] = ()
+    histories: Sequence[BidderHistory] = ()
+
+
+def review_rules() -> list[str]:
+    return [
+        f"Warnstufe: gelb ab {fmt.pct(REVIEW_GAP_AMBER)} % Abstand des günstigsten Angebots zum zweiten, "
+        f"rot über {fmt.pct(REVIEW_GAP_RED)} %.",
+        f"Preis zu niedrig: Einheitspreis höchstens {fmt.eur(DUMPING_ABSOLUTE)} EUR oder unter "
+        f"{fmt.pct(DUMPING_RATIO * 100)} % des Vergleichspreises.",
+        f"Preis zu hoch: Einheitspreis über {fmt.pct(MARKUP_RATIO * 100)} % des Vergleichspreises.",
+        "Vergleichspreise: das mittlere Angebot (Median aller Bieter, ab drei Preisen je Position) und die "
+        "Kostenschätzung der Vergabestelle, wenn vorhanden. Jeder Hinweis nennt, welcher Vergleich ihn ausgelöst hat.",
+        f"Gesamtsumme mehr als {fmt.pct(ESTIMATE_GAP)} % unter oder über der Kostenschätzung wird markiert.",
+        "Kostenverschiebung: derselbe Bieter hat zu niedrige und zu hohe Preise. Das ist eine Frage an den Bieter.",
+        "Schadstoffrisiko: ein Material im LV-Text kann Schadstoffe enthalten, und das LV hat keine Position nach "
+        "TRGS 519 oder zur Schadstoffsanierung.",
+        f"Erfahrungsregister (§ 16b VOB/A): Prüfhinweis ab durchschnittlich {fmt.pct(REVIEW_OVERRUN_PCT)} % "
+        f"Kostenüberschreitung, ab {REVIEW_DELAY_COUNT} verspäteten Projekten oder ab durchschnittlich "
+        f"{REVIEW_DELAY_DAYS} Tagen Verzug; kein automatischer Ausschluss.",
+        "Alle Schwellen sind eigene Prüfauslöser der Vergabestelle, keine gesetzlichen Grenzen.",
+    ]
+
+
+def work_log(analysis: Analysis, risks: Sequence[Risk], trail: ReviewTrail) -> list[str]:
+    by_claude = sum(1 for e in trail.explanations if e.by_claude)
+    risk_source = "Claude, Zitate vom Code wörtlich geprüft" if any(r.by_claude for r in risks) else "Stichwortregel"
+    reference = (
+        "mittleres Angebot und Kostenschätzung"
+        if analysis.estimate_total is not None
+        else "mittleres Angebot (keine Kostenschätzung hochgeladen)"
+    )
+    steps = [
+        f"Preisspiegel berechnet: {len(analysis.bids)} Angebote je Position nebeneinander, Summen und Rangfolge "
+        "(Code).",
+        f"Preis-Hinweise gesetzt mit Vergleich gegen {reference}: {len(analysis.flags)} Hinweise (Code).",
+        f"Kostenverschiebungen je Bieter geprüft: {len(analysis.cost_shifts)} gefunden (Code).",
+        f"Leistungsverzeichnis auf Schadstoffrisiken gelesen ({risk_source}): {len(risks)} Risiken.",
+        f"Erklärungen zu den Hinweisen: {by_claude} von Claude (Zahlen vom Code geprüft), "
+        f"{len(trail.explanations) - by_claude} aus Textbausteinen.",
+        f"Erfahrungsregister für {len(trail.histories)} Bieter ausgewertet (Code).",
+        "Rechtsgrundlagen für das Aufklärungsschreiben bereitgestellt (geprüfte Auszüge).",
+    ]
+    return [f"{index}. {step}" for index, step in enumerate(steps, start=1)]
+
+
+def _history_lines(histories: Sequence[BidderHistory]) -> list[str]:
+    lines = []
+    for entry in histories:
+        overrun = (
+            f", Kostenüberschreitung im Schnitt {fmt.pct(entry.avg_overrun_pct)} %"
+            if entry.avg_overrun_pct is not None
+            else ""
+        )
+        lines.append(
+            f"{entry.bidder_id}: {entry.project_count} Vorprojekte{overrun}, {entry.delayed_count} verspätet, "
+            f"Verzug im Schnitt {entry.avg_delay_days} Tage, Status {entry.status}"
+        )
+    return lines
+
+
 def _bid_lines(analysis: Analysis) -> list[str]:
     lines = []
     for bid in sorted(analysis.bids, key=lambda b: b.rank):
@@ -79,12 +143,14 @@ def _lv_sources(analysis: Analysis, risks: list[Risk]) -> dict[str, Source]:
     return sources
 
 
-def case_facts(analysis: Analysis, risks: list[Risk]) -> str:
+def case_facts(analysis: Analysis, risks: list[Risk], trail: ReviewTrail | None = None) -> str:
+    trail = trail or ReviewTrail()
     law = load_law()
     estimate = f"{fmt.eur(analysis.estimate_total)} EUR" if analysis.estimate_total is not None else "keine"
     sections = [
         f"Projekt: {analysis.project_name}",
-        "Bisherige Arbeitsschritte:\n" + "\n".join(WORK_LOG),
+        "Prüfregeln (danach wurde markiert):\n" + "\n".join(review_rules()),
+        "Bisherige Arbeitsschritte (aus dem Ergebnis dieses Vorgangs):\n" + "\n".join(work_log(analysis, risks, trail)),
         "Angebote (Bieter nur als ID):\n" + "\n".join(_bid_lines(analysis)),
         f"Kostenschätzung der Vergabestelle gesamt: {estimate}",
         f"Abstand günstigstes zu zweitem Angebot: {fmt.pct(analysis.gap_lowest_to_second_pct)} %, "
@@ -93,6 +159,7 @@ def case_facts(analysis: Analysis, risks: list[Risk]) -> str:
         "Mögliche Kostenverschiebungen:\n" + ("\n".join(_shift_lines(analysis)) or "keine"),
         "Schadstoffrisiken im LV:\n"
         + ("\n".join(f"OZ {r.oz}: {r.finding} Fehlt: {r.missing} Zitat: {r.source.quote}" for r in risks) or "keine"),
+        "Erfahrungsregister (Bieter nur als ID):\n" + ("\n".join(_history_lines(trail.histories)) or "keine Einträge"),
         "Rechtsgrundlagen:\n" + "\n".join(f"{s.id} | {s.cite} | {s.title}: {s.quote}" for s in law.sources),
     ]
     return "\n\n".join(sections)
@@ -117,13 +184,16 @@ def _resolve_sources(refs: list[str], analysis: Analysis, risks: list[Risk]) -> 
     return tuple(resolved)
 
 
-def answer_question(analysis: Analysis, risks: list[Risk], request: ChatRequest) -> ChatAnswer:
+def answer_question(
+    analysis: Analysis, risks: list[Risk], request: ChatRequest, trail: ReviewTrail | None = None
+) -> ChatAnswer:
     if not is_configured():
         return ChatAnswer(ChatStatus.OFFLINE, "", ())
-    facts = case_facts(analysis, risks)
+    facts = case_facts(analysis, risks, trail)
     result = ask(
         "Du bist der Prüfassistent einer kommunalen Vergabestelle und hast die unten genannten Arbeitsschritte "
-        "für diesen Vorgang erledigt. Beantworte Fragen des Sachbearbeiters nur anhand der Fakten. "
+        "für diesen Vorgang erledigt. Die Prüfregeln sagen, nach welchen Schwellen du markiert hast: "
+        "erkläre damit, warum etwas markiert wurde. Beantworte Fragen des Sachbearbeiters nur anhand der Fakten. "
         "Antworte in der Sprache der Frage, knapp, höchstens fünf Sätze. Verwende nur Zahlen, die wörtlich in "
         "den Fakten stehen, im selben deutschen Format (Komma als Dezimalzeichen); rechne nichts selbst aus, "
         "keine Zahlwörter. Steht die Antwort nicht in den Fakten, "

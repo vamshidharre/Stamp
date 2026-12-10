@@ -218,7 +218,7 @@ export const en: Messages = {
   chat: {
     title: "Ask the review assistant",
     intro:
-      "Claude knows the steps already done for this case: price comparison, price flags, hazardous-material risks and the legal sources. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
+      "The review assistant knows this case's review rules and steps: price comparison, price flags, hazardous-material risks, project history and the legal sources. The code answers the suggested questions; Claude answers your own. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
     label: "Question about this case",
     placeholder: "e.g. Why is the cheapest bid suspicious?",
     send: "Ask",
@@ -227,6 +227,32 @@ export const en: Messages = {
     unverified: "The answer could not be checked against the computed facts, so it is not shown. Please ask differently.",
     failed: "The question could not be sent. Is the backend running?",
     byClaude: "Answer by Claude; numbers and sources checked by the code",
+    sources: "Sources",
+    suggested: "Suggested questions",
+    byCode: "Answer computed by code from the review results",
+    noKey: "Your own questions need a Claude API key. The suggested questions work without one.",
+    questions: {
+      alert: "Why this alert level?",
+      flags: "Which prices look suspicious?",
+      shift: "Is there a cost shift?",
+      risks: "Which hazardous-material jobs are missing?",
+      history: "What does the project history show?",
+    },
+    fixed: {
+      alert: (bidder: string, gap: string, headline: string) =>
+        `${bidder} is ${gap} below the second-cheapest bid: ${headline}. Amber from 10 %, red above 20 % gap. These are our own review triggers, not legal limits; for unusually low bids the VOB/A requires an explanation.`,
+      flags: (bidder: string, low: number, high: number) =>
+        `${bidder}: ${low} prices too low, ${high} too high. Too low means 1.00 € or less, or below 25 % of the reference price; too high means above 200 %. The reference is the middle bid and, if uploaded, the cost estimate.`,
+      shift: (bidder: string, lowItems: string, shortfall: string, highItems: string, surplus: string) =>
+        `${bidder} is too low on item ${lowItems} (${shortfall} missing) and too high on item ${highItems} (${surplus} extra). The costs may have been shifted. This is a question to the bidder, not an accusation.`,
+      noShift: (bidder: string) => `No cost shift was found for ${bidder}.`,
+      risks: (count: number, items: string) =>
+        `${count} items name material that may contain hazardous substances (item ${items}), and the tender has no removal job under TRGS 519. That usually comes back as a costly extra order.`,
+      noRisks: "No uncovered hazardous-material risks were found in the tender.",
+      history: (bidders: string) =>
+        `Closer review suggested for: ${bidders}. Triggered at an average 15 % cost overrun, 2 delayed projects or an average 30 days of delay (§ 16b VOB/A, no automatic exclusion).`,
+      noHistory: "No bidder in this case stands out in the project history.",
+    },
     sourceLink: "Source",
   },
   history: {

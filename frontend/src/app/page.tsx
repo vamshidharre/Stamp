@@ -169,6 +169,19 @@ export default function Home() {
     });
   };
 
+  const openItem = (oz: string) => {
+    const flags = view?.analysis.flags.filter((flag) => flag.oz === oz) ?? [];
+    const flag =
+      flags.find((entry) => entry.bidder_id === (activeBidderId || view?.analysis.lowest_bidder_id)) ??
+      flags.find((entry) => entry.bidder_id === view?.analysis.lowest_bidder_id) ??
+      flags[0];
+    if (flag) {
+      select(flag.flag_id);
+      return;
+    }
+    document.getElementById("risks")?.scrollIntoView({ block: "start" });
+  };
+
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const inspectedId = activeBidderId || lowestId;
   const inspectedBid = view?.analysis.bids.find((bid) => bid.bidder_id === inspectedId);
@@ -402,7 +415,15 @@ export default function Home() {
               {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
             </section>
 
-            <ChatPanel key={view.case_id} caseId={view.case_id} />
+            <ChatPanel
+              key={view.case_id}
+              caseId={view.case_id}
+              analysis={view.analysis}
+              risks={Array.isArray(risks) ? risks : []}
+              histories={Object.values(histories)}
+              claudeReady={health?.claude ?? false}
+              onOpenItem={openItem}
+            />
           </div>
         ) : null}
       </main>

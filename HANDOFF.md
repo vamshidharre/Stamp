@@ -89,7 +89,7 @@ The price table, findings and upload errors show plain item-number labels. Units
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
-- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10).
+- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -135,3 +135,4 @@ The price table, findings and upload errors show plain item-number labels. Units
 - 2026-12-10: "Change files" panel in the case view closes on a click outside it and on Escape (focus returns to the button), not only on its own button (#51).
 - 2026-12-10: Unit abbreviations shown in plain words on screen (psch → pauschal / lump sum, St → Stück / pcs, h → Std. / hrs, m2/m3 → m²/m³); the letter keeps the tender units (part of #45).
 - 2026-12-10: In English, flag explanations show an English text block built from the computed numbers; the German original (Claude or Textbaustein) stays one click away (#41).
+- 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
