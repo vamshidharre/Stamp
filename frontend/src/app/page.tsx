@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Summary } from "@/components/Summary";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, type CaseView, type Explanation, type Health, type Letter, type Risk } from "@/lib/api";
@@ -21,6 +22,8 @@ export default function Home() {
   const [explanations, setExplanations] = useState<Explanation[] | null>(null);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [selected, setSelected] = useState<string | null>(null);
+  const [activeBidderId, setActiveBidderId] = useState<string>("");
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [letter, setLetter] = useState<Letter | null>(null);
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -41,14 +44,17 @@ export default function Home() {
     setRisks(null);
     setExplanations(null);
     setDecisions({});
-    setLetter(null);
     setSelected(null);
+    setActiveBidderId("");
+    setCategoryFilter(null);
+    setLetter(null);
     currentCase.current = null;
     try {
       const loaded = await load();
       const caseId = loaded.case_id;
       currentCase.current = caseId;
       setView(loaded);
+      setActiveBidderId(loaded.analysis.lowest_bidder_id);
       const forThisCase =
         <T,>(apply: (value: T) => void) =>
         (value: T) => {
@@ -64,32 +70,48 @@ export default function Home() {
     }
   };
 
+  const selectBidder = (bidderId: string) => {
+    setActiveBidderId(bidderId);
+    setSelected(null);
+    if (letter && letter.bidder_id !== bidderId) setLetter(null);
+  };
+
+  const toggleCategory = (groupKey: string) => {
+    setCategoryFilter((current) => (current === groupKey ? null : groupKey));
+  };
+
   const decide = (flagId: string, decision: Decision) => {
     setDecisions((current) => ({ ...current, [flagId]: decision }));
     setLetter(null);
   };
 
   const select = (flagId: string) => {
+    const clickedFlag = view?.analysis.flags.find((flag) => flag.flag_id === flagId);
+    if (clickedFlag) setActiveBidderId(clickedFlag.bidder_id);
     setSelected(flagId);
-    document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    requestAnimationFrame(() => {
+      document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   };
 
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
-  const lowestFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === lowestId) ?? [];
-  const lowestShift = view?.analysis.cost_shifts.find((shift) => shift.bidder_id === lowestId);
-  const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== lowestId) ?? [];
-  const confirmedFlags = lowestFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
+  const inspectedId = activeBidderId || lowestId;
+  const inspectedFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === inspectedId) ?? [];
+  const inspectedShift = view?.analysis.cost_shifts.find((shift) => shift.bidder_id === inspectedId);
+  const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== inspectedId) ?? [];
+  const confirmedFlags = inspectedFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
   const confirmed = confirmedFlags.map((flag) => flag.flag_id);
   const includesLowPrice = confirmedFlags.some((flag) => flag.kind === "dumping");
-  const open_count = lowestFlags.filter((flag) => !decisions[flag.flag_id]).length;
+  const openCount = inspectedFlags.filter((flag) => !decisions[flag.flag_id]).length;
+  const inspectedLabel = t.common.bidder(bidderLetter(inspectedId));
 
   const writeLetter = async () => {
-    if (!view) return;
+    if (!view || !inspectedId) return;
     setBusy(true);
     setWriting(true);
     setError(null);
     try {
-      setLetter(await api.letter(view.case_id, lowestId, confirmed));
+      setLetter(await api.letter(view.case_id, inspectedId, confirmed));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -156,7 +178,16 @@ export default function Home() {
           <h1 className="project" lang="de">{view.analysis.project_name}</h1>
           {view.case_id === "demo" ? <p className="muted small">{t.start.demoNotice}</p> : null}
           {t.start.sourceLanguageNotice ? <p className="muted small">{t.start.sourceLanguageNotice}</p> : null}
-          <Summary analysis={view.analysis} />
+          <Summary analysis={view.analysis} activeBidderId={inspectedId} onSelectBidder={selectBidder} />
+
+          <BidBreakdownChart
+            analysis={view.analysis}
+            items={view.items}
+            activeBidderId={inspectedId}
+            categoryFilter={categoryFilter}
+            onSelectBidder={selectBidder}
+            onToggleCategory={toggleCategory}
+          />
 
           <section className="grid">
             <div>
@@ -165,7 +196,15 @@ export default function Home() {
                 <span className="swatch swatch-dumping" /> {t.prices.low} <span className="swatch swatch-markup" />{" "}
                 {t.prices.high} · {t.prices.clickHint}
               </p>
-              <PriceTable analysis={view.analysis} items={view.items} selected={selected} onSelect={select} />
+              <PriceTable
+                analysis={view.analysis}
+                items={view.items}
+                selected={selected}
+                activeBidderId={inspectedId}
+                categoryFilter={categoryFilter}
+                onSelect={select}
+                onClearFilter={() => setCategoryFilter(null)}
+              />
             </div>
             <aside>
               <h2>{t.risks.title}</h2>
@@ -175,17 +214,21 @@ export default function Home() {
 
           <section>
             <h2>
-              {t.flags.title(t.common.bidder(bidderLetter(lowestId)))}
-              <span className="count">{t.flags.open(open_count)}</span>
+              {inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}
+              <span className="count">{t.flags.open(openCount)}</span>
             </h2>
-            {lowestShift ? <CostShiftPanel shift={lowestShift} /> : null}
-            <FlagList
-              flags={lowestFlags}
-              explanations={explanations}
-              decisions={decisions}
-              selected={selected}
-              onDecide={decide}
-            />
+            {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
+            {inspectedFlags.length > 0 ? (
+              <FlagList
+                flags={inspectedFlags}
+                explanations={explanations}
+                decisions={decisions}
+                selected={selected}
+                onDecide={decide}
+              />
+            ) : (
+              <p className="muted">{t.flags.noneForBidder(inspectedLabel)}</p>
+            )}
             {otherFlags.length > 0 ? (
               <details className="others">
                 <summary>{t.flags.others(otherFlags.length)}</summary>
