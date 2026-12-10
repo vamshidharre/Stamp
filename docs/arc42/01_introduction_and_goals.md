@@ -12,11 +12,13 @@ VergabeGuard helps a clerk in a Bavarian municipal procurement office check cons
 
 ## Requirements overview
 
-- Read GAEB DA XML tenders (`.X83`) and bids (`.X84`).
-- Compute totals, ranking, gaps, medians and price flags.
+- Read GAEB DA XML tenders (`.X83`, `.D83`, `.P83`), bids and an optional cost estimate (`.X84`, `.D84`, `.P84`).
+- Compute totals, ranking, gaps, medians and price flags against the other bids and the cost estimate.
 - Find hazardous-material risks in the tender text, with quotes.
 - Explain flags and word the letter in German.
+- Show each bidder's project history and record project outcomes.
 - Let a person confirm each flag and send each letter.
+- UI in German and English.
 
 ## Quality goals
 

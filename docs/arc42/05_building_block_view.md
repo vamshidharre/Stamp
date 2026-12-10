@@ -19,32 +19,36 @@ flowchart LR
 
 | Block | Responsibility | Owns |
 |---|---|---|
-| Frontend | Display, upload, flag decisions, letter view | Flag decisions (browser state) |
-| Backend | Parsing, all computation, Claude calls and guards, letter assembly | Cases (memory), law store, demo data |
+| Frontend | Display, upload, flag decisions, letter view, language | Flag decisions and language choice (browser state) |
+| Backend | Parsing, all computation, Claude calls and guards, letter assembly | Cases and project history (memory), law store, demo data |
 | Data files | Synthetic demo GAEB files, law excerpts | `backend/data/demo/`, `backend/data/law/sources.json` |
 
 ## Level 2: backend (`backend/src/vergabeguard/`)
 
 | Module | Responsibility |
 |---|---|
-| `api.py` | Endpoints, upload checks (type, size 5 MB, duplicates), case store (max 50), CORS, demo warm-up |
+| `api.py` | Endpoints, upload checks (type, size 5 MB, duplicates), case store (max 50), history endpoints, CORS, demo warm-up |
 | `gaeb_io.py` | Reads `.X83` and `.X84` with pyGAEB |
 | `scoring.py` | Totals, ranking, gaps, medians, alert level, price flags (`Decimal`) |
 | `review.py` | Tender risks, flag explanations, letter draft; fallbacks and quote check |
 | `claude_ai.py` | The single Claude call (`ask`), model setting, number guard |
+| `history.py` | Project history store (*Erfahrungsregister*): synthetic seed outcomes, per-bidder summary, new outcomes (memory) |
+| `errors.py` | `InputError` with a code, message and parameters for the frontend to translate |
 | `law.py` | Loads the law store |
-| `fmt.py` | German number and date formatting |
+| `fmt.py` | German number and date formatting for the letter |
 | `demo_data.py`, `scenario.py` | Builds and loads the synthetic demo case |
 
 ## Level 2: frontend (`frontend/src/`)
 
-| Part | Responsibility |
-|---|---|
-| `app/page.tsx` | Screen state, loading, upload, letter button |
-| `components/Summary.tsx` | Alert box and bid cards |
-| `components/PriceTable.tsx` | Preisspiegel with marked cells |
-| `components/FlagList.tsx` | Flag cards with confirm and false alarm |
-| `components/RiskList.tsx` | Hazardous-material risks with quotes |
-| `components/LetterView.tsx` | Draft letter, copy button, sources |
-| `lib/api.ts` | Backend calls and response types |
-| `lib/format.ts` | German display formatting |
+Grouped by area; every file is listed in [frontend/README.md](../../frontend/README.md).
+
+| Area | Parts | Responsibility |
+|---|---|---|
+| Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
+| Intake | `UploadDock`, `EmptyWorkspace` | Demo button, drag-and-drop GAEB upload (tender, bids, optional cost estimate) |
+| Overview | `Summary`, `AuditPipeline`, `NumberTicker` | Alert box, bid cards, five-step audit progress |
+| Prices | `PriceTable`, `BidBreakdownChart`, `CostShiftPanel` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines, cost-shift box |
+| Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
+| Letter | `LetterView` | Draft letter drawer, copy button, sources |
+| Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |
+| Shared | `lib/api.ts`, `lib/format.ts` | Backend calls and response types; number and money formatting per language |

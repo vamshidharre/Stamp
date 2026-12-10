@@ -47,7 +47,7 @@ uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, no output from vulture, and "43 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "47 passed" from pytest.
 
 Frontend:
 

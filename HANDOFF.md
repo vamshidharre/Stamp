@@ -32,7 +32,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | Claude's output is checked in code: quotes must appear word for word in the tender, and every number in Claude's text must be one the code sent | Stops invented facts; on failure a fixed text block is used |
 | Works without an API key (fixed text blocks) | The demo must never fail |
 | Bidder names are never sent to Claude; bidders go as IDs | Privacy rule |
-| UI, letter and law texts are in **German** | Users are Bavarian clerks; VOB/A and GAEB are German; letter must be sendable. Open question: switch UI labels to English for judges (see Open items) |
+| UI in **German and English**; letter, law and tender texts always **German** | Users are Bavarian clerks and the letter must be sendable; English for judges and teammates. AGENTS.md: every UI change ships both languages |
 | § 16d Abs. 1 Nr. 2 VOB/A is cited only when a confirmed flag is a too-low price | That rule is about abnormally low prices |
 | The letter names only the bidder's own prices: no median, no other bids, no cost estimate | Bids are secret (§ 14 Abs. 8 VOB/A); raised by Friedrich |
 | Median, not average, for the inside reference; plus the cost estimate as outside reference | One wild bid skews an average; if most bids are off, only an outside reference catches it |
@@ -45,24 +45,25 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 
 | PR | Content |
 |---|---|
-| #1 | Agent instructions, docs layout, skills (Jan) |
+| #1 | Agent instructions, docs layout, skills |
 | #2 | The app: backend, Claude review, frontend, README, CHECKING.md |
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
 | #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
-| #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
 | #8 | UI translated DE/EN with a typed dictionary and language switch |
-| #10 | Outside reference (cost estimate), cost-shift reasoning, confidential letter (§ 14 Abs. 8 VOB/A) |
 | #9 | Stricter checks on Claude's answers: risk texts number-checked, number words rejected, per-flag check, 3 risks in both modes |
-| `feat/bid-breakdown-chart` | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
-| `feat/past-history-and-real-upload` | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
-| `feat/kinetic-audit-ui` | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
+| #10 | Outside reference (cost estimate), cost-shift reasoning, confidential letter (§ 14 Abs. 8 VOB/A) |
+| #11 | EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % per language |
+| #12 | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
+| #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
+| #14 | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
+| #15 | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
 
-Verified on 2026-12-10:
+Verified on 2026-12-10 on `main` after #15:
 
-- Backend: ruff, ty, vulture clean; **43 tests pass**.
+- Backend: ruff, ty, vulture clean; **47 tests pass**.
 - Frontend: oxlint, knip, build clean.
-- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
+- Live with Claude (last run before #11, not repeated since): demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
 
 ## 5. Run and check
 
@@ -105,3 +106,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.
 - 2026-12-10: Added municipal project history (`Erfahrungsregister`, § 16b VOB/A) with outcome recording form, plus real-GAEB upload fixes (`feat/past-history-and-real-upload`).
 - 2026-12-10: Upgraded frontend into a kinetic audit workspace (`feat/kinetic-audit-ui`): Geist/Geist Mono typography, live 5-step audit pipeline, drag-and-drop GAEB upload dock, animated number tickers, spring `layoutId` switcher/cards/filters, flag triage tabs, slide-over letter drawer with copy feedback, and full `prefers-reduced-motion` support.
+- 2026-12-10: Docs synced with `main` after #15 (`docs/sync-main-consistency`): PRD FR-8 to FR-12 (cost shift, bid chart, flag filter, project history, DE/EN), file types `.D83`/`.P83`, UI language rule, arc42 building blocks, history runtime, error codes, test counts, 3 demo risks.

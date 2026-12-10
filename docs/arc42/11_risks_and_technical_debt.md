@@ -33,7 +33,7 @@ Suggestion for discussion: A and C now, check B before any pilot. Once chosen, r
 
 | ID | Debt |
 |---|---|
-| D1 | Cases in memory only; lost on restart, max 50 |
+| D1 | Cases and recorded project outcomes in memory only; lost on restart, max 50 cases. A pilot needs persistent history storage (open: where and how) |
 | D2 | No golden dataset for Claude outputs in CI, as `docs/AGENTS.md` asks once the product calls an LLM |
 | D3 | Frontend e2e covers only the demo load |
 | D4 | No CI pipeline; checks run by hand |

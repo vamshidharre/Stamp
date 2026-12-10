@@ -13,9 +13,9 @@ created: "2026-12-10"
 | Constraint | Effect |
 |---|---|
 | VOB/A Abschnitt 1 (§ 15, § 16d), Bavarian municipal procurement rules | Letter wording and citations; excerpts in `backend/data/law/sources.json` with source URL, version and check date |
-| GAEB DA XML (`.X83`, `.X84`) | Only input format |
+| GAEB DA XML (tender `.X83`/`.D83`/`.P83`; bids and cost estimate `.X84`/`.D84`/`.P84`) | Only input format |
 | DSGVO | No personal data to the API; bidders are sent as IDs |
-| German language | UI, letter and law texts in German |
+| Languages | UI in German and English (`frontend/src/i18n/locales/`, `de.ts` is the source); letter, law and tender texts stay German |
 
 ## Organisational
 

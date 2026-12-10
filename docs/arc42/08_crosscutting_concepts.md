@@ -23,7 +23,7 @@ All calls go through `claude_ai.ask`: structured output (a Pydantic model), low 
 
 - `Decimal` for all arithmetic; totals rounded to the cent.
 - Money crosses the API as strings (`"456546.40"`).
-- German formatting only at the edges: `fmt.py` (backend), `lib/format.ts` (frontend).
+- Formatting only at the edges: `fmt.py` (backend, German, for the letter), `lib/format.ts` through `fmt` from `useI18n()` (frontend, per language).
 
 ## Law sources
 
@@ -33,18 +33,19 @@ All calls go through `claude_ai.ask`: structured output (a Pydantic model), low 
 
 - Bidder names never go to Claude.
 - Demo data is synthetic; names end in "(fiktiv)".
-- No storage: cases in memory, decisions in the browser.
+- No persistent storage: cases and project history in memory, flag decisions and language choice in the browser.
+- The project history matches bidders by name on the backend; names never go to Claude.
 - `.env` is never read by agents or committed.
 
 ## Errors
 
-Backend errors return `{"detail": "..."}` in German with 404, 413 or 422. The frontend shows `detail` in a red box.
+Backend errors return `detail` as `{"code", "message", "params"}` (`errors.py`) with 404, 413 or 422. The frontend maps `code` to text in `de.ts` and `en.ts` (`i18n/errorText.ts`) and shows it in a red box; `message` is the German fallback. A new error needs a new code and both translations.
 
 ## Testing
 
 | Level | Tool | Covers |
 |---|---|---|
-| Backend unit and API | `pytest` (28 tests, no key needed) | Demo result, planted flags, price rules, endpoints, upload checks, number guard, formatting, law store |
+| Backend unit and API | `pytest` (no key needed; count in [CHECKING.md](../../CHECKING.md)) | Demo result, planted flags, price rules, cost estimate and cost shift, project history, endpoints, upload checks, number guard, formatting, law store |
 | Frontend end-to-end | Playwright (`frontend/e2e/`, `corepack pnpm e2e`) | Demo loads; two screenshots |
 | Static checks | `ruff`, `ty`, `vulture`, `oxlint`, `knip` | Lint, types, dead code |
 | Manual | [CHECKING.md](../../CHECKING.md) | Full click-through |

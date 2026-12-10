@@ -22,7 +22,7 @@ Keeping the deterministic checks strong has priority over everything else.
 
 | Scenario | Expected |
 |---|---|
-| Demo loaded | Bieter D lowest at 456.546,40 EUR, 23,0 % below the next bid, alert red, 9 flags, 2 risks |
+| Demo loaded | Bieter D lowest at 456.546,40 EUR, 23,0 % below the next bid, alert red, 9 flags, 3 risks (Floor-Flex, Mineralfaser, Faserzement) |
 | Claude returns a number not in the facts | Fixed text block is shown, labelled "Textbaustein" |
 | Claude quotes text not in the tender | The finding is not shown |
 | Backend runs without a key | Every view loads; header says "Claude ohne API-Schlüssel: Textbausteine" |
