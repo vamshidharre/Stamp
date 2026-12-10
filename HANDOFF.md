@@ -52,7 +52,7 @@ All merged on `main`:
 | #2 | The app: backend, Claude review, frontend, README, CHECKING.md |
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
-| #7 | Playwright end-to-end test in `frontend/e2e/`: loads the demo, saves two screenshots |
+| #7 | Playwright demo screenshots. The tests now write to `frontend/test-results/` by default. |
 | #8 | Screen translated into German and English, with a language switch |
 | #9 | Stricter checks on Claude's answers: numbers checked in risk texts, number words rejected, each explanation checked against its own flag |
 | #10 | Town's cost estimate as a second reference, cost-shift box, confidential letter (§ 14 Abs. 8 VOB/A) |
@@ -64,16 +64,19 @@ All merged on `main`:
 | #17 | Docs aligned with the build after #15 |
 | #30 | Tender board start screen and bid-gap ruler combined with the review workspace; keyboard-accessible letter dialog; five-part team checklist in CHECKING.md |
 
-Last verified on 2026-12-10 (after #30):
+PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
 
-- Backend: ruff, ty, vulture clean; **47 tests pass**.
-- Frontend: oxlint, knip and production build clean. Two Chromium end-to-end tests cover the start screen, tender quotes, finding focus, letter dialog, history errors, GAEB upload and switching cases. German and English views fit on 320 px and 390 px screens.
+Last verified on 2026-12-10 for #29:
+
+- Backend: Ruff lint and formatting, ty, Vulture, and **52 pytest cases** pass.
+- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
 ## 4. Open items
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
+- [ ] Repeat the live Claude check on the combined workspace.
 - [ ] Complete the five check parts in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
@@ -106,3 +109,4 @@ Last verified on 2026-12-10 (after #30):
 - 2026-12-10: Reconciled the five-part team checklist from #6 with the current handoff after #17.
 - 2026-12-10: Combined the #16 and #27 workspace designs, updated the click-through docs, and localized outcome validation from the #17 follow-up.
 - 2026-12-10: Docs rewritten for readers new to procurement (`docs/plain-language`): plain-language problem with a demo example in the README, glossary extended and linked early, repeated content (run commands, demo numbers, rules, file maps, tool lists) kept in one place and linked from the others.
+- 2026-12-10: PR #29 validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.

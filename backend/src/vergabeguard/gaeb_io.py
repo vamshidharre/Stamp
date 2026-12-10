@@ -47,6 +47,16 @@ def _items(path: Path) -> tuple[str, list[Item]]:
     items = list(award.boq.iter_items())
     if not items:
         raise InputError("no_items", f"Keine Positionen gefunden: {path.name}", file=path.name)
+    seen: set[str] = set()
+    for item in items:
+        if item.oz in seen:
+            raise InputError(
+                "duplicate_item",
+                f"{path.name}: OZ {item.oz} ist mehrfach vorhanden",
+                file=path.name,
+                items=item.oz,
+            )
+        seen.add(item.oz)
     return name, items
 
 

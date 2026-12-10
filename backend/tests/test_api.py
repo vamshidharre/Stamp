@@ -98,6 +98,41 @@ def test_upload_of_tender_without_prices_as_bid_is_422(client: TestClient) -> No
     assert client.post("/api/cases", files=files).status_code == 422
 
 
+@pytest.mark.parametrize(
+    ("field", "extra_oz", "code"),
+    [
+        ("tender", "01.0010", "duplicate_item"),
+        ("bids", "01.0010", "duplicate_item"),
+        ("estimate", "01.0010", "duplicate_item"),
+        ("bids", "01.9990", "unexpected_items"),
+        ("estimate", "01.9990", "unexpected_items"),
+    ],
+)
+def test_upload_rejects_duplicate_and_unmatched_items(client: TestClient, field: str, extra_oz: str, code: str) -> None:
+    tender = (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()
+    bid = (DEMO_DIR / "bieter_A_solide.X84").read_bytes()
+    source = tender if field == "tender" else bid
+    start = source.index(b'<Item ID="I1"')
+    end = source.index(b"</Item>", start) + len(b"</Item>")
+    extra = source[start:end].replace(b'ID="I1"', b'ID="I999"').replace(b"01.0010", extra_oz.encode(), 1)
+    changed = source[:end] + extra + source[end:]
+    files = [
+        ("tender", ("t.X83", changed if field == "tender" else tender)),
+        ("bids", ("a.X84", bid)),
+        ("bids", ("b.X84", changed if field == "bids" else bid)),
+    ]
+    if field == "estimate":
+        files.append(("estimate", ("estimate.X84", changed)))
+
+    response = client.post("/api/cases", files=files)
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert detail["code"] == code
+    filename = {"bids": "b.X84", "estimate": "estimate.X84", "tender": "t.X83"}[field]
+    assert detail["params"]["file"] == (filename if code == "duplicate_item" else filename.removesuffix(".X84"))
+    assert detail["params"]["items"] == extra_oz
+
+
 def test_unknown_case_is_404(client: TestClient) -> None:
     response = client.get("/api/cases/nope")
     assert response.status_code == 404

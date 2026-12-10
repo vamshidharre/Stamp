@@ -37,8 +37,8 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder, d
           {demo ? <p>{t.start.demoNotice}</p> : null}
           {t.start.sourceLanguageNotice ? <p>{t.start.sourceLanguageNotice}</p> : null}
         </div>
-        <div className={"alert alert-" + analysis.alert}>
-          <p className="alert-kicker">
+        <div className="alert">
+          <p className={"alert-kicker alert-" + analysis.alert}>
             <AlertIcon size={16} aria-hidden="true" />
             {t.summary.headline[analysis.alert]}
           </p>

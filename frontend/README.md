@@ -71,7 +71,7 @@ frontend/
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
     │   ├── CostShiftPanel.tsx    possible cost shift box
-    │   ├── FlagList.tsx          flag cards with Bestätigt / Fehlalarm and status filter
+    │   ├── FlagList.tsx          finding cards with include and dismiss actions and status filters
     │   ├── RiskList.tsx          hazardous-material risks with tender quotes
     │   ├── HistoryPanel.tsx      project history and outcome form
     │   ├── LanguageSwitcher.tsx  DE/EN switch
@@ -96,7 +96,7 @@ From top to bottom:
 3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Activating a coloured cell moves keyboard focus to the matching finding.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
-6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. Above them, the cost-shift box (`CostShiftPanel.tsx`) links the selected bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
+6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. Above them, the cost-shift box (`CostShiftPanel.tsx`) links the selected bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. **In Entwurf aufnehmen** includes the finding in the draft for that bidder. **Hinweis verwerfen** leaves the finding visible with muted text.
 7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the selected bidder is confirmed. A note says the letter names only this bidder's own prices (§ 14 Abs. 8 VOB/A). The letter has a red "ENTWURF" stamp, a reading dialog, a copy button and a "Belege" list with links to the law sources.
 
 The sample image illustrates the building type. [Public-domain image and credit on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Au_hallertau_hauptschule.JPG)
@@ -122,7 +122,7 @@ After a case loads, risks and explanations are requested at the same time and ap
 
 Money values arrive as strings (for example `"456546.40"`). `src/lib/format.ts` only formats them for display in the chosen language (`456.546,40 €` in German, `€456,546.40` in English). The frontend does no calculations.
 
-If the backend returns an error, its `code` is translated (`src/i18n/errorText.ts`) and shown in a red box under the start bar. An unknown code shows the backend's German message.
+Upload and draft errors appear at the top of the workspace. Project outcome form errors appear next to the form. Both use the translated API codes in `src/i18n/errorText.ts`. Failed evidence requests and denied clipboard access show a message in the affected section.
 
 ## Scripts and quality checks
 
