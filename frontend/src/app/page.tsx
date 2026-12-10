@@ -349,6 +349,7 @@ export default function Home() {
                   key={`${inspectedId}:${selection?.revision ?? 0}`}
                   flags={inspectedFlags}
                   explanations={explanations}
+                  costShifts={view.analysis.cost_shifts}
                   decisions={decisions}
                   selected={selection?.flagId ?? null}
                   onDecide={decide}
@@ -362,6 +363,7 @@ export default function Home() {
                   <FlagList
                     flags={otherFlags}
                     explanations={explanations}
+                    costShifts={view.analysis.cost_shifts}
                     decisions={decisions}
                     selected={selection?.flagId ?? null}
                     onDecide={decide}

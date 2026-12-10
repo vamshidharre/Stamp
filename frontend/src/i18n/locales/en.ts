@@ -1,6 +1,6 @@
 import type { Basis, FlagKind } from "@/lib/api";
 
-import type { Messages } from "./de";
+import type { ExplanationFacts, Messages } from "./de";
 
 type ErrorParams = Record<string, string>;
 
@@ -41,7 +41,7 @@ export const en: Messages = {
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
     sourceLanguageNotice:
-      "Tender texts, hazardous-material findings, explanations and the letter come from the German source documents and stay in German.",
+      "Tender texts, hazardous-material findings and the letter come from the German source documents and stay in German. Flag explanations are shown as an English text block; the German original is one click away.",
   },
   workspace: {
     skip: "Skip to workspace",
@@ -158,6 +158,20 @@ export const en: Messages = {
     vsEstimate: (price: string) => `vs. cost estimate (${price})`,
     offered: (price: string, unit: string) => `Bid: ${price}/${unit}`,
     details: "Explanation and rule",
+    translatedExplanation: (facts: ExplanationFacts): string =>
+      [
+        `${facts.item} is offered at ${facts.price} per ${facts.unit}.`,
+        facts.median ? `Middle bid (median): ${facts.median}.` : "",
+        facts.estimate ? `Cost estimate: ${facts.estimate}.` : "",
+        facts.low
+          ? facts.partners
+            ? `Check whether the costs sit in other items, for example ${facts.partners}, then ask in the letter.`
+            : "A price this low hardly covers the work. Ask the bidder to explain."
+          : facts.partners
+            ? `This may balance the low prices in ${facts.partners}. If the quantity here grows, it gets expensive.`
+            : "If the quantity here grows, it gets expensive: a typical sign of speculating on quantity increases.",
+      ].filter(Boolean).join(" "),
+    germanOriginal: "German original",
     explanationLoading: "Loading explanation …",
     explanationUnavailable: "Explanations could not be loaded.",
     ruleParts: {

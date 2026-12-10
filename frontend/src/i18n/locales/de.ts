@@ -10,6 +10,16 @@ const units = new Map<string, string>([
   ["m3", "m³"],
 ]);
 
+export interface ExplanationFacts {
+  item: string;
+  price: string;
+  unit: string;
+  median: string | null;
+  estimate: string | null;
+  low: boolean;
+  partners: string;
+}
+
 export const de = {
   meta: {
     tagline: "Angebotsprüfung nach VOB/A",
@@ -155,6 +165,8 @@ export const de = {
     vsEstimate: (price: string) => `zur Kostenschätzung (${price})`,
     offered: (price: string, unit: string) => `Angeboten: ${price}/${unit}`,
     details: "Erklärung und Regel",
+    translatedExplanation: (_facts: ExplanationFacts): string => "",
+    germanOriginal: "",
     explanationLoading: "Erklärung wird geladen …",
     explanationUnavailable: "Erklärungen konnten nicht geladen werden.",
     ruleParts: {
