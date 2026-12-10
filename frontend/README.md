@@ -63,9 +63,14 @@ frontend/
     │   ├── FlagList.tsx    flag cards with Bestätigt / Fehlalarm
     │   ├── RiskList.tsx    hazardous-material risks with tender quotes
     │   └── LetterView.tsx  draft letter, copy button, sources
+    ├── i18n/
+    │   ├── config.ts       registry of languages (label, Intl locale, messages)
+    │   ├── localeStore.ts  current language, saved in localStorage
+    │   ├── I18nProvider.tsx context and useI18n() hook: t (texts) and fmt (numbers)
+    │   └── locales/        de.ts (source of truth) and en.ts, typed as Messages
     └── lib/
         ├── api.ts          backend calls and response types
-        └── format.ts       German number formatting for display
+        └── format.ts       locale-aware number formatting for display
 ```
 
 ## What the screen shows

@@ -1,5 +1,6 @@
+import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, Flag, PriceRow } from "@/lib/api";
-import { bidderLetter, eur, qty } from "@/lib/format";
+import { bidderLetter } from "@/lib/format";
 
 interface Props {
   analysis: Analysis;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function PriceTable({ analysis, items, selected, onSelect }: Props) {
+  const { t, fmt } = useI18n();
   const flags = new Map<string, Flag>(analysis.flags.map((flag) => [flag.flag_id, flag]));
   const bidders = analysis.bids.map((bid) => bid.bidder_id);
   return (
@@ -16,12 +18,12 @@ export function PriceTable({ analysis, items, selected, onSelect }: Props) {
       <table className="prices">
         <thead>
           <tr>
-            <th>OZ</th>
-            <th>Leistung</th>
-            <th className="num">Menge</th>
+            <th>{t.prices.item}</th>
+            <th>{t.prices.service}</th>
+            <th className="num">{t.prices.quantity}</th>
             {bidders.map((id) => (
               <th key={id} className={id === analysis.lowest_bidder_id ? "num col-lowest" : "num"}>
-                Bieter {bidderLetter(id)}
+                {t.common.bidder(bidderLetter(id))}
               </th>
             ))}
           </tr>
@@ -30,9 +32,9 @@ export function PriceTable({ analysis, items, selected, onSelect }: Props) {
           {items.map((row) => (
             <tr key={row.oz}>
               <td className="oz">{row.oz}</td>
-              <td>{row.short_text}</td>
+              <td lang="de">{row.short_text}</td>
               <td className="num">
-                {qty(row.qty)} {row.unit}
+                {fmt.qty(row.qty)} {row.unit}
               </td>
               {bidders.map((id) => {
                 const flag = flags.get(`${id}:${row.oz}`);
@@ -43,10 +45,10 @@ export function PriceTable({ analysis, items, selected, onSelect }: Props) {
                   <td key={id} className={classes.join(" ")}>
                     {flag ? (
                       <button type="button" onClick={() => onSelect(flag.flag_id)}>
-                        {eur(row.prices[id] ?? null)}
+                        {fmt.eur(row.prices[id] ?? null)}
                       </button>
                     ) : (
-                      eur(row.prices[id] ?? null)
+                      fmt.eur(row.prices[id] ?? null)
                     )}
                   </td>
                 );
