@@ -139,7 +139,9 @@ export const en: Messages = {
     estimate: "Estimate",
   },
   risks: {
-    title: "Hazardous-material risk in tender",
+    title: "Missing work in the tender: hazardous materials",
+    nav: "Missing work",
+    intro: "The bill of quantities has no matching line item for this work. This could lead to additional work and costs.",
     loading: "Reviewing the bill of quantities …",
     unavailable: "Hazardous-material review could not be loaded.",
     none: "No hazardous-material hints without a matching tender item found.",
