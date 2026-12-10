@@ -73,7 +73,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
   await page.getByRole("button", { name: "All tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
-  await page.getByText("Import GAEB files", { exact: true }).click();
+  await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
   await page.getByRole("button", { name: "Resume review" }).click();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");

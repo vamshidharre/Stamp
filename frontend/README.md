@@ -66,6 +66,7 @@ frontend/
     ├── components/
     │   ├── UploadDock.tsx        drag-and-drop GAEB upload
     │   ├── TenderBoard.tsx       demo entry and bid figures
+    │   ├── NewProjectTile.tsx    disclosure for importing a tender
     │   ├── Summary.tsx           alert box and the bid cards
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
@@ -89,7 +90,7 @@ frontend/
 
 From top to bottom:
 
-1. **Tender board.** The sample card previews the bid figures. Use **Beispielfall öffnen** to review it, or open **GAEB-Dateien importieren** to choose a tender, at least two bids and an optional estimate. In a loaded case, use **Dateien wechseln** to review different files. The board keeps a way back to the current review.
+1. **Tender board.** The sample card previews the bid figures. Use **Beispielfall öffnen** to review it, or click **Neues Projekt** on the second tile to choose a tender, at least two bids and an optional estimate. In a loaded case, use **Dateien wechseln** to review different files. The board keeps a way back to the current review.
 2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the status for that gap.
 3. **Bid cards** (`Summary.tsx`). One per bidder, labelled with the company name and sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Activating a coloured cell moves keyboard focus to the matching finding.

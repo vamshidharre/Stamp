@@ -126,7 +126,7 @@ Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to
 
 ## 7. Test the file upload
 
-GAEB is the German file format for tenders and bids: `.X83` is the tender, `.X84` a priced bid. Open **GAEB-Dateien importieren** (import GAEB files) on the start screen, or **Dateien wechseln** (change files) inside a case.
+GAEB is the German file format for tenders and bids: `.X83` is the tender, `.X84` a priced bid. Click **Neues Projekt** (new project) on the start screen's second tile, or **Dateien wechseln** (change files) inside a case.
 
 1. In "Leistungsverzeichnis" (the tender's job list) choose `backend/data/demo/ausschreibung_schule_1972.X83`.
 2. In "Angebote" (bids) choose the four `bieter_*.X84` files from the same folder.
