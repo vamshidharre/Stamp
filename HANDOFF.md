@@ -46,6 +46,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #2 | The app: backend, Claude review, frontend, README, CHECKING.md |
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
+| #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
 
 Verified on 2026-12-10:
 
@@ -68,7 +69,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - [ ] Decide whether UI labels go to English for the judges (letter and law quotes stay German). About 20 minutes of work.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
-- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), automated frontend tests, login.
+- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. Frontend e2e covers only the demo load so far.
 
 ## 7. Never do
 
@@ -82,3 +83,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 ## 8. Change log
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
+- 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
