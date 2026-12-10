@@ -41,6 +41,7 @@ def test_risk_with_known_numbers_is_kept(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_explanation_with_number_of_another_flag_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis = analyse(*load_demo())
     first, second = analysis.flags[0], analysis.flags[1]
+    assert second.median_unit_price is not None
     other_number = review.fmt.eur(second.median_unit_price)
     text = f"Der Median liegt bei {other_number} EUR."
     _claude_answers(monkeypatch, ExplanationsOut(items=[ExplanationOut(flag_id=first.flag_id, text=text)]))

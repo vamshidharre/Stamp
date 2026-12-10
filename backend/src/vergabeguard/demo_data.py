@@ -10,6 +10,8 @@ from pygaeb.models.item import RichText
 PROJECT_NO = "MUSTER-2026-0815"
 PROJECT_NAME = "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch"
 DEMO_DIR = Path(__file__).resolve().parents[2] / "data" / "demo"
+ESTIMATE_STEM = "kostenschaetzung_hochbauamt"
+ESTIMATE_NAME = "Kostenschätzung Hochbauamt Musterstadt (fiktiv)"
 
 
 @dataclass(frozen=True)
@@ -332,7 +334,8 @@ def write_demo(target: Path = DEMO_DIR) -> list[Path]:
     target.mkdir(parents=True, exist_ok=True)
     written = [target / "ausschreibung_schule_1972.X83"]
     GAEBWriter.write(_builder("X83", None).build(), str(written[0]))
-    for stem, prices in bidder_prices().items():
+    estimate = {p.oz: p.base_price for p in all_positions()}
+    for stem, prices in {**bidder_prices(), ESTIMATE_STEM: estimate}.items():
         path = target / f"{stem}.X84"
         GAEBWriter.write(_builder("X84", prices).build(), str(path))
         written.append(path)

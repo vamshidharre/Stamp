@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -24,6 +25,20 @@ RISK_ALLOWED_NUMBERS = "Baujahr 1972, TRGS 519"
 SAFETY_TERMS = ("trgs 519", "asbestsanierung", "schadstoffsanierung")
 ANSWER_DAYS = 7
 MAX_RISKS = 4
+CONFIDENTIAL_TERMS = (
+    "median",
+    "durchschnitt",
+    "mittelwert",
+    "kostenschätzung",
+    "andere bieter",
+    "anderen bieter",
+    "übrigen bieter",
+    "mitbewerber",
+    "wettbewerber",
+    "anderen angebot",
+    "übrigen angebot",
+    "vergleichsangebot",
+)
 
 
 @dataclass(frozen=True)
@@ -141,43 +156,71 @@ def tender_risks(tender: Tender) -> list[Risk]:
     return checked or _fallback_risks(tender)
 
 
-def _flag_facts(flag: Flag) -> str:
+def _reference_facts(flag: Flag) -> str:
+    parts = []
+    if flag.median_unit_price is not None and flag.deviation_pct is not None:
+        parts.append(
+            f"Median aller Bieter {fmt.eur(flag.median_unit_price)} EUR, Abweichung {fmt.pct(flag.deviation_pct)} %"
+        )
+    if flag.estimate_unit_price is not None and flag.estimate_deviation_pct is not None:
+        parts.append(
+            f"Kostenschätzung {fmt.eur(flag.estimate_unit_price)} EUR, "
+            f"Abweichung {fmt.pct(flag.estimate_deviation_pct)} %"
+        )
+    return "; ".join(parts)
+
+
+def _shift_partners(analysis: Analysis, flag: Flag) -> list[str]:
+    for shift in analysis.cost_shifts:
+        if shift.bidder_id == flag.bidder_id:
+            return list(shift.high_ozs if flag.kind is FlagKind.DUMPING else shift.low_ozs)
+    return []
+
+
+def _flag_facts(analysis: Analysis, flag: Flag) -> str:
     kind = "auffällig niedrig" if flag.kind is FlagKind.DUMPING else "auffällig hoch"
+    partners = _shift_partners(analysis, flag)
+    partner_text = f", Gegenpositionen desselben Bieters: OZ {', '.join(partners)}" if partners else ""
     return (
         f"{flag.flag_id}: OZ {flag.oz} {flag.short_text}, {fmt.qty(flag.qty)} {flag.unit}, "
-        f"Einheitspreis {fmt.eur(flag.unit_price)} EUR, Median aller Bieter {fmt.eur(flag.median_unit_price)} EUR, "
-        f"Abweichung {fmt.pct(flag.deviation_pct)} %, {kind}"
+        f"Einheitspreis {fmt.eur(flag.unit_price)} EUR; {_reference_facts(flag)}; {kind}{partner_text}"
     )
 
 
-def _fallback_explanation(flag: Flag) -> str:
+def _fallback_explanation(analysis: Analysis, flag: Flag) -> str:
+    facts = f"OZ {flag.oz} ist mit {fmt.eur(flag.unit_price)} EUR je {flag.unit} angeboten. {_reference_facts(flag)}."
+    partners = ", ".join(_shift_partners(analysis, flag))
     if flag.kind is FlagKind.DUMPING:
-        return (
-            f"OZ {flag.oz} ist mit {fmt.eur(flag.unit_price)} EUR je {flag.unit} angeboten, der Median liegt bei "
-            f"{fmt.eur(flag.median_unit_price)} EUR. Ein so niedriger Preis deckt die Leistung kaum; "
-            "das spricht für eine Mischkalkulation. Aufklärung verlangen."
+        hint = (
+            f" Prüfen, ob die Kosten in anderen Positionen stecken, etwa in OZ {partners}; danach im Schreiben fragen."
+            if partners
+            else " Ein so niedriger Preis deckt die Leistung kaum. Aufklärung verlangen."
         )
-    return (
-        f"OZ {flag.oz} ist mit {fmt.eur(flag.unit_price)} EUR je {flag.unit} angeboten, mehr als das Doppelte des "
-        f"Medians von {fmt.eur(flag.median_unit_price)} EUR. Wenn sich hier die Menge erhöht, wird es teuer: "
-        "typisches Muster einer Spekulation auf Mengenmehrungen."
+        return facts + hint
+    hint = (
+        f" Das kann der Ausgleich für die niedrigen Preise in OZ {partners} sein. Wächst hier die Menge, wird es teuer."
+        if partners
+        else " Wächst hier die Menge, wird es teuer: typisches Muster einer Spekulation auf Mengenmehrungen."
     )
+    return facts + hint
 
 
 def explain_flags(analysis: Analysis) -> list[Explanation]:
     flags = list(analysis.flags)
     if not flags:
         return []
-    facts = "\n".join(_flag_facts(f) for f in flags)
+    facts = "\n".join(_flag_facts(analysis, f) for f in flags)
     result = ask(
         "Du unterstützt eine Vergabestelle. Erkläre jeden Preis-Hinweis in zwei Sätzen auf Deutsch, für "
         "Sachbearbeiter ohne Kalkulationswissen. Verwende nur Zahlen, die in den Fakten stehen. "
         "Keine eigenen Berechnungen, keine Zahlwörter oder Vielfache wie doppelt oder dreimal, "
-        "keine rechtliche Bewertung.",
+        "keine rechtliche Bewertung. Wenn Gegenpositionen genannt sind, weise darauf "
+        "hin, dass die Kosten dorthin verschoben sein könnten und der Bieter das erklären soll; das ist eine "
+        "Frage, kein Befund.",
         "Fakten (aus Code berechnet):\n" + facts + "\n\nGib für jede flag_id genau eine Erklärung zurück.",
         ExplanationsOut,
     )
-    allowed = {f.flag_id: numbers_in(_flag_facts(f)) for f in flags}
+    allowed = {f.flag_id: numbers_in(_flag_facts(analysis, f)) for f in flags}
     by_claude = {}
     if result is not None:
         by_claude = {
@@ -188,29 +231,51 @@ def explain_flags(analysis: Analysis) -> list[Explanation]:
     return [
         Explanation(f.flag_id, by_claude[f.flag_id], True)
         if f.flag_id in by_claude
-        else Explanation(f.flag_id, _fallback_explanation(f), False)
+        else Explanation(f.flag_id, _fallback_explanation(analysis, f), False)
         for f in flags
     ]
+
+
+def _own_price(flag: Flag) -> str:
+    return f"{flag.short_text}: {fmt.qty(flag.qty)} {flag.unit} zu {fmt.eur(flag.unit_price)} EUR/{flag.unit}"
 
 
 def _letter_table(flags: list[Flag]) -> str:
-    rows = [
-        f"- OZ {f.oz} {f.short_text}: {fmt.qty(f.qty)} {f.unit} zu {fmt.eur(f.unit_price)} EUR/{f.unit} "
-        f"(Median {fmt.eur(f.median_unit_price)} EUR)"
-        for f in flags
-    ]
-    return "\n".join(rows)
+    return "\n".join(f"- OZ {f.oz} {_own_price(f)}" for f in flags)
 
 
 def _fallback_letter() -> LetterOut:
     return LetterOut(
-        opening="wir haben Ihr Angebot geprüft. Einzelne Einheitspreise weichen erheblich von den übrigen "
-        "Angeboten ab, sodass wir ihre Angemessenheit anhand der vorliegenden Unterlagen nicht beurteilen können.",
+        opening="wir haben Ihr Angebot geprüft. Einzelne Einheitspreise erscheinen uns ungewöhnlich niedrig "
+        "beziehungsweise hoch, sodass wir ihre Angemessenheit anhand der vorliegenden Unterlagen nicht beurteilen "
+        "können.",
         reasons="Wir bitten Sie, die Ermittlung der Preise für die unten genannten Teilleistungen nachvollziehbar "
         "darzulegen und die zugehörigen Kalkulationsunterlagen vorzulegen.",
         closing="Verweigern Sie die Aufklärung oder lassen Sie die Frist unbeantwortet verstreichen, ist Ihr "
         "Angebot nach § 15 Abs. 2 VOB/A auszuschließen.",
     )
+
+
+def _questions(flags: list[Flag]) -> str:
+    low = [f.oz for f in flags if f.kind is FlagKind.DUMPING]
+    high = [f.oz for f in flags if f.kind is FlagKind.MARKUP]
+    questions = []
+    if low:
+        questions.append(
+            f"Zu OZ {', '.join(low)}: Bitte teilen Sie mit, ob Kosten der genannten Leistungen "
+            "in anderen Positionen Ihres Angebots enthalten sind. "
+            "Wenn ja, nennen Sie bitte diese Positionen und die jeweiligen Beträge."
+        )
+    if high:
+        questions.append(
+            f"Zu OZ {', '.join(high)}: Bitte erläutern Sie, welche Leistungen und Kostenanteile in diesen "
+            "Einheitspreisen enthalten sind."
+        )
+    return "\n\n".join(questions)
+
+
+def _mentions_others(texts: Iterable[str]) -> bool:
+    return any(term in text.lower() for text in texts for term in CONFIDENTIAL_TERMS)
 
 
 def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today: date) -> Letter:
@@ -230,25 +295,29 @@ def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today:
     result = ask(
         "Du entwirfst für eine kommunale Vergabestelle in Bayern ein sachliches Aufklärungsschreiben an einen "
         "Bieter. Deutsch, Sie-Form, höflich, ohne Vorwürfe. Nenne keine Zahlen und keine Preise; die Tabelle "
-        "fügt das System ein. Zitiere nur die angegebenen Rechtsgrundlagen.",
+        "fügt das System ein. Zitiere nur die angegebenen Rechtsgrundlagen. Angebote sind geheim zu halten: "
+        "erwähne keine anderen Bieter oder Angebote, keinen Median, keinen Durchschnitt, keinen Vergleich und "
+        "keine Kostenschätzung der Vergabestelle.",
         context + "\n\nSchreibe opening (Anlass, zwei Sätze), reasons (Bitte um Darlegung der Preisermittlung, "
         "höchstens vier Sätze) und closing (nur die Folge nach § 15 Abs. 2 VOB/A, ein Satz). Keine Frist und kein "
         "Datum nennen, das fügt das System ein. Kein Gruß, keine Anrede.",
         LetterOut,
     )
     allowed = numbers_in(context)
-    parts = result if result is not None and only_known_numbers(result.model_dump().values(), allowed) else None
+    texts = list(result.model_dump().values()) if result is not None else []
+    safe = only_known_numbers(texts, allowed) and not _mentions_others(texts)
+    parts = result if result is not None and safe else None
     text = parts or _fallback_letter()
     basis = "§ 15 Abs. 1 Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A" if has_low_price else "§ 15 Abs. 1 Nr. 1 VOB/A"
     subject = f"Aufklärung des Angebotsinhalts gemäß {basis}, {analysis.project_name}"
     body = (
         "Sehr geehrte Damen und Herren,\n\n"
-        f"{text.opening}\n\n{text.reasons}\n\n{table}\n\n"
+        f"{text.opening}\n\n{text.reasons}\n\n{table}\n\n{_questions(flags)}\n\n"
         f"Bitte antworten Sie in Textform bis zum {answer_by}.\n\n{text.closing}\n\n"
         "Mit freundlichen Grüßen\n\nVergabestelle (ENTWURF, vor Versand prüfen und freigeben)"
     )
     sources = tuple(Source("law", c.cite, c.quote, c.url) for c in cites) + tuple(
-        Source("lv", f"OZ {f.oz}", _flag_facts(f), "") for f in flags
+        Source("lv", f"OZ {f.oz}", _own_price(f), "") for f in flags
     )
     return Letter(
         bidder_id=bidder_id,
