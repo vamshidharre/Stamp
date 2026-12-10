@@ -63,6 +63,7 @@ class OutcomeRequest(BaseModel):
     final_total: Decimal
     delay_days: int = 0
     note: str = ""
+    credit_note: str = ""
 
 
 def _warm_demo() -> None:
@@ -273,6 +274,7 @@ def add_history(request: OutcomeRequest) -> object:
             final_total=request.final_total,
             delay_days=request.delay_days,
             note=request.note,
+            credit_note=request.credit_note,
         )
     except ValueError as error:
         raise _fail(422, error) from error

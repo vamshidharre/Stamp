@@ -11,14 +11,17 @@ test("failed case evidence is shown in context in both languages", async ({ page
 
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Schadstoffprüfung konnte nicht geladen werden.");
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Erklärungen konnten nicht geladen werden.");
-  await expect(page.locator(".history-panel").getByRole("alert")).toHaveText("Erfahrungsregister konnte nicht geladen werden.");
-  await expect(page.getByText("Keine bisherigen Projekte erfasst")).toHaveCount(0);
   await expect(page.getByText("Erklärung wird geladen …").first()).toHaveCount(0);
 
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Projekthistorie" }).click();
+  await expect(page.locator(".history-sheet").getByRole("alert")).toHaveText("Erfahrungsregister konnte nicht geladen werden.");
+  await expect(page.getByText("Keine bisherigen Projekte erfasst")).toHaveCount(0);
+
   await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page.locator(".history-sheet").getByRole("alert")).toHaveText("Project history could not be loaded.");
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Bid review" }).click();
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Hazardous-material review could not be loaded.");
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Explanations could not be loaded.");
-  await expect(page.locator(".history-panel").getByRole("alert")).toHaveText("Project history could not be loaded.");
   const finding = page.locator("#findings .flag").first();
   await finding.getByText("Explanation and rule", { exact: true }).click();
   await expect(finding.getByText(/^Rule: unit price/)).toBeVisible();

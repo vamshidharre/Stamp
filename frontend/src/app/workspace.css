@@ -129,13 +129,7 @@
 
 .case-content { display: grid; gap: 24px; }
 .case-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.case-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
 .case-kicker { color: #b7c8e8; font-size: 14px; font-weight: 600; }
-.case-back { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: var(--cobalt); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.case-back:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
-.case-back:disabled { color: var(--muted); cursor: wait; }
-.case-links a { color: var(--muted); font-size: 14px; font-weight: 550; text-decoration: none; }
-.case-links a:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; }
 
 .case-import { position: relative; }
 .case-import summary { list-style: none; }
@@ -216,8 +210,6 @@
   .case-content { gap: 16px; }
   .status { font-size: 11px; }
   .status-model { display: none; }
-  .case-links { gap: 8px 12px; }
-  .case-links a { font-size: 13px; }
 }
 
 @media (max-width: 420px) {
