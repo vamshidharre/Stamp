@@ -74,27 +74,28 @@ All merged on `main`:
 | #62 | Bid chart labels its reference lines in place |
 | #63 | Missing tender work in its own section above the Preisspiegel |
 | #66 | Left side menu, Go to top button, project history screen |
+| #68 | Flag cards in a two-column grid with a severity stripe and three key-number boxes (#42) |
 | #69 | Trade grouping of items (Claude with fallback) with clerk feedback, synced chart and price table; ADR 0002 and 0003 |
+| #70 | Case review in three guided steps (Vergleichen, Hinweise prüfen, Schreiben senden) with a next-action button in the summary (#38, #39) |
 
-Open pull requests: #67 (next review step in the case summary, issue #38) and #68 (simpler warning cards, issue #42) wait for review. #6, #16 and #27 are superseded by #30 and can be closed.
+Open pull requests: #71 (UI) and #73 (rename to Vergabekompass, new logo). No open issues.
 
 Last verified on 2026-12-10:
 
 - Backend: Ruff lint and formatting, ty, Vulture, and **72 pytest cases** pass.
-- Frontend: Oxlint, Knip, and the production build pass. **Six Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
+- Frontend: Oxlint, Knip, and the production build pass. **Seven Chromium end-to-end tests** cover the demo, guided three-step review, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
 ## 4. Open items
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
-- [ ] Repeat the live Claude check on the combined workspace.
+- [ ] Repeat the live Claude check on the three-step case review.
 - [ ] Complete the five check parts in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
 - [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
-- [ ] Issue #39: split the long case page into steps (no PR yet). Issues #38 and #42 have open PRs (#67, #68).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -143,4 +144,6 @@ Last verified on 2026-12-10:
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
 - 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
 - 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
-- 2026-12-10: Docs synced with `main` after #69 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-18, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).
+- 2026-12-10: Flag cards arranged in a two-column desktop grid with a left severity stripe, clear header hierarchy, and three framed key-number boxes (offered price, middle bid, cost estimate) so key figures stand out (#42).
+- 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
+- 2026-12-10: Docs synced with `main` after #70 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-19, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).

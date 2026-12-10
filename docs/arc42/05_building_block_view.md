@@ -49,7 +49,7 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css`, `SideNav`, `GoToTop` | Side menu with three screens (tenders, bid review, project history), loading, letter button, Go to top; plain CSS |
 | Intake | `TenderBoard`, `NewProjectTile`, `UploadDock`, `ChangeFilesMenu` | Sample case tile, `New project` tile, drag-and-drop GAEB upload, and the change-files panel inside a case |
-| Overview | `Summary` | Alert with the bid gap and ranked bid cards |
+| Overview | `Summary`, `CaseStepper` | Alert with the bid gap, next-action button and ranked bid cards; three-step bar (compare, check warnings, send letter) |
 | Prices | `PriceTable`, `BidBreakdownChart` | Synced trade-grouped/flat Preisspiegel with subtotals, grouping feedback form, and stacked bid chart with estimate and median lines |
 | Review | `FlagList`, `RiskList`, `HistoryView`, `HistoryForm` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history as review questions (earlier projects, on time, delays, credit standing, cost) and outcome form |
 | Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |

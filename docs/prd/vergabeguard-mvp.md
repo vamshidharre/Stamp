@@ -59,6 +59,7 @@ A "flag" is a unit price the tool marks as suspicious. The thresholds below are 
 | FR-16 | Case chat "Fragen an den Prüfassistenten" (#21): suggested questions are answered by code and work without a key; free questions go to Claude with the computed facts, review rules, project history and work log of this case (bidders as IDs). Answers with a number not in the facts, or an unknown source, are withheld. |
 | FR-17 | Left side menu with three screens: tenders, bid review (with links to its sections) and project history; icons only on narrow screens; a floating "Nach oben" button (#52). |
 | FR-18 | Item numbers and units are shown in plain words on screen (#45, #58); the letter keeps the tender units. |
+| FR-19 | The case review is split into three guided steps: compare bids, check warnings, send letter. The case summary shows the next action (for example "9 Hinweise prüfen" or "Zum Schreiben (n)") (#38, #39). |
 
 ## 5. Product rules
 

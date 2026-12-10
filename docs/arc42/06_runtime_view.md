@@ -40,7 +40,7 @@ Risks and explanations are computed once per case and cached. With a key set, th
 
 ## Draft the letter
 
-1. The clerk confirms at least one flag of the lowest bidder and clicks "Entwurf erstellen".
+1. The clerk confirms at least one flag of the lowest bidder in step 2 and clicks "Entwurf erstellen" in step 3.
 2. `POST /api/cases/{id}/letter` with the bidder ID and confirmed flag IDs.
 3. Claude writes the opening, request and closing; the number guard checks it.
 4. Code adds the subject, price list, reply deadline (today + 7 days) and legal citations.
