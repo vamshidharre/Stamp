@@ -91,7 +91,7 @@ backend/
 1. **Read.** `gaeb_io.read_tender` reads the tender (items, quantities, units, texts). `gaeb_io.read_bid` reads each bid's unit prices.
 2. **Compute.** `scoring.analyse` adds up each bid (quantity × unit price, rounded to the cent), ranks the bids, and computes the gap between the lowest and the second-lowest bid, the gap to the median, and the flags.
 3. **Review with Claude.** `review.tender_risks` looks for hazardous materials named in the tender that have no matching removal item. `review.explain_flags` explains each flag in plain German.
-4. **Human decision.** In the frontend a clerk marks each flag as confirmed or false alarm.
+4. **Human decision.** In the frontend a clerk adds each flag to the letter or marks it "Kein Problem" (no problem) with a short reason.
 5. **Draft.** `review.draft_letter` builds the request for explanation from the confirmed flags only. It is always a draft.
 
 ## Price rules

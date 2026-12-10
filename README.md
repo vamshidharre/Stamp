@@ -47,26 +47,6 @@ Why it matters:
 
 German words on screen and in these docs are explained in the [glossary](docs/arc42/12_glossary.md).
 
-## How it works
-
-```mermaid
-flowchart LR
-    files["Tender + bids<br/>(GAEB files)"] --> parse["Read files<br/><i>code</i>"]
-    parse --> calc["Compare prices,<br/>rank, mark outliers<br/><i>code</i>"]
-    parse --> risks["Find hazardous<br/>materials in tender<br/><i>Claude</i>"]
-    calc --> explain["Explain each<br/>marked price<br/><i>Claude</i>"]
-    calc --> clerk{"Clerk confirms<br/>or rejects<br/><i>person</i>"}
-    risks --> clerk
-    explain --> clerk
-    clerk --> letter["Draft letter: Claude's sentences,<br/>code's prices, dates, law<br/><i>Claude + code</i>"]
-    letter --> send["Clerk sends it<br/><i>person</i>"]
-
-    guard[["Guards: numbers only from code,<br/>quotes checked word for word,<br/>fixed text if anything fails"]]
-    guard -.-> risks
-    guard -.-> explain
-    guard -.-> letter
-```
-
 ## What Claude does
 
 Claude (**Opus 5.5**, through the Anthropic Python SDK with structured output) does the work that needs reading and writing. Code does everything that needs counting.
@@ -96,9 +76,9 @@ The English screen shows the numbers below; the German screen writes them the Ge
 
 1. Click **Open sample case** (*Beispielfall öffnen*). The cheapest bid, from Bieter D, is 23.0% below the next one, so the alert turns red.
 2. Bieter D is also 24.9% below the town's own cost estimate: cheap not only against the other firms, but against what the work should cost.
-3. The price table shows red cells (jobs priced at 1 cent or €1) and orange cells (rubble disposal and hourly work at about three times the usual price). A box adds it up: about €30,000 missing on site setup, about €211,000 extra on jobs that tend to grow.
-4. Claude has read the tender: tiles called "Floor-Flex" and "Faserzement" panels in a 1972 school suggest asbestos, but the tender has no asbestos removal job. Each finding quotes the tender line.
-5. Confirm the marked prices and click **Create draft** (*Entwurf erstellen*). The letter names only Bieter D's own prices, because bids are confidential, and asks where the missing costs are.
+3. On the **Preisspiegel** page, the price table shows red cells (jobs priced at 1 cent or €1) and orange cells (rubble disposal and hourly work at about three times the usual price). Ask the review assistant (the stamp, bottom right) *Is there a cost shift?*: about €30,000 missing on site setup, about €211,000 extra on jobs that tend to grow.
+4. On the bidder overview, Claude has read the tender: tiles called "Floor-Flex" and "Faserzement" panels in a 1972 school suggest asbestos, but the tender has no asbestos removal job. Each finding quotes the tender line.
+5. In the **Issue-Tracker**, add the marked prices to the letter, then click **Create draft** (*Entwurf erstellen*). The letter names only Bieter D's own prices, because bids are confidential, and asks where the missing costs are.
 
 All data is made up, and all bidders are fictional.
 
