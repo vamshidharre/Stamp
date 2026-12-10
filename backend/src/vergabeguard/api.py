@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
+from vergabeguard.history import HistoryStore
 from vergabeguard.law import load_law
 from vergabeguard.review import Explanation, Letter, Risk, draft_letter, explain_flags, tender_risks
 from vergabeguard.scenario import load_demo, load_demo_estimate
@@ -24,6 +25,8 @@ from vergabeguard.scoring import Analysis, analyse
 MAX_UPLOAD_BYTES = 5_000_000
 MAX_CASES = 50
 DEMO_CASE = "demo"
+TENDER_SUFFIXES = {".X83", ".P83", ".D83"}
+BID_SUFFIXES = {".X84", ".P84", ".D84"}
 
 
 def _fail(status: int, error: ValueError) -> HTTPException:
@@ -48,6 +51,17 @@ class LetterRequest(BaseModel):
     flag_ids: list[str]
 
 
+class OutcomeRequest(BaseModel):
+    bidder_id: str
+    bidder_name: str
+    project_title: str
+    year: int
+    awarded_total: Decimal
+    final_total: Decimal
+    delay_days: int = 0
+    note: str = ""
+
+
 def _warm_demo() -> None:
     case = _case(DEMO_CASE)
     _risks(case)
@@ -70,6 +84,7 @@ app.add_middleware(
 )
 cases: dict[str, Case] = {}
 cases_lock = threading.Lock()
+history_store = HistoryStore()
 
 
 def _jsonable(value: object) -> object:
@@ -136,11 +151,17 @@ def get_case(case_id: str) -> object:
     return _case_view(case_id, _case(case_id))
 
 
-async def _save(upload: UploadFile, folder: Path, suffix: str) -> Path:
+async def _save(upload: UploadFile, folder: Path, suffixes: set[str], expected_label: str) -> Path:
     name = Path(upload.filename or "").name
-    if Path(name).suffix.upper() != suffix:
+    if Path(name).suffix.upper() not in suffixes:
         raise _fail(
-            422, InputError("wrong_file_type", f"Erwartet wird eine {suffix}-Datei: {name}", file=name, suffix=suffix)
+            422,
+            InputError(
+                "wrong_file_type",
+                f"Erwartet wird eine {expected_label}-Datei: {name}",
+                file=name,
+                suffix=expected_label,
+            ),
         )
     path = folder / name
     if path.exists():
@@ -160,9 +181,9 @@ async def create_case(
 ) -> object:
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        tender_path = await _save(tender, folder, ".X83")
-        bid_paths = [await _save(b, folder, ".X84") for b in bids]
-        estimate_path = await _save(estimate, folder, ".X84") if estimate is not None else None
+        tender_path = await _save(tender, folder, TENDER_SUFFIXES, ".X83")
+        bid_paths = [await _save(b, folder, BID_SUFFIXES, ".X84") for b in bids]
+        estimate_path = await _save(estimate, folder, BID_SUFFIXES, ".X84") if estimate is not None else None
         stems = [p.stem.lower() for p in bid_paths]
         if len(set(stems)) != len(stems):
             raise _fail(422, InputError("duplicate_bid_name", "Zwei Angebote haben denselben Dateinamen"))
@@ -214,3 +235,27 @@ def post_letter(case_id: str, request: LetterRequest) -> object:
         except ValueError as error:
             raise _fail(422, error) from error
     return asdict(case.letters[key])
+
+
+@app.get("/api/cases/{case_id}/history")
+def get_history(case_id: str) -> object:
+    case = _case(case_id)
+    return _jsonable([asdict(history_store.summary(b.bidder_id, b.bidder_name)) for b in case.bids])
+
+
+@app.post("/api/history", status_code=201)
+def add_history(request: OutcomeRequest) -> object:
+    try:
+        updated = history_store.add(
+            bidder_id=request.bidder_id,
+            bidder_name=request.bidder_name,
+            project_title=request.project_title,
+            year=request.year,
+            awarded_total=request.awarded_total,
+            final_total=request.final_total,
+            delay_days=request.delay_days,
+            note=request.note,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return _jsonable(asdict(updated))

@@ -1,14 +1,15 @@
 import { useI18n } from "@/i18n/I18nProvider";
-import type { Analysis } from "@/lib/api";
+import type { Analysis, BidderHistory } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 interface SummaryProps {
   analysis: Analysis;
   activeBidderId: string;
+  histories: Record<string, BidderHistory>;
   onSelectBidder: (bidderId: string) => void;
 }
 
-export function Summary({ analysis, activeBidderId, onSelectBidder }: SummaryProps) {
+export function Summary({ analysis, activeBidderId, histories, onSelectBidder }: SummaryProps) {
   const { t, fmt } = useI18n();
   const lowest = analysis.bids.find((bid) => bid.bidder_id === analysis.lowest_bidder_id);
   const lowestFlags = analysis.flags.filter((flag) => flag.bidder_id === analysis.lowest_bidder_id).length;
@@ -36,6 +37,7 @@ export function Summary({ analysis, activeBidderId, onSelectBidder }: SummaryPro
           const isLowest = bid.bidder_id === analysis.lowest_bidder_id;
           const isActive = bid.bidder_id === activeBidderId;
           const flagCount = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id).length;
+          const history = histories[bid.bidder_id];
           const cardClasses = [
             "bid",
             isLowest ? "bid-lowest" : "",
@@ -73,6 +75,13 @@ export function Summary({ analysis, activeBidderId, onSelectBidder }: SummaryPro
                   <span className={flagCount > 0 ? "bid-flag-count has-flags" : "bid-flag-count"}>
                     {t.summary.flagsCount(flagCount)}
                   </span>
+                  {history && history.project_count > 0 && history.avg_overrun_pct !== null ? (
+                    <span className={history.status === "review" ? "bid-history is-review" : "bid-history"}>
+                      {history.status === "review"
+                        ? t.summary.historyReview(fmt.signedPct(history.avg_overrun_pct))
+                        : t.summary.historyOk(fmt.signedPct(history.avg_overrun_pct))}
+                    </span>
+                  ) : null}
                 </span>
               </button>
             </li>

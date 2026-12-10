@@ -46,6 +46,8 @@ export const en: Messages = {
     estimateCheck: { too_low: "far below estimate", too_high: "far above estimate" },
     estimateRule: "Total more than 20% away from the cost estimate (internal review rule)",
     flagsCount: (count: number) => (count === 0 ? "0 flags" : count === 1 ? "1 flag" : `${count} flags`),
+    historyReview: (pct: string) => `? History: avg ${pct} overrun`,
+    historyOk: (pct: string) => `History: avg ${pct}`,
   },
   chart: {
     title: "Bids by category",
@@ -132,6 +134,35 @@ export const en: Messages = {
     sources: "Sources",
     sourceLink: "Source",
     germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
+  },
+  history: {
+    title: (bidder: string) => `Municipal project history (§ 16b VOB/A) · ${bidder}`,
+    legalNote:
+      "Internal contract history for deeper review only (never an automatic exclusion). Exclusion requires documented serious deficiencies under § 16b VOB/A / § 124 GWB.",
+    statusReview: "? Deeper review recommended",
+    statusOk: "No past issues",
+    statusNone: "No prior projects recorded",
+    projectsCount: (count: number) => `${count} prior project(s)`,
+    avgOverrun: (pct: string) => `Avg. overrun: ${pct}`,
+    delaysSummary: (delayed: number, total: number, avgDays: number) =>
+      `${delayed}/${total} delayed (avg ${avgDays} days)`,
+    awardedVsFinal: (awarded: string, final: string, overrun: string) =>
+      `Awarded ${awarded} → Final ${final} (${overrun})`,
+    delayDays: (days: number) => (days > 0 ? `${days} days late` : "on schedule"),
+    syntheticTag: "Synthetic history",
+    recordedTag: "Recorded",
+    noneBody: "No completed municipal projects are recorded yet for this bidder.",
+    recordToggle: "Record project outcome",
+    recordCancel: "Cancel",
+    recordHint: "Log final invoice and schedule delay after completion to build municipal ground-truth records.",
+    fieldProject: "Project title",
+    fieldYear: "Year",
+    fieldAwarded: "Awarded sum (€)",
+    fieldFinal: "Final invoice (€)",
+    fieldDelay: "Delay (days)",
+    fieldNote: "Short note",
+    save: "Save outcome",
+    saving: "Saving …",
   },
   errors: {
     codes: {

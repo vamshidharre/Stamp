@@ -135,8 +135,8 @@ def tender_risks(tender: Tender) -> list[Risk]:
         "Du prüfst Leistungsverzeichnisse öffentlicher Bauaufträge in Deutschland auf Schadstoffrisiken, "
         "die im LV nicht ausgeschrieben sind. Antworte auf Deutsch, knapp und sachlich. "
         "Zitiere für jedes Risiko wörtlich aus genau der genannten Position. Erfinde keine Positionen.",
-        f"Leistungsverzeichnis (Abbruch, Gebäude Baujahr 1972):\n{items_text}\n\n"
-        "Nenne nur Positionen, in deren Text ein Material ausdrücklich genannt ist, das bei diesem Baujahr "
+        f"Leistungsverzeichnis ({tender.project_name}):\n{items_text}\n\n"
+        "Nenne nur Positionen, in deren Text ein Material ausdrücklich genannt ist, das bei älterer Bausubstanz "
         "typischerweise Asbest oder andere Schadstoffe enthält, obwohl das LV keine Schadstoffsanierung nach "
         "TRGS 519 enthält. Keine Vermutungen über nicht genannte Materialien. Höchstens 4 Positionen, die "
         "wichtigste zuerst. Feld finding: ein Satz. Feld missing: ein Satz, was im LV fehlt. Außer Baujahr 1972 und "

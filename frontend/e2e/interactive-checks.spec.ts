@@ -1,0 +1,41 @@
+import { resolve } from "node:path";
+
+import { expect, test } from "@playwright/test";
+
+const demoDir = resolve("..", "backend", "data", "demo");
+
+test("interactive bidder history, outcome recording, EN switch, and GAEB upload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo laden: Rückbau Grundschule (1972)" }).click();
+  await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
+  await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
+
+  await page.getByRole("button", { name: /Muster-Abbruch Solide GmbH/ }).click();
+  await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter A")).toBeVisible();
+  await expect(page.getByText("Bisher unauffällig")).toBeVisible();
+
+  await page.getByRole("button", { name: "Projektabschluss erfassen" }).click();
+  await page.getByLabel("Projektbezeichnung").fill("Neubau Sporthalle Süd (fiktiv)");
+  await page.getByLabel("Auftragssumme (€)").fill("200000");
+  await page.getByLabel("Schlussrechnung (€)").fill("250000");
+  await page.getByLabel("Verzug (Tage)").fill("40");
+  await page.getByRole("button", { name: "Abschluss speichern" }).click();
+  await expect(page.getByText("Neubau Sporthalle Süd (fiktiv)")).toBeVisible();
+  await expect(page.getByText("Neu erfasst")).toBeVisible();
+
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
+
+  const tenderInput = page.locator('input[accept*=".X83"]');
+  const bidInputs = page.locator('input[accept*=".X84"]');
+  await tenderInput.setInputFiles(resolve(demoDir, "ausschreibung_schule_1972.X83"));
+  await bidInputs.nth(0).setInputFiles([
+    resolve(demoDir, "bieter_A_solide.X84"),
+    resolve(demoDir, "bieter_B_mittelstand.X84"),
+    resolve(demoDir, "bieter_C_premium.X84"),
+    resolve(demoDir, "bieter_D_schnellabriss.X84"),
+  ]);
+  await bidInputs.nth(1).setInputFiles(resolve(demoDir, "kostenschaetzung_hochbauamt.X84"));
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText("23.0%")).toBeVisible();
+});

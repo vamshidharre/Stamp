@@ -104,6 +104,42 @@ export interface Health {
   model: string;
 }
 
+interface ProjectOutcome {
+  record_id: string;
+  bidder_key: string;
+  bidder_name: string;
+  project_title: string;
+  year: number;
+  awarded_total: string;
+  final_total: string;
+  overrun_pct: string;
+  delay_days: number;
+  note: string;
+  synthetic: boolean;
+}
+
+export interface BidderHistory {
+  bidder_id: string;
+  bidder_name: string;
+  project_count: number;
+  avg_overrun_pct: string | null;
+  delayed_count: number;
+  avg_delay_days: number;
+  status: "review" | "ok" | "none";
+  records: ProjectOutcome[];
+}
+
+export interface OutcomeInput {
+  bidder_id: string;
+  bidder_name: string;
+  project_title: string;
+  year: number;
+  awarded_total: string;
+  final_total: string;
+  delay_days: number;
+  note: string;
+}
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
@@ -167,5 +203,12 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bidder_id: bidderId, flag_ids: flagIds }),
+    }),
+  history: (caseId: string) => request<BidderHistory[]>(`/api/cases/${caseId}/history`),
+  addOutcome: (payload: OutcomeInput) =>
+    request<BidderHistory>("/api/history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     }),
 };
