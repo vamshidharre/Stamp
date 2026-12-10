@@ -16,11 +16,22 @@ interface Props {
   explanations: Explanation[] | "unavailable" | null;
   costShifts: CostShift[];
   decisions: Record<string, Decision>;
+  dismissReasons: Record<string, string>;
   selected: string | null;
   onDecide: (flagId: string, decision: Decision) => void;
+  onReasonChange: (flagId: string, reason: string) => void;
 }
 
-export function FlagList({ flags, explanations, costShifts, decisions, selected, onDecide }: Props) {
+export function FlagList({
+  flags,
+  explanations,
+  costShifts,
+  decisions,
+  dismissReasons,
+  selected,
+  onDecide,
+  onReasonChange,
+}: Props) {
   const { t, fmt } = useI18n();
   const [filter, setFilter] = useState<FilterKind>("all");
   const filterGroupId = useId();
@@ -213,13 +224,46 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
                         transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
                         className={decision === "dismissed" ? "btn btn-off" : "btn"}
                         aria-pressed={decision === "dismissed"}
-                        onClick={() => onDecide(flag.flag_id, "dismissed")}
+                        onClick={() => {
+                          onDecide(flag.flag_id, "dismissed");
+                          requestAnimationFrame(() => {
+                            document.getElementById(`dismiss-reason-${flag.flag_id}`)?.focus();
+                          });
+                        }}
                       >
                         {decision === "dismissed" ? <Check size={15} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                         <span>{t.flags.dismiss}</span>
                       </motion.button>
                     </span>
                   </footer>
+                  {decision === "dismissed" ? (
+                    <div className="dismiss-reason">
+                      <div className="dismiss-reason-head">
+                        <label htmlFor={`dismiss-reason-${flag.flag_id}`}>
+                          {t.flags.dismissReasonLabel}
+                        </label>
+                        <span
+                          className={
+                            (dismissReasons[flag.flag_id] ?? "").trim().length > 0
+                              ? "dismiss-reason-status is-saved"
+                              : "dismiss-reason-status is-missing"
+                          }
+                        >
+                          {(dismissReasons[flag.flag_id] ?? "").trim().length > 0
+                            ? t.flags.dismissReasonSaved
+                            : t.flags.dismissReasonMissing}
+                        </span>
+                      </div>
+                      <textarea
+                        id={`dismiss-reason-${flag.flag_id}`}
+                        rows={2}
+                        required
+                        value={dismissReasons[flag.flag_id] ?? ""}
+                        placeholder={t.flags.dismissReasonPlaceholder}
+                        onChange={(event) => onReasonChange(flag.flag_id, event.target.value)}
+                      />
+                    </div>
+                  ) : null}
                 </motion.li>
               );
             })}
