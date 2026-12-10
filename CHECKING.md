@@ -4,6 +4,22 @@ A step-by-step guide for Team 3. Follow it top to bottom. Each step says what yo
 
 Time needed: about 15 minutes.
 
+## Split the work
+
+Five parts, one per person, about 20 minutes each, all in parallel. Everyone does steps 1 to 5 below first, then only their own part. If someone is missing, Vamshidhar takes their part.
+
+| Part | Owner | Checks | Steps in this guide |
+|---|---|---|---|
+| A. Demo and story | Susanne | The 2-minute demo runs smoothly and every number on screen matches. Practise the live talk with the real app and time it. Is the problem clear to someone who has never seen a tender? | 6, then the demo steps in [README.md](README.md) |
+| B. Backend and uploads | Jan | Automatic backend checks; upload of the demo files; wrong, broken and duplicate files give a clear error; the API at http://localhost:8000/docs | 4 (backend), 7, and the error table in [backend/README.md](backend/README.md#api) |
+| C. Law and letter | Friedrich | The letter is correct German and legally sound; each rule cited fits the confirmed flags; each "Quelle" link opens the right law page; the law excerpts in `backend/data/law/sources.json` are current; the price rules make sense | 11 and 12 in step 6, [backend/README.md](backend/README.md#law-sources), [backend/README.md](backend/README.md#price-rules) |
+| D. Claude's answers | Vamshidhar | Claude's texts contain no number the code did not send; risk quotes are real tender text; with no key the app still works ("Textbaustein"); run the demo 3 times and compare the answers | 3, 8 |
+| E. Frontend and docs | Sergei | Automatic frontend checks; follow README, CHECKING.md and HANDOFF.md exactly as a newcomer and note anything unclear or wrong; the repo has no keys or real data | 4 (frontend), and every `.md` file |
+
+Parts C and D send a few requests to Claude. Use the team key in your own `.env`, never in chat.
+
+When you finish: report problems as in step 10, and put "Part X done, N problems" in the team chat. Fixes go on a branch with a pull request, as `AGENTS.md` says.
+
 ## 1. Get the latest code
 
 ```bash

@@ -66,6 +66,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 ## 6. Open items
 
 - [ ] Decide whether UI labels go to English for the judges (letter and law quotes stay German). About 20 minutes of work.
+- [ ] Team check split into five parts (A demo: Susanne, B backend: Jan, C law and letter: Friedrich, D Claude answers: Vamshidhar, E frontend and docs: Sergei): see "Split the work" in [CHECKING.md](CHECKING.md).
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), automated frontend tests, login.
@@ -82,3 +83,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 ## 8. Change log
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
+- 2026-12-10: Team check split into five parts, one per person, in CHECKING.md.
