@@ -45,8 +45,8 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Area | Parts | Responsibility |
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
-| Intake | `UploadDock`, `EmptyWorkspace` | Demo button, drag-and-drop GAEB upload (tender, bids, optional cost estimate) |
-| Overview | `Summary`, `AuditPipeline`, `NumberTicker` | Alert box, bid cards, five-step audit progress |
+| Board | `TenderBoard` | Start page: tender card with photo and key figures; opens the case |
+| Overview | `CaseHeader`, `Verdict`, `Summary`, `AuditPipeline`, `NumberTicker` | Case title and photo, gap figure on a threshold ruler, ranked bids, review steps |
 | Prices | `PriceTable`, `BidBreakdownChart`, `CostShiftPanel` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines, cost-shift box |
 | Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
 | Letter | `LetterView` | Draft letter drawer, copy button, sources |

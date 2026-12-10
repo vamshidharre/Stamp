@@ -90,7 +90,7 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | Step | Do this | You should see |
 |---|---|---|
 | 1 | Look at the top right | "Claude aktiv (claude-opus-5-5)" |
-| 2 | Click **Demo laden** | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
+| 2 | Click the tender card **Rückbau Grundschule Musterstadt** | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
 | 3 | Read the red box | "Bieter D liegt 23,0 % unter dem zweitgünstigsten Angebot" |
 | 4 | Read the four bid cards | D 456.546,40 €, A 592.978,11 €, B 648.558,74 €, C 759.268,72 €. Under the red box: "Kostenschätzung der Vergabestelle: 607.947,00 €". D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
 | 5 | Look at the Preisspiegel | A blue "Schätzung" column after "Menge". Red cells in column Bieter D for OZ 01.0010, 01.0020, 01.0040, 01.0050. Orange cells for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
@@ -106,12 +106,7 @@ Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to
 
 ## 7. Test the file upload
 
-1. In "LV (.X83)" choose `backend/data/demo/ausschreibung_schule_1972.X83`.
-2. In "Angebote (.X84)" choose the four `bieter_*.X84` files from the same folder.
-3. Optional: in "Kostenschätzung" choose `kostenschaetzung_hochbauamt.X84`. Without it, the app compares the bids only with each other.
-4. Click **Prüfen**.
-
-Expected: the same numbers as the demo. (Wrong file types are rejected by the backend; a test covers this.)
+The redesigned screen has no upload box. The backend endpoint `POST /api/cases` still accepts GAEB files, and the backend tests cover it (`uv run pytest` in `backend/`).
 
 ## 8. Things to check on purpose
 

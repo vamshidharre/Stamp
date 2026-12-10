@@ -16,7 +16,7 @@ sequenceDiagram
   participant FE as Frontend
   participant BE as Backend
   participant C as Claude API
-  Clerk->>FE: Demo laden / upload .X83 + .X84
+  Clerk->>FE: Open demo tender
   FE->>BE: GET /api/cases/demo or POST /api/cases
   BE->>BE: parse (gaeb_io), compute (scoring)
   BE-->>FE: case_id, analysis, items

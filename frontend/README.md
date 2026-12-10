@@ -55,16 +55,19 @@ frontend/
 └── src/
     ├── app/
     │   ├── layout.tsx      HTML frame, page title, language "de"
-    │   ├── page.tsx        the whole screen: state, loading, upload, letter button
-    │   ├── globals.css     base styles (no CSS framework)
-    │   ├── workspace.css   workspace layout and motion styles
+    │   ├── page.tsx        the whole screen: board or case, loading, letter button
+    │   ├── globals.css     colours, type, base styles (no CSS framework)
+    │   ├── board.css       tender board, case header, gap ruler, side rail
+    │   ├── chart.css       bid breakdown chart
+    │   ├── workspace.css   review steps, flag filters, letter drawer
     │   └── history.css     project history panel
     ├── components/
-    │   ├── UploadDock.tsx        demo button and drag-and-drop GAEB upload
-    │   ├── EmptyWorkspace.tsx    screen before a case is loaded
-    │   ├── AuditPipeline.tsx     five-step audit progress strip
+    │   ├── TenderBoard.tsx       start page: tender card with photo and key figures
+    │   ├── CaseHeader.tsx        case title, photo and back button
+    │   ├── Verdict.tsx           gap figure on the 10 % / 20 % threshold ruler
+    │   ├── AuditPipeline.tsx     review steps list
     │   ├── NumberTicker.tsx      animated numbers
-    │   ├── Summary.tsx           alert box and the bid cards
+    │   ├── Summary.tsx           bids ranked in the side rail
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
     │   ├── CostShiftPanel.tsx    possible cost shift box
@@ -88,9 +91,9 @@ frontend/
 
 From top to bottom:
 
-1. **Start bar.** "Demo laden" loads the synthetic demo. Or choose one tender file (`.X83`), at least two bid files (`.X84`) and optionally the authority's cost estimate (`.X84`), and click "Prüfen".
-2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the gap to the median. The 10 % and 20 % thresholds are internal review triggers, and the screen says so.
-3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The lowest bid has a red border.
+1. **Tender board** (`TenderBoard.tsx`). One card per tender with a photo, the number of bids, the cost estimate, the lowest bid, the gap to rank 2 and the alert. The demo photo is a public-domain picture of an intact 1970s school (Wikimedia Commons), labelled "Symbolbild". Clicking the card opens the case.
+2. **Case header** (`CaseHeader.tsx`, `Verdict.tsx`). Title and photo, and the gap between the lowest and second-lowest bid as a large figure on a ruler with the 10 % and 20 % thresholds. The thresholds are internal review triggers, and the screen says so.
+3. **Side rail** (`Summary.tsx`, `AuditPipeline.tsx`). Bids ranked by total with the deviation from the middle bid and from the cost estimate; the review steps; and the letter box, which stays in view while scrolling.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Clicking a coloured cell scrolls to its flag card.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
 6. **Flag cards** (`FlagList.tsx`). Flags for the lowest bidder are shown first; flags for other bidders are under "Weitere Hinweise". Above them, the cost-shift box (`CostShiftPanel.tsx`) links the lowest bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
@@ -108,7 +111,6 @@ All calls are in `src/lib/api.ts`:
 |---|---|
 | `api.health()` | `GET /api/health` |
 | `api.demo()` | `GET /api/cases/demo` |
-| `api.upload(tender, bids)` | `POST /api/cases` (multipart: `tender`, `bids`) |
 | `api.risks(caseId)` | `GET /api/cases/{caseId}/risks` |
 | `api.explanations(caseId)` | `GET /api/cases/{caseId}/explanations` |
 | `api.letter(caseId, bidderId, flagIds)` | `POST /api/cases/{caseId}/letter` |

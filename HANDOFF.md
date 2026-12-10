@@ -58,6 +58,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
 | #14 | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
 | #15 | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
+| `redesign` | Frontend redesign: start page is a tender board (card with photo and key figures), clicking it opens the case view (header with gap ruler, bids and review steps in a side rail, letter box pinned). The upload box is removed from the UI; `POST /api/cases` still works. Barlow and Source Serif 4 replace Geist |
 
 Verified on 2026-12-10 on `main` after #15:
 
@@ -82,6 +83,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in `docs/arc42/11_risks_and_technical_debt.md`, R1).
+- [ ] Decide whether GAEB upload comes back to the UI. The redesign removed the upload box; the backend endpoint and its tests remain, so only the screen is missing.
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. Frontend e2e covers only the demo load so far.
 
 ## 7. Never do
@@ -106,4 +108,5 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.
 - 2026-12-10: Added municipal project history (`Erfahrungsregister`, § 16b VOB/A) with outcome recording form, plus real-GAEB upload fixes (`feat/past-history-and-real-upload`).
 - 2026-12-10: Upgraded frontend into a kinetic audit workspace (`feat/kinetic-audit-ui`): Geist/Geist Mono typography, live 5-step audit pipeline, drag-and-drop GAEB upload dock, animated number tickers, spring `layoutId` switcher/cards/filters, flag triage tabs, slide-over letter drawer with copy feedback, and full `prefers-reduced-motion` support.
+- 2026-12-10: Frontend redesign (`redesign`): tender board with a demo card (public-domain school photo from Wikimedia Commons, marked as Symbolbild), case view with gap ruler and side rail, folder/stamp colour palette, Barlow and Source Serif 4. Upload box removed from the UI. e2e tests open the demo through the tender card.
 - 2026-12-10: Docs synced with `main` after #15 (`docs/sync-main-consistency`): PRD FR-8 to FR-12 (cost shift, bid chart, flag filter, project history, DE/EN), file types `.D83`/`.P83`, UI language rule, arc42 building blocks, history runtime, error codes, test counts, 3 demo risks.
