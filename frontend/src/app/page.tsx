@@ -180,7 +180,7 @@ export default function Home() {
               disabled={busy || confirmed.length === 0}
               onClick={writeLetter}
             >
-              Entwurf erstellen
+              {busy ? "Claude formuliert den Entwurf …" : "Entwurf erstellen"}
             </button>
             {letter ? <LetterView letter={letter} /> : null}
           </section>

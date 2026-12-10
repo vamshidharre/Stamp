@@ -19,6 +19,7 @@ RISK_TERMS = {
 }
 SAFETY_TERMS = ("trgs 519", "asbestsanierung", "schadstoffsanierung")
 ANSWER_DAYS = 7
+MAX_RISKS = 4
 
 
 @dataclass(frozen=True)
@@ -115,8 +116,10 @@ def tender_risks(tender: Tender) -> list[Risk]:
         "die im LV nicht ausgeschrieben sind. Antworte auf Deutsch, knapp und sachlich. "
         "Zitiere für jedes Risiko wörtlich aus genau der genannten Position. Erfinde keine Positionen.",
         f"Leistungsverzeichnis (Abbruch, Gebäude Baujahr 1972):\n{items_text}\n\n"
-        "Nenne Positionen, die auf Asbest oder andere Schadstoffe hindeuten, obwohl das LV keine "
-        "Schadstoffsanierung nach TRGS 519 enthält. Feld missing: was im LV fehlt.",
+        "Nenne nur Positionen, in deren Text ein Material ausdrücklich genannt ist, das bei diesem Baujahr "
+        "typischerweise Asbest oder andere Schadstoffe enthält, obwohl das LV keine Schadstoffsanierung nach "
+        "TRGS 519 enthält. Keine Vermutungen über nicht genannte Materialien. Höchstens 4 Positionen, die "
+        "wichtigste zuerst. Feld finding: ein Satz. Feld missing: ein Satz, was im LV fehlt.",
         RisksOut,
     )
     if result is None:
@@ -126,7 +129,7 @@ def tender_risks(tender: Tender) -> list[Risk]:
         Risk(r.oz, r.finding, r.missing, Source("lv", f"OZ {r.oz}", r.quote, ""), True)
         for r in result.risks
         if r.oz in by_oz and r.quote and r.quote in by_oz[r.oz]
-    ]
+    ][:MAX_RISKS]
     return checked or _fallback_risks(tender)
 
 
@@ -206,16 +209,16 @@ def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today:
     cites = [law.get(i) for i in ("vob_a_15_1", "vob_a_16d_1_2", "vob_a_15_2")]
     answer_by = fmt.day(today + timedelta(days=ANSWER_DAYS))
     table = _letter_table(flags)
-    context = (
-        f"Projekt: {analysis.project_name}\nAntwortfrist: {answer_by}\n"
-        f"Bestätigte Positionen:\n{table}\nRechtsgrundlagen:\n" + "\n".join(f"{c.cite}: {c.quote}" for c in cites)
+    context = f"Projekt: {analysis.project_name}\nBestätigte Positionen:\n{table}\nRechtsgrundlagen:\n" + "\n".join(
+        f"{c.cite}: {c.quote}" for c in cites
     )
     result = ask(
         "Du entwirfst für eine kommunale Vergabestelle in Bayern ein sachliches Aufklärungsschreiben an einen "
         "Bieter. Deutsch, Sie-Form, höflich, ohne Vorwürfe. Nenne keine Zahlen und keine Preise; die Tabelle "
         "fügt das System ein. Zitiere nur die angegebenen Rechtsgrundlagen.",
-        context + "\n\nSchreibe opening (Anlass), reasons (Bitte um Darlegung der Preisermittlung) und closing "
-        "(Frist und Folge nach § 15 Abs. 2 VOB/A). Kein Gruß, keine Anrede.",
+        context + "\n\nSchreibe opening (Anlass, zwei Sätze), reasons (Bitte um Darlegung der Preisermittlung, "
+        "höchstens vier Sätze) und closing (nur die Folge nach § 15 Abs. 2 VOB/A, ein Satz). Keine Frist und kein "
+        "Datum nennen, das fügt das System ein. Kein Gruß, keine Anrede.",
         LetterOut,
     )
     allowed = numbers_in(context)

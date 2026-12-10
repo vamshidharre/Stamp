@@ -4,7 +4,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["--directory", "backend", "run", "uvicorn", "vergabeguard.api:app", "--port", "8000"],
+      "runtimeArgs": ["--directory", "backend", "run", "uvicorn", "vergabeguard.api:app", "--port", "8000", "--env-file", "../.env"],
       "port": 8000,
       "url": "http://localhost:8000"
     },

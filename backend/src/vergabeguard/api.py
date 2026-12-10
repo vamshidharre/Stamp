@@ -1,5 +1,8 @@
 import tempfile
-from dataclasses import asdict, dataclass
+import threading
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -13,7 +16,7 @@ from pydantic import BaseModel
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
 from vergabeguard.law import load_law
-from vergabeguard.review import Explanation, Risk, draft_letter, explain_flags, tender_risks
+from vergabeguard.review import Explanation, Letter, Risk, draft_letter, explain_flags, tender_risks
 from vergabeguard.scenario import load_demo
 from vergabeguard.scoring import Analysis, analyse
 
@@ -28,6 +31,8 @@ class Case:
     analysis: Analysis
     risks: list[Risk] | None = None
     explanations: list[Explanation] | None = None
+    letters: dict[tuple[str, tuple[str, ...]], Letter] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 class LetterRequest(BaseModel):
@@ -35,7 +40,20 @@ class LetterRequest(BaseModel):
     flag_ids: list[str]
 
 
-app = FastAPI(title="VergabeGuard", version="0.1.0")
+def _warm_demo() -> None:
+    case = _case(DEMO_CASE)
+    _risks(case)
+    _explanations(case)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+    if is_configured():
+        threading.Thread(target=_warm_demo, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="VergabeGuard", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
@@ -124,20 +142,28 @@ async def create_case(tender: Annotated[UploadFile, File()], bids: Annotated[lis
     return _case_view(case_id, parsed)
 
 
+def _risks(case: Case) -> list[Risk]:
+    with case.lock:
+        if case.risks is None:
+            case.risks = tender_risks(case.tender)
+        return case.risks
+
+
+def _explanations(case: Case) -> list[Explanation]:
+    with case.lock:
+        if case.explanations is None:
+            case.explanations = explain_flags(case.analysis)
+        return case.explanations
+
+
 @app.get("/api/cases/{case_id}/risks")
 def get_risks(case_id: str) -> object:
-    case = _case(case_id)
-    if case.risks is None:
-        case.risks = tender_risks(case.tender)
-    return _jsonable([asdict(r) for r in case.risks])
+    return _jsonable([asdict(r) for r in _risks(_case(case_id))])
 
 
 @app.get("/api/cases/{case_id}/explanations")
 def get_explanations(case_id: str) -> object:
-    case = _case(case_id)
-    if case.explanations is None:
-        case.explanations = explain_flags(case.analysis)
-    return [asdict(e) for e in case.explanations]
+    return [asdict(e) for e in _explanations(_case(case_id))]
 
 
 @app.post("/api/cases/{case_id}/letter")
@@ -145,8 +171,10 @@ def post_letter(case_id: str, request: LetterRequest) -> object:
     case = _case(case_id)
     if request.bidder_id not in {b.bidder_id for b in case.bids}:
         raise HTTPException(status_code=422, detail="Unbekannter Bieter")
-    try:
-        letter = draft_letter(case.analysis, request.bidder_id, request.flag_ids, date.today())
-    except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
-    return asdict(letter)
+    key = (request.bidder_id, tuple(sorted(set(request.flag_ids))))
+    if key not in case.letters:
+        try:
+            case.letters[key] = draft_letter(case.analysis, request.bidder_id, list(key[1]), date.today())
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+    return asdict(case.letters[key])
