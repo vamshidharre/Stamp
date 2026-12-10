@@ -66,6 +66,10 @@ backend/
 │   ├── gaeb_io.py            reads GAEB X83/X84 files (pyGAEB)
 │   ├── scoring.py            totals, ranking, gaps, medians, flags (Decimal)
 │   ├── review.py             tender risks, flag explanations, letter draft
+│   ├── grouping.py           trade grouping of items (Claude + fallback), clerk feedback
+│   ├── chat.py               case chat: suggested answers by code, free questions to Claude
+│   ├── history.py            project history store (Erfahrungsregister), seed data, summaries
+│   ├── errors.py             InputError with code, message and params
 │   ├── claude_ai.py          the single Claude API call, number guard
 │   ├── law.py                loads data/law/sources.json
 │   ├── reference.py          loads data/reference/estimate_basis.json
@@ -74,7 +78,12 @@ backend/
 │   └── scenario.py           loads the demo files
 └── tests/
     ├── test_scoring.py       price rules on the demo and on small cases
-    └── test_api.py           endpoints, guards, formatting, law store
+    ├── test_api.py           endpoints, guards, formatting, law store
+    ├── test_claude_checks.py number and quote guards on Claude's answers
+    ├── test_grouping.py      trade grouping, OZ coverage, feedback
+    ├── test_chat.py          case chat, offline answers, withheld answers
+    ├── test_history.py       project history and review rules
+    └── test_reference.py     cost estimate as second reference, cost shift, confidential letter
 ```
 
 ## How a check works
@@ -128,7 +137,12 @@ Base URL: `http://localhost:8000`. Money values are returned as strings (for exa
 | GET | `/api/cases/{case_id}` | A case: `{case_id, analysis, items, estimate_basis}` |
 | GET | `/api/cases/{case_id}/risks` | Tender risks, each with a source quote |
 | GET | `/api/cases/{case_id}/explanations` | One explanation per flag |
+| GET | `/api/cases/{case_id}/groups` | Trade groups of the tender items (Claude or keyword/prefix fallback), each item in exactly one group |
+| POST | `/api/cases/{case_id}/groups/feedback` | Clerk correction: `{oz, target_group_id, new_label, note, reset}`; returns the updated groups |
 | POST | `/api/cases/{case_id}/letter` | Draft letter for confirmed flags |
+| POST | `/api/cases/{case_id}/chat` | Question about the case: `{question, history}`; returns `{status, text, sources}`. Suggested questions are answered by code, free questions by Claude with the number guard |
+| GET | `/api/cases/{case_id}/history` | Project history summary per bidder of the case |
+| POST | `/api/history` | Record a finished project's outcome (optional `credit_note`); status 201 |
 
 `analysis` holds the bid summaries (total, rank, gaps), the lowest bidder, the alert level (`green`, `amber`, `red`) and the flags. `items` is the price comparison: one row per tender item with each bidder's unit price.
 
