@@ -46,6 +46,8 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
+  await expect(page.locator(".flag-details > .flag-text").first()).toContainText("is offered at");
+  await expect(page.locator(".flag-original .flag-text").first()).toContainText("angeboten");
 
   await page.getByRole("button", { name: "Record project outcome" }).click();
   await page.getByLabel("Project title").fill("Probeprojekt (fiktiv)");
