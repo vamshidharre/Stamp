@@ -46,6 +46,14 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
+  await page.getByText(/^More flags on other bidders/).click();
+  const explanation = page.locator(".others .flag-details").first();
+  await explanation.getByText("Explanation and rule", { exact: true }).click();
+  await expect(explanation.locator(":scope > .flag-text")).toBeVisible();
+  await expect(explanation.locator(":scope > .flag-text")).toContainText("per lump sum");
+  await explanation.getByText("German original", { exact: true }).click();
+  await expect(explanation.locator(".flag-original .flag-text")).toBeVisible();
+  await expect(explanation.locator(".flag-original .flag-text")).toContainText("angeboten");
 
   await page.getByRole("button", { name: "Record project outcome" }).click();
   await page.getByLabel("Project title").fill("Probeprojekt (fiktiv)");

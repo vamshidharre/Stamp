@@ -302,7 +302,7 @@ export default function Home() {
                 <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
                 {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
               </div>
-              <p className="muted small risk-intro">{t.risks.intro}</p>
+              {Array.isArray(risks) && risks.length > 0 ? <p className="muted small risk-intro">{t.risks.intro}</p> : null}
               <RiskList risks={risks} />
             </section>
 
@@ -352,6 +352,7 @@ export default function Home() {
                   key={`${inspectedId}:${selection?.revision ?? 0}`}
                   flags={inspectedFlags}
                   explanations={explanations}
+                  costShifts={view.analysis.cost_shifts}
                   decisions={decisions}
                   selected={selection?.flagId ?? null}
                   onDecide={decide}
@@ -365,6 +366,7 @@ export default function Home() {
                   <FlagList
                     flags={otherFlags}
                     explanations={explanations}
+                    costShifts={view.analysis.cost_shifts}
                     decisions={decisions}
                     selected={selection?.flagId ?? null}
                     onDecide={decide}

@@ -1,8 +1,16 @@
 import type { Basis, FlagKind } from "@/lib/api";
 
-import type { Messages } from "./de";
+import type { ExplanationFacts, Messages } from "./de";
 
 type ErrorParams = Record<string, string>;
+
+const units = new Map<string, string>([
+  ["psch", "lump sum"],
+  ["St", "pcs"],
+  ["h", "hrs"],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
 
 export const en: Messages = {
   meta: {
@@ -33,7 +41,7 @@ export const en: Messages = {
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
     sourceLanguageNotice:
-      "Tender texts, hazardous-material findings, explanations and the letter come from the German source documents and stay in German.",
+      "Tender texts, hazardous-material findings and the letter come from the German source documents and stay in German. Flag explanations are shown as an English text block; the German original is one click away.",
   },
   workspace: {
     skip: "Skip to workspace",
@@ -70,6 +78,7 @@ export const en: Messages = {
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
     item: (oz: string) => `Item ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -132,7 +141,7 @@ export const en: Messages = {
   risks: {
     title: "Missing work in the tender: hazardous materials",
     nav: "Missing work",
-    intro: "These materials appear in the tender, but their removal does not. If it is missing, it comes back later as an extra claim.",
+    intro: "The bill of quantities has no matching line item for this work. This could lead to additional work and costs.",
     loading: "Reviewing the bill of quantities …",
     unavailable: "Hazardous-material review could not be loaded.",
     none: "No hazardous-material hints without a matching tender item found.",
@@ -151,6 +160,20 @@ export const en: Messages = {
     vsEstimate: (price: string) => `vs. cost estimate (${price})`,
     offered: (price: string, unit: string) => `Bid: ${price}/${unit}`,
     details: "Explanation and rule",
+    translatedExplanation: (facts: ExplanationFacts): string =>
+      [
+        `${facts.item} is offered at ${facts.price} per ${facts.unit}.`,
+        facts.median ? `Middle bid (median): ${facts.median}.` : "",
+        facts.estimate ? `Cost estimate: ${facts.estimate}.` : "",
+        facts.low
+          ? facts.partners
+            ? `Check whether the costs sit in other items, for example ${facts.partners}, then ask in the letter.`
+            : "A price this low hardly covers the work. Ask the bidder to explain."
+          : facts.partners
+            ? `This may balance the low prices in ${facts.partners}. If the quantity here grows, it gets expensive.`
+            : "If the quantity here grows, it gets expensive: a typical sign of speculating on quantity increases.",
+      ].filter(Boolean).join(" "),
+    germanOriginal: "German original",
     explanationLoading: "Loading explanation …",
     explanationUnavailable: "Explanations could not be loaded.",
     ruleParts: {

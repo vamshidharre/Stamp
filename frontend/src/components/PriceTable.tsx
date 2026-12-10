@@ -74,7 +74,7 @@ export function PriceTable({
                 <th scope="row" className="oz">{row.oz}</th>
                 <td lang="de">{row.short_text}</td>
                 <td className="num">
-                  {fmt.qty(row.qty)} {row.unit}
+                  {fmt.qty(row.qty)} {t.common.unit(row.unit)}
                 </td>
                 {hasEstimate ? <td className="num col-estimate">{fmt.eur(row.estimate)}</td> : null}
                 {bidders.map((id) => {

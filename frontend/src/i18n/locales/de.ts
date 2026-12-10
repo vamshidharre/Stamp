@@ -2,6 +2,24 @@ import type { Basis, FlagKind } from "@/lib/api";
 
 type ErrorParams = Record<string, string>;
 
+export interface ExplanationFacts {
+  item: string;
+  price: string;
+  unit: string;
+  median: string | null;
+  estimate: string | null;
+  low: boolean;
+  partners: string;
+}
+
+const units = new Map<string, string>([
+  ["psch", "pauschal"],
+  ["St", "Stück"],
+  ["h", "Std."],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const de = {
   meta: {
     tagline: "Angebotsprüfung nach VOB/A",
@@ -67,6 +85,7 @@ export const de = {
   common: {
     bidder: (letter: string) => `Bieter ${letter}`,
     item: (oz: string) => `OZ ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -129,7 +148,7 @@ export const de = {
   risks: {
     title: "Fehlende Leistungen im LV: Schadstoffe",
     nav: "Fehlende Leistungen",
-    intro: "Diese Materialien stehen im Leistungsverzeichnis, ihre Sanierung aber nicht. Fehlt sie, kommt sie später als Nachtrag.",
+    intro: "Für diese Materialien fehlt eine passende Position im Leistungsverzeichnis. Daraus können zusätzliche Arbeiten und Kosten entstehen.",
     loading: "Leistungsverzeichnis wird geprüft …",
     unavailable: "Schadstoffprüfung konnte nicht geladen werden.",
     none: "Keine Schadstoffhinweise ohne passende LV-Position gefunden.",
@@ -148,6 +167,8 @@ export const de = {
     vsEstimate: (price: string) => `zur Kostenschätzung (${price})`,
     offered: (price: string, unit: string) => `Angeboten: ${price}/${unit}`,
     details: "Erklärung und Regel",
+    translatedExplanation: (_facts: ExplanationFacts): string => "",
+    germanOriginal: "",
     explanationLoading: "Erklärung wird geladen …",
     explanationUnavailable: "Erklärungen konnten nicht geladen werden.",
     ruleParts: {
