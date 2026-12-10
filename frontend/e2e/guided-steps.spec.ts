@@ -2,15 +2,12 @@ import { expect, test } from "@playwright/test";
 
 test("four-page case restructure, dynamic details, dismissal reason, free-text letter, and stamp assistant work", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
 
   const stampBtn = page.getByRole("button", { name: "Prüfassistent öffnen (Amtsstempel)" });
   await expect(stampBtn).toBeVisible();
 
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
 
-  const stepper = page.getByRole("navigation", { name: "Prüfschritte" });
-  await expect(stepper.getByRole("button", { name: /Bieterübersicht/ })).toHaveAttribute("aria-current", "step");
   await expect(page.locator(".bid-mini-list")).toBeVisible();
   await expect(page.locator(".estimate-informal")).toContainText("607.947,00 €");
   await expect(page.locator(".bidder-details")).toContainText("Schnellabriss Muster GmbH");
@@ -22,12 +19,10 @@ test("four-page case restructure, dynamic details, dismissal reason, free-text l
   await page.locator(".bid-mini-list").getByRole("button", { name: /Schnellabriss Muster GmbH/ }).click();
 
   await page.getByRole("button", { name: "Weiter: Preisspiegel" }).click();
-  await expect(stepper.getByRole("button", { name: /Preisspiegel/ })).toHaveAttribute("aria-current", "step");
   await expect(page.locator("#breakdown")).toBeVisible();
   await expect(page.locator("#prices")).toBeVisible();
 
   await page.getByRole("button", { name: "Weiter: Issue-Tracker" }).click();
-  await expect(stepper.getByRole("button", { name: /Issue-Tracker/ })).toHaveAttribute("aria-current", "step");
   await expect(page.locator("#findings")).toBeVisible();
 
   const firstCard = page.locator("#findings .flag").first();
@@ -40,8 +35,7 @@ test("four-page case restructure, dynamic details, dismissal reason, free-text l
   await reasonInput.fill("Baustellenzufahrt separat geprüft.");
   await expect(secondCard.getByText("Begründung erfasst")).toBeVisible();
 
-  await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
-  await expect(stepper.getByRole("button", { name: /Brief an Bieter/ })).toHaveAttribute("aria-current", "step");
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Brief an Bieter" }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   await expect(page.locator("#letter textarea")).not.toHaveValue("", { timeout: 25_000 });
 
@@ -61,14 +55,9 @@ test("four-page case restructure, dynamic details, dismissal reason, free-text l
   await expect(dialog).toBeHidden();
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
-  const enStepper = page.getByRole("navigation", { name: "Review steps" });
-  await expect(enStepper.getByRole("button", { name: /Letter to bidder/ })).toHaveAttribute("aria-current", "step");
   await page.getByRole("button", { name: "Back to issue tracker" }).click();
-  await expect(enStepper.getByRole("button", { name: /Issue tracker/ })).toHaveAttribute("aria-current", "step");
   await page.getByRole("button", { name: "Back to price table" }).click();
-  await expect(enStepper.getByRole("button", { name: /Price table/ })).toHaveAttribute("aria-current", "step");
   await page.getByRole("button", { name: "Back to bidder overview" }).click();
-  await expect(enStepper.getByRole("button", { name: /Bidder overview/ })).toHaveAttribute("aria-current", "step");
 
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

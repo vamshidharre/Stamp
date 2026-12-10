@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 test("the price table and warning call out item numbers and units in plain language", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
   await page.getByRole("button", { name: "Weiter: Preisspiegel" }).click();
 

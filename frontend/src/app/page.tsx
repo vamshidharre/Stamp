@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
-import { type CaseStep, CaseStepper } from "@/components/CaseStepper";
 import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { FloatingAssistant } from "@/components/FloatingAssistant";
@@ -15,7 +14,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
 import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
-import { type Screen, SideNav } from "@/components/SideNav";
+import { type CaseStep, type Screen, SideNav } from "@/components/SideNav";
 import { BidOverview, Summary } from "@/components/Summary";
 import { TenderBoard } from "@/components/TenderBoard";
 import { UploadDock } from "@/components/UploadDock";
@@ -471,25 +470,7 @@ export default function Home() {
                   </ChangeFilesMenu>
                 </div>
 
-                <Summary
-                  analysis={view.analysis}
-                  demo={view.case_id === "demo"}
-                  headingRef={caseHeading}
-                  activeStep={activeStep}
-                  confirmedCount={confirmed.length}
-                  onGoToStep={(step) => goToStep(step, false)}
-                />
-
-                <CaseStepper
-                  activeStep={activeStep}
-                  bidsCount={view.analysis.bids.length}
-                  itemsCount={view.items.length}
-                  inspectedFlagsCount={inspectedFlags.length}
-                  openCount={openCount}
-                  confirmedCount={confirmed.length}
-                  hasDraft={Boolean(activeDraft.body.trim())}
-                  onSelectStep={(step) => goToStep(step, false)}
-                />
+                <Summary analysis={view.analysis} demo={view.case_id === "demo"} headingRef={caseHeading} />
 
                 {activeStep === "overview" ? (
                   <div className="case-step-panel">

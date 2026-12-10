@@ -171,11 +171,11 @@ export function BidBreakdownChart({
   const compactLabels = slotWidth < 64;
 
   const references = [
-    { key: "median", amount: medianTotal, label: t.chart.medianLine, color: "#0f766e", dash: "6 4" },
-    { key: "mean", amount: meanTotal, label: t.chart.meanLabel, color: "#655367", dash: "2 4" },
+    { key: "median", amount: medianTotal, label: t.chart.medianLine, color: "#1f77b4" },
+    { key: "mean", amount: meanTotal, label: t.chart.meanLabel, color: "#ff7f0e" },
     ...(estimateTotal === null
       ? []
-      : [{ key: "estimate", amount: estimateTotal, label: t.chart.estimateLine, color: "#1f3a5f", dash: undefined }]),
+      : [{ key: "estimate", amount: estimateTotal, label: t.chart.estimateLine, color: "#2ca02c" }]),
   ].sort((a, b) => b.amount - a.amount);
   const labelGap = 18;
   let previousLabel = chartTop - labelGap;
@@ -466,16 +466,16 @@ export function BidBreakdownChart({
                   y2={reference.y}
                   stroke={reference.color}
                   strokeWidth={2}
-                  strokeDasharray={reference.dash}
                 />
                 <line
-                  x1={chartRight}
-                  y1={reference.y}
-                  x2={chartRight + 10}
+                  x1={chartRight + 4}
+                  y1={reference.labelY}
+                  x2={chartRight + 14}
                   y2={reference.labelY}
                   stroke={reference.color}
+                  strokeWidth={3}
                 />
-                <text x={chartRight + 16} y={reference.labelY + 4} className="chart-ref-label" fill={reference.color}>
+                <text x={chartRight + 18} y={reference.labelY + 4} className="chart-ref-label">
                   {reference.label}: {fmt.compactMoney(reference.amount)}
                 </text>
               </g>

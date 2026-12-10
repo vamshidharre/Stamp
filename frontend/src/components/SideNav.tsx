@@ -2,9 +2,9 @@
 
 import { ClipboardCheck, FileSignature, Flag, History, House, type LucideIcon, Table2, Users } from "lucide-react";
 
-import type { CaseStep } from "@/components/CaseStepper";
 import { useI18n } from "@/i18n/I18nProvider";
 
+export type CaseStep = "overview" | "prices" | "issues" | "letter";
 export type Screen = "board" | "case" | "history";
 
 interface Props {
