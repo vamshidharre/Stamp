@@ -12,7 +12,7 @@ created: "2026-12-10"
 
 ```mermaid
 flowchart LR
-  clerk["Procurement clerk"] -->|"GAEB files, flag decisions"| vg["VergabeGuard"]
+  clerk["Procurement clerk"] -->|"GAEB files, flag decisions"| vg["Vergabekompass"]
   vg -->|"Preisspiegel, flags, risks, draft letter"| clerk
   ava["AVA software / e-procurement portal"] -.->|"exports .X83 / .X84 (by hand)"| clerk
   vg -->|"item texts, unit prices, bidder IDs"| claude["Anthropic Claude API (optional)"]
@@ -20,7 +20,7 @@ flowchart LR
   clerk -.->|"sends reviewed letter (by hand)"| bidder["Bidder"]
 ```
 
-| Neighbour | Input to VergabeGuard | Output from VergabeGuard |
+| Neighbour | Input to Vergabekompass | Output from Vergabekompass |
 |---|---|---|
 | Procurement clerk | Tender and bid files, confirm or reject per flag | Price comparison, flags, risks, draft letter |
 | AVA software or e-procurement portal | None directly; the clerk exports the files | None |

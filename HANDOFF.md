@@ -8,7 +8,7 @@ Last updated: 2026-12-10 by Claude Code.
 
 ## 1. What this is
 
-VergabeGuard helps a town's procurement clerk spot construction bids that game the price list: very cheap on some jobs, very expensive on others, so they win and then cost more later. The [README](README.md) explains the problem and the tool in plain language.
+Vergabekompass helps a town's procurement clerk spot construction bids that game the price list: very cheap on some jobs, very expensive on others, so they win and then cost more later. The [README](README.md) explains the problem and the tool in plain language.
 
 - Built for the Claude Impact Lab Munich hackathon, Team 3, Thu 10 Dec 2026.
 - Repo is due **16:45**. Live demo at **17:00**, 2 minutes.
@@ -109,6 +109,7 @@ Last verified on 2026-12-10:
 
 ## 6. Change log
 
+- 2026-12-10: Renamed the tool to Vergabekompass and added the stamp logo to the header, browser tab and chat (#73).
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
 - 2026-12-10: PRD moved to `docs/prd/`, Arc42 and ADR 0001 added.

@@ -25,7 +25,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VergabeGuard",
+  title: "Vergabekompass",
+  icons: { icon: { url: "/stamp.avif", type: "image/avif" } },
   description: "Prüfhilfe für Angebote im kommunalen Bauvergabeverfahren · Bid review for municipal construction tenders",
 };
 

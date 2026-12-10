@@ -1,6 +1,6 @@
-# VergabeGuard backend
+# Vergabekompass backend
 
-The Python server behind VergabeGuard. It reads a construction tender and its bids (GAEB files, the German format for tenders), compares the prices job by job, marks suspicious prices, and drafts the letter asking the bidder to explain them. Claude reads the tender, explains the marked prices and writes the letter's sentences. Code computes every number.
+The Python server behind Vergabekompass. It reads a construction tender and its bids (GAEB files, the German format for tenders), compares the prices job by job, marks suspicious prices, and drafts the letter asking the bidder to explain them. Claude reads the tender, explains the marked prices and writes the letter's sentences. Code computes every number.
 
 New to the topic? The problem is explained in the [README](../README.md#the-problem), and German terms in the [glossary](../docs/arc42/12_glossary.md).
 

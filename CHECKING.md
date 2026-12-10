@@ -1,4 +1,4 @@
-# How to check VergabeGuard
+# How to check Vergabekompass
 
 A step-by-step guide for Team 3. Follow it top to bottom. Each step says what you should see. If you see something else, note it under "Report a problem" at the end.
 

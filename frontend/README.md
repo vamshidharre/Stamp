@@ -1,4 +1,4 @@
-# VergabeGuard frontend
+# Vergabekompass frontend
 
 The screen a procurement clerk works with: open a case, read the price table (*Preisspiegel*), confirm or reject each marked price, see the hazardous materials found in the tender, and create the draft letter.
 

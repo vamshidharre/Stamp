@@ -8,7 +8,7 @@ created: "2026-12-10"
 
 # 1. Introduction and goals
 
-VergabeGuard helps a clerk in a Bavarian town's procurement office check construction bids before the contract is awarded. It compares all bids line by line, marks prices that look far too low or far too high, points out hazardous materials the tender forgot, and drafts a letter asking the bidder to explain its prices. The problem in plain language: [README](../../README.md#the-problem). What it does in detail: [PRD](../prd/vergabeguard-mvp.md).
+Vergabekompass helps a clerk in a Bavarian town's procurement office check construction bids before the contract is awarded. It compares all bids line by line, marks prices that look far too low or far too high, points out hazardous materials the tender forgot, and drafts a letter asking the bidder to explain its prices. The problem in plain language: [README](../../README.md#the-problem). What it does in detail: [PRD](../prd/vergabeguard-mvp.md).
 
 ## Quality goals
 

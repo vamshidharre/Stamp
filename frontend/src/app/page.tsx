@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileSignature, Loader2, ShieldAlert } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
@@ -375,9 +376,9 @@ export default function Home() {
         <aside className="side">
           <div className="brand-row">
             <span className="brand-emblem" aria-hidden="true">
-              <Table2 size={19} />
+              <Image src="/stamp.avif" alt="" width={32} height={32} unoptimized />
             </span>
-            <p className="brand">VergabeGuard</p>
+            <p className="brand">Vergabekompass</p>
           </div>
           <SideNav screen={screen} hasCase={view !== null} busy={busy} onNavigate={navigate} />
         </aside>

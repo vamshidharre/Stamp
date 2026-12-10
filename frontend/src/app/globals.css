@@ -75,8 +75,14 @@ a { color: var(--cobalt); }
   height: 32px;
   flex: 0 0 32px;
   border-radius: var(--radius);
-  background: var(--navy);
-  color: #fff;
+  overflow: hidden;
+}
+
+.brand-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.3);
 }
 
 .brand {

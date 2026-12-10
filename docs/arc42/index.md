@@ -1,14 +1,14 @@
 ---
-title: "VergabeGuard architecture (Arc42)"
+title: "Vergabekompass architecture (Arc42)"
 type: "architecture-concept"
 status: "draft"
 tags: ["arc42", "vergabeguard", "index"]
 created: "2026-12-10"
 ---
 
-# VergabeGuard architecture (Arc42)
+# Vergabekompass architecture (Arc42)
 
-How VergabeGuard is built. Product scope lives in the [PRD](../prd/vergabeguard-mvp.md); decisions live in [ADRs](../adrs/).
+How Vergabekompass is built. Product scope lives in the [PRD](../prd/vergabeguard-mvp.md); decisions live in [ADRs](../adrs/).
 
 New to the project? Start with the [README](../../README.md), then read §1, §4 and the [glossary](12_glossary.md). The other sections are reference for developers.
 

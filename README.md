@@ -1,4 +1,4 @@
-# VergabeGuard (Team 3, Claude Impact Lab Munich)
+# Vergabekompass (Team 3, Claude Impact Lab Munich)
 
 Built on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpark, Munich.
 
@@ -12,7 +12,7 @@ An example from our demo: the cheapest bidder charges **1 cent** for the site fe
 
 In a small town, one or two clerks check every bid by hand, line by line, under time pressure. Tricks like this are easy to miss.
 
-## What VergabeGuard does
+## What Vergabekompass does
 
 1. **Compares the prices.** It reads the tender and all bids and puts them side by side, one row per job and one column per bidder. In German this table is called the *Preisspiegel*.
 2. **Marks prices that look wrong.** A price is marked if it is much lower or much higher than what the other bidders ask, or than the town's own cost estimate. When one bidder has both, the tool shows how much money is missing on the cheap jobs and how much extra sits on the expensive ones.
