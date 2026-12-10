@@ -160,7 +160,7 @@ export function BidBreakdownChart({
   const chartLeft = 78;
   const chartRight = 568;
   const chartTop = 30;
-  const chartBottom = 278;
+  const chartBottom = 378;
   const chartHeight = chartBottom - chartTop;
   const plotWidth = chartRight - chartLeft;
   const yFor = (amount: number) => chartBottom - (Math.max(0, amount) / yMax) * chartHeight;
@@ -254,7 +254,7 @@ export function BidBreakdownChart({
       <div className="breakdown-layout">
         <div className="breakdown-chart-wrap">
           <svg
-            viewBox="0 0 820 326"
+            viewBox="0 0 820 426"
             className="breakdown-svg"
             role="img"
             aria-label={t.chart.title}

@@ -146,6 +146,7 @@ Last verified on 2026-12-10:
 - 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 - 2026-12-10: Flag cards arranged in a two-column desktop grid with a left severity stripe, clear header hierarchy, and three framed key-number boxes (offered price, middle bid, cost estimate) so key figures stand out (#42).
 - 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
+- 2026-12-10: Bid chart is full width and taller, with the bidder details underneath instead of on the right (#76).
 - 2026-12-10: Docs synced with `main` after #70 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-19, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).
 - 2026-12-10: Preisspiegel column headers show the fictional company names instead of "Bieter A–J" (#74); long names wrap in the header.
 - 2026-12-10: README reordered for investors and judges (`worktree-docs-readme-pitch`): one-minute summary table, "Why it matters", "Why a town can trust it", accountability of the clerk, fit with GAEB/VOB/A, and a roadmap with sharing across towns, EU hosting and an audit trail.
