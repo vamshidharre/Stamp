@@ -71,6 +71,22 @@ def test_upload_of_demo_files_matches_demo(client: TestClient) -> None:
     assert response.json()["analysis"]["lowest_bidder_id"] == TRAP
 
 
+@pytest.mark.parametrize("content", [b"not xml", b"", b"<x/>"])
+def test_upload_of_unreadable_bid_is_422(client: TestClient, content: bytes) -> None:
+    tender = (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()
+    good = (DEMO_DIR / "bieter_A_solide.X84").read_bytes()
+    files = [("tender", ("t.X83", tender)), ("bids", ("a.X84", good)), ("bids", ("b.X84", content))]
+    response = client.post("/api/cases", files=files)
+    assert response.status_code == 422
+    assert "b.X84" in response.json()["detail"]
+
+
+def test_upload_of_tender_without_prices_as_bid_is_422(client: TestClient) -> None:
+    tender = (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()
+    files = [("tender", ("t.X83", tender)), ("bids", ("a.X84", tender)), ("bids", ("b.X84", tender))]
+    assert client.post("/api/cases", files=files).status_code == 422
+
+
 def test_unknown_case_is_404(client: TestClient) -> None:
     assert client.get("/api/cases/nope").status_code == 404
 
