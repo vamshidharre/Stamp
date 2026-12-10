@@ -67,7 +67,7 @@ uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, no output from vulture, and "52 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "54 passed" from pytest.
 
 Frontend:
 
@@ -112,7 +112,7 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 1 | Look at the top right | "Claude aktiv (claude-opus-5-5)" |
 | 2 | Click **Beispielfall öffnen** (open sample case) on the start screen | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
 | 3 | Read the bid-gap panel | Bieter D (bidder D) is 23,0 % below the second-cheapest bid, past both internal review thresholds (10 % and 20 %). A red review label marks the result. |
-| 4 | Read the four bid cards | Each card is labelled with the company name, not "Bieter A–D": Schnellabriss Muster GmbH (fiktiv) (D) 456.546,40 €, Muster-Abbruch Solide GmbH (fiktiv) (A) 592.978,11 €, Mittelstand Rückbau Muster KG (fiktiv) (B) 648.558,74 €, Premium Demontage Muster AG (fiktiv) (C) 759.268,72 €. Above the bid cards: "Kostenschätzung 607.947,00 €" (the town's own cost estimate). D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
+| 4 | Read the ten bid cards | Each card is labelled with the company name: cheapest Schnellabriss Muster GmbH (fiktiv) (D) 456.546,40 €, then Muster-Abbruch Solide GmbH (fiktiv) (A) 592.978,11 €, …, most expensive Premium Demontage Muster AG (fiktiv) (C) 759.268,72 €. Between rank 2 and 3 a grey dashed card "KS · Kostenschätzung 607.947,00 €", "Referenz, kein Angebot" (the town's own cost estimate, not a bid). D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung". **Herkunft der Schätzung** on the estimate card opens the made-up sources of the estimate: three past town contracts, a price database and a price list, marked "Beispieldaten (fiktiv)" |
 | 5 | Look at the Preisspiegel (price table) | A blue "Schätzung" (estimate) column after "Menge" (amount). Red cells (too cheap) in column Bieter D for item numbers (OZ) 01.0010, 01.0020, 01.0040, 01.0050. Orange cells (too expensive) for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
 | 6 | Click a red cell | The page scrolls to the outlined finding and moves keyboard focus to it |
 | 7 | Read "Schadstoffrisiko im LV" (hazardous materials in the tender) | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |

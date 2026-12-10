@@ -60,10 +60,29 @@ export interface PriceRow {
   estimate: string | null;
 }
 
+type ReferenceSourceKind = "past_tender" | "price_database" | "price_list";
+
+interface ReferenceSource {
+  name: string;
+  kind: ReferenceSourceKind;
+  year: number;
+  items_used: number;
+  index_pct: string | null;
+  categories: string[];
+}
+
+export interface EstimateBasis {
+  synthetic: boolean;
+  estimate_name: string;
+  summary: string;
+  sources: ReferenceSource[];
+}
+
 export interface CaseView {
   case_id: string;
   analysis: Analysis;
   items: PriceRow[];
+  estimate_basis: EstimateBasis | null;
 }
 
 interface Source {

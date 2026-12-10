@@ -201,6 +201,7 @@ export function BidBreakdownChart({
   const bidCount = analysis.bids.length;
   const slotWidth = plotWidth / Math.max(bidCount, 1);
   const barWidth = Math.min(72, Math.max(32, slotWidth * 0.56));
+  const compactLabels = slotWidth < 64;
 
   const yEstimate = estimateTotal !== null ? yFor(estimateTotal) : null;
   const yMedian = yFor(medianTotal);
@@ -433,14 +434,16 @@ export function BidBreakdownChart({
                     );
                   })}
 
-                  <text
-                    x={xCenter}
-                    y={yTop - 10}
-                    textAnchor="middle"
-                    className={isLowest ? "chart-bar-total is-lowest" : "chart-bar-total"}
-                  >
-                    {fmt.compactMoney(total)}
-                  </text>
+                  {!compactLabels || isLowest || isSelectedBidder ? (
+                    <text
+                      x={xCenter}
+                      y={yTop - 10}
+                      textAnchor="middle"
+                      className={isLowest ? "chart-bar-total is-lowest" : "chart-bar-total"}
+                    >
+                      {fmt.compactMoney(total)}
+                    </text>
+                  ) : null}
 
                   <g
                     className="chart-bidder-label"
@@ -452,16 +455,20 @@ export function BidBreakdownChart({
                       textAnchor="middle"
                       className={isSelectedBidder ? "chart-x-label is-active" : "chart-x-label"}
                     >
-                      #{bid.rank} {t.common.bidder(bidderLetter(bid.bidder_id))}
+                      {compactLabels
+                        ? bidderLetter(bid.bidder_id)
+                        : `#${bid.rank} ${t.common.bidder(bidderLetter(bid.bidder_id))}`}
                     </text>
-                    <text
-                      x={xCenter}
-                      y={chartBottom + 34}
-                      textAnchor="middle"
-                      className={flagTotal > 0 ? "chart-x-sub has-flags" : "chart-x-sub"}
-                    >
-                      {t.summary.flagsCount(flagTotal)}
-                    </text>
+                    {!compactLabels || flagTotal > 0 ? (
+                      <text
+                        x={xCenter}
+                        y={chartBottom + 34}
+                        textAnchor="middle"
+                        className={flagTotal > 0 ? "chart-x-sub has-flags" : "chart-x-sub"}
+                      >
+                        {compactLabels ? `? ${fmt.qty(String(flagTotal))}` : t.summary.flagsCount(flagTotal)}
+                      </text>
+                    ) : null}
                   </g>
                 </g>
               );

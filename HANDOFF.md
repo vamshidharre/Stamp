@@ -114,3 +114,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Bid cards in "Angebote im Vergleich" show the company name instead of "Bieter A–D" (#34).
 - 2026-12-10: Removed the yellow cost-shift box above the flag cards; the cost shift stays in each explanation and in the letter question. PRD FR-8 updated (#37).
 - 2026-12-10: Flag cards lead with the deviation from the median and the estimate; explanation and rule fold into "Erklärung und Regel" (#36, part of #42).
+- 2026-12-10: Demo has 10 fictional bids instead of 4 (#19); the cost estimate is a dashed reference card among the bids (#35) with a mocked "Herkunft der Schätzung" sources panel (#23); the bid chart uses short labels when bars get narrow. Backend 54 tests.
