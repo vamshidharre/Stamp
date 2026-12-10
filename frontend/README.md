@@ -69,7 +69,6 @@ frontend/
     │   ├── Summary.tsx           alert box and the bid cards
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
-    │   ├── CostShiftPanel.tsx    possible cost shift box
     │   ├── FlagList.tsx          finding cards with include and dismiss actions and status filters
     │   ├── RiskList.tsx          hazardous-material risks with tender quotes
     │   ├── HistoryPanel.tsx      project history and outcome form
@@ -95,7 +94,7 @@ From top to bottom:
 3. **Bid cards** (`Summary.tsx`). One per bidder, labelled with the company name and sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Activating a coloured cell moves keyboard focus to the matching finding.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
-6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. Above them, the cost-shift box (`CostShiftPanel.tsx`) links the selected bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. **In Entwurf aufnehmen** includes the finding in the draft for that bidder. **Hinweis verwerfen** leaves the finding visible with muted text.
+6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. When a bidder has both too-low and too-high prices, each card's explanation names the opposite items as a possible cost shift. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. **In Entwurf aufnehmen** includes the finding in the draft for that bidder. **Hinweis verwerfen** leaves the finding visible with muted text.
 7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the selected bidder is confirmed. A note says the letter names only this bidder's own prices (§ 14 Abs. 8 VOB/A). The letter has a red "ENTWURF" stamp, a reading dialog, a copy button and a "Belege" list with links to the law sources.
 
 The sample image illustrates the building type. [Public-domain image and credit on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Au_hallertau_hauptschule.JPG)

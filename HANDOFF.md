@@ -112,3 +112,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: PR #29 validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.
 - 2026-12-10: Removed the bid-gap ruler from the headline box; the box keeps the gap, its status and the flag count (#33).
 - 2026-12-10: Bid cards in "Angebote im Vergleich" show the company name instead of "Bieter A–D" (#34).
+- 2026-12-10: Removed the yellow cost-shift box above the flag cards; the cost shift stays in each explanation and in the letter question. PRD FR-8 updated (#37).
