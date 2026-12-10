@@ -116,4 +116,5 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Flag cards lead with the deviation from the median and the estimate; explanation and rule fold into "Erklärung und Regel" (#36, part of #42).
 - 2026-12-10: Start screen: the "GAEB-Dateien importieren" dropdown is now a "Neues Projekt" tile next to the sample case; its button opens the upload form (#31).
 - 2026-12-10: After "Entwurf erstellen", the page scrolls to the draft and focuses it (#43).
+- 2026-12-10: Decision buttons renamed to "Ins Schreiben aufnehmen" / "Kein Problem" (EN "Add to letter" / "Not a problem"); the chosen one shows a check mark (#40).
 - 2026-12-10: Unit abbreviations shown in plain words on screen (psch → pauschal / lump sum, St → Stück / pcs, h → Std. / hrs, m2/m3 → m²/m³); the letter keeps the tender units (part of #45).

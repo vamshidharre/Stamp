@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileText, Loader2, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
+import { Check, FileText, Loader2, Plus, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useId, useState } from "react";
 
@@ -162,7 +162,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         aria-pressed={decision === "confirmed"}
                         onClick={() => onDecide(flag.flag_id, "confirmed")}
                       >
-                        <Check size={14} aria-hidden="true" />
+                        {decision === "confirmed" ? <Check size={15} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
                         <span>{t.flags.confirm}</span>
                       </motion.button>
                       <motion.button
@@ -173,7 +173,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         aria-pressed={decision === "dismissed"}
                         onClick={() => onDecide(flag.flag_id, "dismissed")}
                       >
-                        <X size={14} aria-hidden="true" />
+                        {decision === "dismissed" ? <Check size={15} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                         <span>{t.flags.dismiss}</span>
                       </motion.button>
                     </span>
