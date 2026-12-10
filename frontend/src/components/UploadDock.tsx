@@ -1,7 +1,6 @@
 "use client";
 
-import { Calculator, CheckCircle2, FileCode2, Files, Loader2, Play, ShieldCheck, UploadCloud, X } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowRight, Calculator, CheckCircle2, FileCode2, Files, Upload, X } from "lucide-react";
 import { type DragEvent, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -11,7 +10,6 @@ interface UploadDockProps {
   tenderFile: File | null;
   bidFiles: File[];
   estimateFile: File | null;
-  onLoadDemo: () => void;
   onTenderChange: (file: File | null) => void;
   onBidsChange: (files: File[]) => void;
   onEstimateChange: (file: File | null) => void;
@@ -25,7 +23,6 @@ export function UploadDock({
   tenderFile,
   bidFiles,
   estimateFile,
-  onLoadDemo,
   onTenderChange,
   onBidsChange,
   onEstimateChange,
@@ -68,33 +65,11 @@ export function UploadDock({
   const canCheck = !busy && tenderFile !== null && bidFiles.length >= 2;
 
   return (
-    <section className="dock">
-      <div className="dock-hero">
-        <motion.button
-          type="button"
-          className="btn btn-primary dock-demo-btn"
-          disabled={busy}
-          whileTap={busy ? undefined : { scale: 0.97 }}
-          transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
-          onClick={onLoadDemo}
-        >
-          {busy ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
-          <span>{t.start.loadDemo}</span>
-        </motion.button>
-        <span className="dock-divider">{t.start.orCheckFiles}</span>
-        <motion.button
-          type="button"
-          className={canCheck ? "btn btn-check is-ready" : "btn btn-check"}
-          disabled={!canCheck}
-          whileTap={canCheck ? { scale: 0.97 } : undefined}
-          transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
-          onClick={onSubmitFiles}
-        >
-          {busy ? <Loader2 size={15} className="spin" /> : <ShieldCheck size={15} />}
-          <span>{t.start.check}</span>
-        </motion.button>
-      </div>
-
+    <section className="dock" aria-labelledby="file-upload-title">
+      <header className="dock-title">
+        <h2 id="file-upload-title">{t.start.uploadTitle}</h2>
+        <p>{t.start.uploadHint}</p>
+      </header>
       <div className="dock-slots">
         <div className="dropzone-wrap">
           <label
@@ -107,6 +82,7 @@ export function UploadDock({
               type="file"
               className="sr-only-input"
               accept=".x83,.X83,.p83,.P83,.d83,.D83"
+              onClick={(event) => { event.currentTarget.value = ""; }}
               onChange={(e) => onTenderChange(e.target.files?.[0] ?? null)}
             />
             <span className="dropzone-head">
@@ -117,7 +93,7 @@ export function UploadDock({
             </span>
             <span className="dropzone-meta">{tenderFile ? tenderFile.name : t.start.tenderHint}</span>
             <span className="dropzone-sub">
-              <UploadCloud size={13} />
+              <Upload size={15} aria-hidden="true" />
               <span>{tenderFile ? t.start.filesSelected(1) : t.start.dropHere}</span>
             </span>
           </label>
@@ -145,6 +121,7 @@ export function UploadDock({
               className="sr-only-input"
               accept=".x84,.X84,.p84,.P84,.d84,.D84"
               multiple
+              onClick={(event) => { event.currentTarget.value = ""; }}
               onChange={(e) => onBidsChange(Array.from(e.target.files ?? []))}
             />
             <span className="dropzone-head">
@@ -157,7 +134,7 @@ export function UploadDock({
               {bidFiles.length > 0 ? bidFiles.map((file) => file.name).join(", ") : t.start.bidsHint}
             </span>
             <span className="dropzone-sub">
-              <UploadCloud size={13} />
+              <Upload size={15} aria-hidden="true" />
               <span>{bidFiles.length > 0 ? t.start.filesSelected(bidFiles.length) : t.start.dropHereMany}</span>
             </span>
           </label>
@@ -184,6 +161,7 @@ export function UploadDock({
               type="file"
               className="sr-only-input"
               accept=".x84,.X84,.p84,.P84,.d84,.D84"
+              onClick={(event) => { event.currentTarget.value = ""; }}
               onChange={(e) => onEstimateChange(e.target.files?.[0] ?? null)}
             />
             <span className="dropzone-head">
@@ -194,7 +172,7 @@ export function UploadDock({
             </span>
             <span className="dropzone-meta">{estimateFile ? estimateFile.name : t.start.estimateHint}</span>
             <span className="dropzone-sub">
-              <UploadCloud size={13} />
+              <Upload size={15} aria-hidden="true" />
               <span>{estimateFile ? t.start.filesSelected(1) : t.start.dropHere}</span>
             </span>
           </label>
@@ -209,6 +187,12 @@ export function UploadDock({
             </button>
           ) : null}
         </div>
+      </div>
+      <div className="dock-actions">
+        <button type="button" className="btn btn-primary" disabled={!canCheck} onClick={onSubmitFiles}>
+          <span>{t.start.check}</span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

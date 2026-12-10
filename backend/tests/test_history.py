@@ -71,7 +71,9 @@ def test_record_outcome_rejects_invalid_values(client: TestClient) -> None:
         "delay_days": 0,
         "note": "",
     }
-    assert client.post("/api/history", json=bad).status_code == 422
+    response = client.post("/api/history", json=bad)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "history_invalid_award"
 
 
 def test_zero_qty_heading_item_without_price_is_allowed() -> None:

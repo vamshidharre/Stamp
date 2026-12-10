@@ -60,7 +60,7 @@ German municipalities must award construction contracts to the most economical b
 
 Success for the MVP is the demo:
 
-- [x] "Demo laden" fills every view without manual uploads.
+- [x] "Beispielfall öffnen" fills every view without manual uploads.
 - [x] Uploading valid `.X83` and `.X84` files recalculates everything without crashing.
 - [x] The tender check flags the missing asbestos removal for the 1972 school demolition, with quotes.
 - [x] The lowest bid (Bieter D) is 23,0 % below the next bid, alert red, with at least 3 flagged items (9 in the demo).

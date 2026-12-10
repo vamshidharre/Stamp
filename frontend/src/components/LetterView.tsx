@@ -2,7 +2,7 @@
 
 import { Check, Copy, ExternalLink, Maximize2, Stamp, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Letter } from "@/lib/api";
@@ -10,22 +10,13 @@ import type { Letter } from "@/lib/api";
 export function LetterView({ letter }: { letter: Letter }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
-
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
 
   const copyBody = async () => {
     await navigator.clipboard.writeText(letter.body);
@@ -41,12 +32,12 @@ export function LetterView({ letter }: { letter: Letter }) {
         </p>
         <div className="letter-top-actions">
           {inDrawer ? (
-            <button type="button" className="btn btn-compact" onClick={() => setDrawerOpen(false)}>
+            <button type="button" className="btn btn-compact" onClick={() => drawer.current?.close()}>
               <X size={14} aria-hidden="true" />
               <span>{t.letter.focusClose}</span>
             </button>
           ) : (
-            <button type="button" className="btn btn-compact" onClick={() => setDrawerOpen(true)}>
+            <button type="button" className="btn btn-compact" onClick={() => drawer.current?.showModal()}>
               <Maximize2 size={13} aria-hidden="true" />
               <span>{t.letter.focusOpen}</span>
             </button>
@@ -131,32 +122,16 @@ export function LetterView({ letter }: { letter: Letter }) {
         {letterSheet(false)}
       </motion.article>
 
-      <AnimatePresence>
-        {drawerOpen ? (
-          <motion.div
-            className="letter-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            onClick={() => setDrawerOpen(false)}
-          >
-            <motion.aside
-              className="letter-drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t.letter.title}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", duration: 0.42, bounce: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {letterSheet(true)}
-            </motion.aside>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <dialog
+        ref={drawer}
+        className="letter-drawer"
+        aria-label={t.letter.title}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="letter-drawer-content">{letterSheet(true)}</div>
+      </dialog>
     </>
   );
 }

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import uuid4
 
+from vergabeguard.errors import InputError
+
 TENTH = Decimal("0.1")
 CENT = Decimal("0.01")
 REVIEW_OVERRUN_PCT = Decimal("15.0")
@@ -226,14 +228,14 @@ class HistoryStore:
         note: str,
     ) -> BidderHistory:
         if awarded_total <= 0:
-            raise ValueError("Auftragssumme muss größer als 0 sein")
+            raise InputError("history_invalid_award", "Auftragssumme muss größer als 0 sein")
         if final_total < 0:
-            raise ValueError("Schlussrechnung darf nicht negativ sein")
+            raise InputError("history_invalid_final_total", "Schlussrechnung darf nicht negativ sein")
         if delay_days < 0:
-            raise ValueError("Verzugstage dürfen nicht negativ sein")
+            raise InputError("history_invalid_delay", "Verzugstage dürfen nicht negativ sein")
         title = project_title.strip()
         if not title:
-            raise ValueError("Projektbezeichnung erforderlich")
+            raise InputError("history_missing_project", "Projektbezeichnung erforderlich")
         awarded = awarded_total.quantize(CENT, rounding=ROUND_HALF_UP)
         final = final_total.quantize(CENT, rounding=ROUND_HALF_UP)
         outcome = ProjectOutcome(

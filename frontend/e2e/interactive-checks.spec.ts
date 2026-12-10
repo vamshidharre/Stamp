@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 
 import { expect, test } from "@playwright/test";
@@ -6,26 +7,57 @@ const demoDir = resolve("..", "backend", "data", "demo");
 
 test("interactive bidder history, outcome recording, EN switch, and GAEB upload", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Demo laden: Rückbau Grundschule (1972)" }).click();
+  await expect(page.getByRole("heading", { name: "Ausschreibungen" })).toBeVisible();
+  await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
+  await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.getByRole("img", { name: /Angebotsabstand 23,0/ })).toBeVisible();
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
   await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
 
+  const flaggedPrice = page.getByRole("button", { name: /Bieter D, OZ 01\.0010/ });
+  await flaggedPrice.focus();
+  await page.keyboard.press("Enter");
+  const finding = page.locator(".flag.is-selected");
+  await expect(finding).toBeFocused();
+  await finding.getByRole("button", { name: "Bestätigt" }).click();
+  await page.getByRole("button", { name: "Entwurf erstellen" }).click();
+  const fullView = page.getByRole("button", { name: "Vollansicht" });
+  await fullView.click();
+  const dialog = page.getByRole("dialog", { name: "Aufklärungsschreiben" });
+  await expect(dialog.getByRole("button", { name: "Schließen" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(fullView).toBeFocused();
+
   await page.getByRole("button", { name: /Muster-Abbruch Solide GmbH/ }).click();
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter A")).toBeVisible();
-  await expect(page.getByText("Bisher unauffällig")).toBeVisible();
+  await expect(page.locator(".history-list")).toBeVisible();
 
   await page.getByRole("button", { name: "Projektabschluss erfassen" }).click();
-  await page.getByLabel("Projektbezeichnung").fill("Neubau Sporthalle Süd (fiktiv)");
+  const projectTitle = `Sporthalle ${randomUUID()} (fiktiv)`;
+  await page.getByLabel("Projektbezeichnung").fill(projectTitle);
   await page.getByLabel("Auftragssumme (€)").fill("200000");
   await page.getByLabel("Schlussrechnung (€)").fill("250000");
   await page.getByLabel("Verzug (Tage)").fill("40");
   await page.getByRole("button", { name: "Abschluss speichern" }).click();
-  await expect(page.getByText("Neubau Sporthalle Süd (fiktiv)")).toBeVisible();
-  await expect(page.getByText("Neu erfasst")).toBeVisible();
+  const record = page.getByRole("listitem").filter({ hasText: projectTitle });
+  await expect(record.getByText("Neu erfasst")).toBeVisible();
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
 
+  await page.getByRole("button", { name: "Record project outcome" }).click();
+  await page.getByLabel("Project title").fill("Probeprojekt (fiktiv)");
+  await page.getByLabel("Awarded sum (€)").fill("0");
+  await page.getByLabel("Final invoice (€)").fill("100");
+  await page.getByRole("button", { name: "Save outcome" }).click();
+  await expect(page.locator(".history-form").getByRole("alert")).toHaveText("Enter an awarded amount greater than zero.");
+  await page.getByRole("button", { name: "DE", exact: true }).click();
+  await expect(page.locator(".history-form").getByRole("alert")).toHaveText("Die Auftragssumme muss größer als 0 sein.");
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+
+  await page.getByText("Change files", { exact: true }).click();
   const tenderInput = page.locator('input[accept*=".X83"]');
   const bidInputs = page.locator('input[accept*=".X84"]');
   await tenderInput.setInputFiles(resolve(demoDir, "ausschreibung_schule_1972.X83"));
@@ -37,5 +69,12 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   ]);
   await bidInputs.nth(1).setInputFiles(resolve(demoDir, "kostenschaetzung_hochbauamt.X84"));
   await page.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(page.getByText("23.0%")).toBeVisible();
+  await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Bid gap 23.0%/ })).toBeVisible();
+  await page.getByRole("button", { name: "All tenders" }).click();
+  await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
+  await page.getByText("Import GAEB files", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
+  await page.getByRole("button", { name: "Resume review" }).click();
+  await expect(page.getByRole("img", { name: /Bid gap 23.0%/ })).toBeVisible();
 });

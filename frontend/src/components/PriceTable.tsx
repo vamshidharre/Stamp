@@ -1,7 +1,6 @@
 "use client";
 
-import { Filter, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ArrowDownRight, ArrowUpRight, Filter, X } from "lucide-react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, Flag, PriceRow } from "@/lib/api";
@@ -37,16 +36,8 @@ export function PriceTable({
     : items;
   return (
     <>
-      <AnimatePresence>
         {categoryFilter ? (
-          <motion.div
-            key="filter-bar"
-            className="table-filter-bar small"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          >
+          <div className="table-filter-bar small">
             <span className="table-filter-label">
               <Filter size={13} aria-hidden="true" />
               <span>{t.chart.activeFilter(categoryFilter)}</span>
@@ -55,23 +46,22 @@ export function PriceTable({
               <X size={13} aria-hidden="true" />
               <span>{t.chart.clearFilter}</span>
             </button>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
-      <div className="table-wrap">
+      <div className="table-wrap" role="region" aria-label={t.prices.title} tabIndex={0}>
         <table className="prices">
           <thead>
             <tr>
-              <th>{t.prices.item}</th>
-              <th>{t.prices.service}</th>
-              <th className="num">{t.prices.quantity}</th>
-              {hasEstimate ? <th className="num col-estimate">{t.prices.estimate}</th> : null}
+              <th scope="col">{t.prices.item}</th>
+              <th scope="col">{t.prices.service}</th>
+              <th scope="col" className="num">{t.prices.quantity}</th>
+              {hasEstimate ? <th scope="col" className="num col-estimate">{t.prices.estimate}</th> : null}
               {bidders.map((id) => {
                 const headerClasses = ["num"];
                 if (id === analysis.lowest_bidder_id) headerClasses.push("col-lowest");
                 if (id === activeBidderId) headerClasses.push("col-active");
                 return (
-                  <th key={id} className={headerClasses.join(" ")}>
+                  <th key={id} scope="col" className={headerClasses.join(" ")}>
                     {t.common.bidder(bidderLetter(id))}
                   </th>
                 );
@@ -81,7 +71,7 @@ export function PriceTable({
           <tbody>
             {visibleItems.map((row) => (
               <tr key={row.oz}>
-                <td className="oz">{row.oz}</td>
+                <th scope="row" className="oz">{row.oz}</th>
                 <td lang="de">{row.short_text}</td>
                 <td className="num">
                   {fmt.qty(row.qty)} {row.unit}
@@ -89,6 +79,8 @@ export function PriceTable({
                 {hasEstimate ? <td className="num col-estimate">{fmt.eur(row.estimate)}</td> : null}
                 {bidders.map((id) => {
                   const flag = flags.get(`${id}:${row.oz}`);
+                  const unitPrice = fmt.eur(row.prices[id] ?? null);
+                  const Direction = flag?.kind === "dumping" ? ArrowDownRight : ArrowUpRight;
                   const classes = ["num", "price"];
                   if (id === activeBidderId) classes.push("col-active");
                   if (flag) classes.push(`flag-${flag.kind}`);
@@ -96,11 +88,16 @@ export function PriceTable({
                   return (
                     <td key={id} className={classes.join(" ")}>
                       {flag ? (
-                        <button type="button" onClick={() => onSelect(flag.flag_id)}>
-                          {fmt.eur(row.prices[id] ?? null)}
+                        <button
+                          type="button"
+                          aria-label={t.workspace.priceDetails(t.common.bidder(bidderLetter(id)), t.common.item(row.oz), unitPrice, t.flags.kind[flag.kind])}
+                          onClick={() => onSelect(flag.flag_id)}
+                        >
+                          <Direction size={13} aria-hidden="true" />
+                          {unitPrice}
                         </button>
                       ) : (
-                        fmt.eur(row.prices[id] ?? null)
+                        unitPrice
                       )}
                     </td>
                   );

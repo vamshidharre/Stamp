@@ -4,6 +4,7 @@ export interface Formatters {
   compactMoney: (value: number) => string;
   qty: (value: string) => string;
   pct: (value: string) => string;
+  wholePct: (value: number) => string;
   signedPct: (value: string) => string;
 }
 
@@ -28,6 +29,7 @@ export const createFormatters = (intlLocale: string): Formatters => {
   });
   const count = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 });
   const percent = percentFormat(intlLocale, "auto");
+  const wholePercent = new Intl.NumberFormat(intlLocale, { style: "unit", unit: "percent", maximumFractionDigits: 0 });
   const signedPercent = percentFormat(intlLocale, "exceptZero");
   return {
     eur: (value) => (value === null ? MISSING : amount.format(Number(value))),
@@ -35,6 +37,7 @@ export const createFormatters = (intlLocale: string): Formatters => {
     compactMoney: (value) => compactCurrency.format(value),
     qty: (value) => count.format(Number(value)),
     pct: (value) => percent.format(Number(value)),
+    wholePct: (value) => wholePercent.format(value),
     signedPct: (value) => signedPercent.format(Number(value)),
   };
 };

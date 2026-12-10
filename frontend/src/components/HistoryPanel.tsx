@@ -4,8 +4,9 @@ import { AlertCircle, CheckCircle2, History, Plus, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 
+import { errorText } from "@/i18n/errorText";
 import { useI18n } from "@/i18n/I18nProvider";
-import type { BidderHistory, OutcomeInput } from "@/lib/api";
+import { type ApiError, type BidderHistory, type OutcomeInput, toApiError } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 interface Props {
@@ -19,7 +20,7 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
   const { t, fmt } = useI18n();
   const [openForm, setOpenForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ApiError | null>(null);
   const [projectTitle, setProjectTitle] = useState("");
   const [year, setYear] = useState("2026");
   const [awarded, setAwarded] = useState("");
@@ -63,7 +64,7 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
       setNote("");
       setOpenForm(false);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : String(err));
+      setFormError(toApiError(err));
     } finally {
       setSaving(false);
     }
@@ -113,7 +114,7 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
             onSubmit={submit}
           >
             <p className="muted small history-form-hint">{t.history.recordHint}</p>
-            {formError ? <p className="error">{formError}</p> : null}
+            {formError ? <p className="error" role="alert">{formError.code === "invalid_request" ? t.history.invalidRequest : errorText(formError, t)}</p> : null}
             <div className="history-form-grid">
               <label>
                 <span>{t.history.fieldProject}</span>
