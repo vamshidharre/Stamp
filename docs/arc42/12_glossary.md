@@ -15,7 +15,7 @@ German terms that appear on the screen and in these docs, in alphabetical order.
 | Abschnitt 1 | The national part of the VOB/A, for contracts below the EU threshold. Bavarian towns use it. |
 | Angebot | Bid: a firm's offer, with a price for every job in the tender. |
 | Aufgreifschwelle | The gap at which a low bid gets a closer look. Here our own review triggers of 10 % (amber) and 20 % (red), not legal limits. |
-| Aufklärungsschreiben | Letter asking a bidder to explain its prices (§ 15 VOB/A). VergabeGuard drafts it; a person sends it. |
+| Aufklärungsschreiben | Letter asking a bidder to explain its prices (§ 15 VOB/A). Vergabekompass drafts it; a person sends it. |
 | AVA | Software that construction offices use to write tenders, compare bids and bill work. It exports GAEB files. |
 | Baustelleneinrichtung | Site setup: fences, containers, power and water, traffic safety. |
 | Bieter | Bidder: a firm that sends a bid. |

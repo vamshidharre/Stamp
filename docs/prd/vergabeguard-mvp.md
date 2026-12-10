@@ -1,12 +1,12 @@
 ---
-title: "VergabeGuard MVP: product requirements"
+title: "Vergabekompass MVP: product requirements"
 type: "prd"
 status: "draft"
 tags: ["vergabeguard", "prd", "vob-a", "gaeb", "mvp"]
 created: "2026-12-10"
 ---
 
-# VergabeGuard MVP: product requirements
+# Vergabekompass MVP: product requirements
 
 What the product does and why. How it is built: [Arc42](../arc42/index.md). Why technical choices were made: [ADRs](../adrs/). German terms: [glossary](../arc42/12_glossary.md).
 

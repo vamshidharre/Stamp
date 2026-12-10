@@ -1,7 +1,7 @@
 [project]
 name = "vergabeguard"
 version = "0.1.0"
-description = "VergabeGuard: catches speculative low bids in German public construction tenders"
+description = "Vergabekompass: catches speculative low bids in German public construction tenders"
 requires-python = ">=3.13"
 dependencies = [
     "anthropic>=2.19.0",

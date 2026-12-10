@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { ChatPanel } from "@/components/ChatPanel";
@@ -22,16 +23,9 @@ interface FloatingAssistantProps {
 
 function OfficialStampIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M9.5 4.5a2.5 2.5 0 1 1 5 0c0 .9-.45 1.55-.82 2.24-.34.63-.48 1.24-.48 2.26h-2.4c0-1.02-.14-1.63-.48-2.26C9.95 6.05 9.5 5.4 9.5 4.5Z"
-        fill="currentColor"
-        opacity="0.92"
-      />
-      <rect x="4.5" y="10.5" width="15" height="4.5" rx="1.6" fill="currentColor" />
-      <rect x="3" y="16.5" width="18" height="2.4" rx="1.2" fill="currentColor" opacity="0.88" />
-      <line x1="4.5" y1="20.75" x2="19.5" y2="20.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />
-    </svg>
+    <span className="brand-emblem" aria-hidden="true">
+      <Image src="/stamp.avif" alt="" width={32} height={32} unoptimized />
+    </span>
   );
 }
 
