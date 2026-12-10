@@ -19,6 +19,7 @@ German terms that appear on the screen and in these docs, in alphabetical order.
 | AVA | Software that construction offices use to write tenders, compare bids and bill work. It exports GAEB files. |
 | Baustelleneinrichtung | Site setup: fences, containers, power and water, traffic safety. |
 | Bieter | Bidder: a firm that sends a bid. |
+| Bonität | Credit standing: whether a firm can pay its subcontractors and stand its guarantees. Recorded per finished project as a note; a review hint, never an exclusion on its own. |
 | Einheitspreis | Unit price: the price for one unit of a job, for example per m² or per hour. The bid total is the sum of amount × unit price over all jobs. |
 | Entwurf / ENTWURF | Draft. Every letter is marked with it. |
 | Erfahrungsregister | The town's record of how a bidder did on past projects: cost overruns and delays (§ 16b VOB/A). |

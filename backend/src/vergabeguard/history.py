@@ -27,6 +27,7 @@ class ProjectOutcome:
     delay_days: int
     note: str
     synthetic: bool
+    credit_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,8 @@ class BidderHistory:
     avg_overrun_pct: Decimal | None
     delayed_count: int
     avg_delay_days: int
+    credit_issue_count: int
+    review_reasons: tuple[str, ...]
     status: str
     records: tuple[ProjectOutcome, ...]
 
@@ -60,6 +63,7 @@ def _seed_outcome(
     final: str,
     delay_days: int,
     note: str,
+    credit_note: str = "",
 ) -> ProjectOutcome:
     awarded_dec = Decimal(awarded).quantize(CENT, rounding=ROUND_HALF_UP)
     final_dec = Decimal(final).quantize(CENT, rounding=ROUND_HALF_UP)
@@ -75,6 +79,7 @@ def _seed_outcome(
         delay_days=delay_days,
         note=note,
         synthetic=True,
+        credit_note=credit_note,
     )
 
 
@@ -100,6 +105,7 @@ SEED_OUTCOMES: tuple[ProjectOutcome, ...] = (
         "143000.00",
         28,
         "Mehrkosten durch nachgeforderte Baustelleneinrichtung und Gerüstvorhaltung.",
+        "Nachunternehmer meldeten offene Rechnungen; Sicherheitseinbehalt nicht freigegeben.",
     ),
     _seed_outcome(
         "seed-d-3",
@@ -195,6 +201,8 @@ class HistoryStore:
                 avg_overrun_pct=None,
                 delayed_count=0,
                 avg_delay_days=0,
+                credit_issue_count=0,
+                review_reasons=(),
                 status="none",
                 records=(),
             )
@@ -204,7 +212,16 @@ class HistoryStore:
         )
         delayed = sum(1 for r in records if r.delay_days > 0)
         avg_delay = round(sum(r.delay_days for r in records) / count)
-        flagged = avg_overrun >= REVIEW_OVERRUN_PCT or delayed >= REVIEW_DELAY_COUNT or avg_delay >= REVIEW_DELAY_DAYS
+        credit_issues = sum(1 for r in records if r.credit_note)
+        reasons = tuple(
+            reason
+            for reason, fired in (
+                ("overrun", avg_overrun >= REVIEW_OVERRUN_PCT),
+                ("delays", delayed >= REVIEW_DELAY_COUNT or avg_delay >= REVIEW_DELAY_DAYS),
+                ("credit", credit_issues > 0),
+            )
+            if fired
+        )
         return BidderHistory(
             bidder_id=bidder_id,
             bidder_name=bidder_name,
@@ -212,7 +229,9 @@ class HistoryStore:
             avg_overrun_pct=avg_overrun,
             delayed_count=delayed,
             avg_delay_days=avg_delay,
-            status="review" if flagged else "ok",
+            credit_issue_count=credit_issues,
+            review_reasons=reasons,
+            status="review" if reasons else "ok",
             records=records,
         )
 
@@ -226,6 +245,7 @@ class HistoryStore:
         final_total: Decimal,
         delay_days: int,
         note: str,
+        credit_note: str = "",
     ) -> BidderHistory:
         if awarded_total <= 0:
             raise InputError("history_invalid_award", "Auftragssumme muss größer als 0 sein")
@@ -250,6 +270,7 @@ class HistoryStore:
             delay_days=delay_days,
             note=note.strip(),
             synthetic=False,
+            credit_note=credit_note.strip(),
         )
         with self._lock:
             self._records.append(outcome)

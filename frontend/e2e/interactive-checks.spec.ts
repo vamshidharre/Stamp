@@ -12,8 +12,8 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(page.locator(".alert-value")).toHaveText("23,0 %");
-  await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
-  await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Hauptmenü" });
+  await expect(menu.getByRole("button", { name: "Angebotsprüfung" })).toHaveAttribute("aria-current", "page");
 
   const flaggedPrice = page.getByRole("button", { name: /Bieter D, Position 01\.0010/ });
   await flaggedPrice.focus();
@@ -30,8 +30,21 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(dialog).toBeHidden();
   await expect(fullView).toBeFocused();
 
+  await page.mouse.wheel(0, 3000);
+  await page.getByRole("button", { name: "Nach oben" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+  await menu.getByRole("button", { name: "Projekthistorie" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Erfahrungsregister (§ 16b VOB/A) · Bieter D" })).toBeFocused();
+  await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
+  const answers = page.getByRole("definition");
+  await expect(answers.filter({ hasText: "Ja, 3 Projekte (2023–2025)" })).toBeVisible();
+  await expect(answers.filter({ hasText: "Ja, bei 2 von 3" })).toContainText("Längster Verzug 45 Tage");
+  await expect(answers.filter({ hasText: "Ja, 1 Eintrag" })).toBeVisible();
+  await expect(page.getByText(/^Bonität: Nachunternehmer meldeten offene Rechnungen/)).toBeVisible();
+
   await page.getByRole("button", { name: /Muster-Abbruch Solide GmbH/ }).click();
-  await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter A")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Erfahrungsregister (§ 16b VOB/A) · Bieter A" })).toBeVisible();
   await expect(page.locator(".history-list")).toBeVisible();
 
   await page.getByRole("button", { name: "Projektabschluss erfassen" }).click();
@@ -40,12 +53,16 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByLabel("Auftragssumme (€)").fill("200000");
   await page.getByLabel("Schlussrechnung (€)").fill("250000");
   await page.getByLabel("Verzug (Tage)").fill("40");
+  await page.getByLabel("Bonitätsauffälligkeit (optional)").fill("Bürgschaft verspätet gestellt.");
   await page.getByRole("button", { name: "Abschluss speichern" }).click();
   const record = page.getByRole("listitem").filter({ hasText: projectTitle });
   await expect(record.getByText("Neu erfasst")).toBeVisible();
+  await expect(record.getByText("Bonität: Bürgschaft verspätet gestellt.")).toBeVisible();
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
+  const menuEn = page.getByRole("navigation", { name: "Main menu" });
+  await menuEn.getByRole("button", { name: "Bid review" }).click();
   await page.getByText(/^More flags on other bidders/).click();
   const explanation = page.locator(".others .flag-details").first();
   await explanation.getByText("Explanation and rule", { exact: true }).click();
@@ -55,6 +72,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(explanation.locator(".flag-original .flag-text")).toBeVisible();
   await expect(explanation.locator(".flag-original .flag-text")).toContainText("angeboten");
 
+  await menuEn.getByRole("button", { name: "Project history" }).click();
   await page.getByRole("button", { name: "Record project outcome" }).click();
   await page.getByLabel("Project title").fill("Probeprojekt (fiktiv)");
   await page.getByLabel("Awarded sum (€)").fill("0");
@@ -65,6 +83,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.locator(".history-form").getByRole("alert")).toHaveText("Die Auftragssumme muss größer als 0 sein.");
   await page.getByRole("button", { name: "EN", exact: true }).click();
 
+  await menuEn.getByRole("button", { name: "Bid review" }).click();
   await page.getByText("Change files", { exact: true }).click();
   const tenderInput = page.locator('input[accept*=".X83"]');
   const bidInputs = page.locator('input[accept*=".X84"]');
@@ -79,7 +98,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
-  await page.getByRole("button", { name: "All tenders" }).click();
+  await menuEn.getByRole("button", { name: "Tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();

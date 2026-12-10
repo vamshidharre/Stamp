@@ -32,7 +32,7 @@ flowchart LR
 | `scoring.py` | Totals, ranking, gaps, medians, alert level, price flags (`Decimal`) |
 | `review.py` | Tender risks, flag explanations, letter draft; fallbacks and quote check |
 | `claude_ai.py` | The single Claude call (`ask`), model setting, number guard |
-| `history.py` | Project history store (*Erfahrungsregister*): synthetic seed outcomes, per-bidder summary, new outcomes (memory) |
+| `history.py` | Project history store (*Erfahrungsregister*): synthetic seed outcomes, per-bidder summary with review reasons, new outcomes with optional credit-standing note (memory) |
 | `errors.py` | `InputError` with a code, message and parameters for the frontend to translate |
 | `law.py` | Loads the law store |
 | `fmt.py` | German number and date formatting for the letter |
@@ -44,11 +44,11 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 
 | Area | Parts | Responsibility |
 |---|---|---|
-| Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
+| Screen | `app/page.tsx`, `app/*.css`, `SideNav`, `GoToTop` | Side menu with three screens (tenders, bid review, project history), loading, letter button, Go to top; plain CSS |
 | Intake | `TenderBoard`, `UploadDock` | Sample case and bid figures, expandable drag-and-drop GAEB upload |
 | Overview | `Summary` | Alert with the bid gap and ranked bid cards |
 | Prices | `PriceTable`, `BidBreakdownChart` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines |
-| Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
+| Review | `FlagList`, `RiskList`, `HistoryView`, `HistoryForm` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history as review questions (earlier projects, on time, delays, credit standing, cost) and outcome form |
 | Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |
 | Shared | `lib/api.ts`, `lib/format.ts` | Backend calls and response types; number and money formatting per language |

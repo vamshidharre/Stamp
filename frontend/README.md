@@ -57,12 +57,13 @@ frontend/
 └── src/
     ├── app/
     │   ├── layout.tsx      HTML frame, page title and fonts
-    │   ├── page.tsx        the whole screen: state, loading, upload, letter button
+    │   ├── page.tsx        the whole screen: side menu, screens (tenders, bid review, project history), loading, upload, letter button
     │   ├── globals.css     base styles (no CSS framework)
     │   ├── board.css       tender board
     │   ├── chart.css       bid breakdown chart
     │   ├── workspace.css   workspace layout and motion styles
-    │   └── history.css     project history panel
+    │   ├── shell.css       side menu and Go to top button
+    │   └── history.css     project history view
     ├── components/
     │   ├── UploadDock.tsx        drag-and-drop GAEB upload
     │   ├── TenderBoard.tsx       demo entry and bid figures
@@ -72,7 +73,10 @@ frontend/
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
     │   ├── FlagList.tsx          finding cards with include and dismiss actions and status filters
     │   ├── RiskList.tsx          hazardous-material risks with tender quotes
-    │   ├── HistoryPanel.tsx      project history and outcome form
+    │   ├── SideNav.tsx           left menu: tenders (preselected), bid review with its sections, project history
+    │   ├── GoToTop.tsx           floating Go to top button after scrolling
+    │   ├── HistoryView.tsx       project history: review questions, finished projects, credit-standing notes
+    │   ├── HistoryForm.tsx       form to record a finished project
     │   ├── LanguageSwitcher.tsx  DE/EN switch
     │   └── LetterView.tsx        draft letter, reading dialog, copy button, sources
     ├── i18n/
