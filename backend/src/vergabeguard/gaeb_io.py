@@ -1,0 +1,67 @@
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+
+from pygaeb import GAEBParser
+from pygaeb.models.item import Item
+
+
+@dataclass(frozen=True)
+class TenderItem:
+    oz: str
+    short_text: str
+    long_text: str
+    qty: Decimal
+    unit: str
+
+
+@dataclass(frozen=True)
+class Tender:
+    project_name: str
+    items: tuple[TenderItem, ...]
+
+
+@dataclass(frozen=True)
+class Bid:
+    bidder_id: str
+    bidder_name: str
+    unit_prices: dict[str, Decimal]
+
+
+def _long_text(item: Item) -> str:
+    if item.long_text is None:
+        return ""
+    return " ".join(item.long_text.paragraphs)
+
+
+def _items(path: Path) -> tuple[str, list[Item]]:
+    doc = GAEBParser.parse(str(path))
+    award = doc.award
+    name = award.project_name or award.description or path.stem
+    return name, list(award.boq.iter_items())
+
+
+def read_tender(path: Path) -> Tender:
+    name, items = _items(path)
+    return Tender(
+        project_name=name,
+        items=tuple(
+            TenderItem(
+                oz=item.oz,
+                short_text=item.short_text,
+                long_text=_long_text(item),
+                qty=item.qty or Decimal(0),
+                unit=item.unit or "",
+            )
+            for item in items
+        ),
+    )
+
+
+def read_bid(path: Path, bidder_name: str) -> Bid:
+    _, items = _items(path)
+    return Bid(
+        bidder_id=path.stem,
+        bidder_name=bidder_name,
+        unit_prices={item.oz: item.unit_price for item in items if item.unit_price is not None},
+    )

@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA84/3.3">
+  <GAEBInfo>
+    <Version>3.3</Version>
+    <VersDate>2021-05</VersDate>
+    <Date>2026-12-10</Date>
+    <ProgSystem>pyGAEB 1.21.0</ProgSystem>
+    <ProgName>pyGAEB</ProgName>
+  </GAEBInfo>
+  <PrjInfo>
+    <NamePrj>Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch</NamePrj>
+    <PrjID>MUSTER-2026-0815</PrjID>
+  </PrjInfo>
+  <Award>
+    <DP>84</DP>
+    <AwardInfo>
+      <Cur>EUR</Cur>
+    </AwardInfo>
+    <CTR>
+      <Address>
+        <Name1></Name1>
+        <Street></Street>
+        <PCode></PCode>
+        <City></City>
+      </Address>
+    </CTR>
+    <BoQ ID="B1">
+      <BoQInfo>
+        <Name></Name>
+        <BoQBkdn>
+          <Type>BoQLevel</Type>
+          <Length>2</Length>
+          <Num>Yes</Num>
+        </BoQBkdn>
+        <BoQBkdn>
+          <Type>Item</Type>
+          <Length>4</Length>
+          <Num>Yes</Num>
+        </BoQBkdn>
+      </BoQInfo>
+      <BoQBody>
+        <BoQCtgy ID="C1" RNoPart="01">
+          <BoQBody>
+            <Itemlist>
+              <Item ID="I1" RNoPart="01.0010">
+                <Qty>1</Qty>
+                <UP>1.00</UP>
+                <IT>1.00</IT>
+              </Item>
+              <Item ID="I2" RNoPart="01.0020">
+                <Qty>180</Qty>
+                <UP>0.01</UP>
+                <IT>1.80</IT>
+              </Item>
+              <Item ID="I3" RNoPart="01.0030">
+                <Qty>120</Qty>
+                <UP>8.02</UP>
+                <IT>962.40</IT>
+              </Item>
+              <Item ID="I4" RNoPart="01.0040">
+                <Qty>1</Qty>
+                <UP>0.01</UP>
+                <IT>0.01</IT>
+              </Item>
+              <Item ID="I5" RNoPart="01.0050">
+                <Qty>1</Qty>
+                <UP>0.01</UP>
+                <IT>0.01</IT>
+              </Item>
+            </Itemlist>
+          </BoQBody>
+          <Totals>
+            <Total>965.22</Total>
+          </Totals>
+        </BoQCtgy>
+        <BoQCtgy ID="C2" RNoPart="02">
+          <BoQBody>
+            <Itemlist>
+              <Item ID="I6" RNoPart="02.0010">
+                <Qty>2400</Qty>
+                <UP>2.00</UP>
+                <IT>4800.00</IT>
+              </Item>
+              <Item ID="I7" RNoPart="02.0020">
+                <Qty>2100</Qty>
+                <UP>2.74</UP>
+                <IT>5754.00</IT>
+              </Item>
+              <Item ID="I8" RNoPart="02.0030">
+                <Qty>64</Qty>
+                <UP>11.04</UP>
+                <IT>706.56</IT>
+              </Item>
+              <Item ID="I9" RNoPart="02.0040">
+                <Qty>48</Qty>
+                <UP>12.90</UP>
+                <IT>619.20</IT>
+              </Item>
+              <Item ID="I10" RNoPart="02.0050">
+                <Qty>180</Qty>
+                <UP>18.44</UP>
+                <IT>3319.20</IT>
+              </Item>
+              <Item ID="I11" RNoPart="02.0060">
+                <Qty>1150</Qty>
+                <UP>4.03</UP>
+                <IT>4634.50</IT>
+              </Item>
+              <Item ID="I12" RNoPart="02.0070">
+                <Qty>1</Qty>
+                <UP>1846.12</UP>
+                <IT>1846.12</IT>
+              </Item>
+              <Item ID="I13" RNoPart="02.0080">
+                <Qty>140</Qty>
+                <UP>9.00</UP>
+                <IT>1260.00</IT>
+              </Item>
+            </Itemlist>
+          </BoQBody>
+          <Totals>
+            <Total>22939.58</Total>
+          </Totals>
+        </BoQCtgy>
+        <BoQCtgy ID="C3" RNoPart="03">
+          <BoQBody>
+            <Itemlist>
+              <Item ID="I14" RNoPart="03.0010">
+                <Qty>12000</Qty>
+                <UP>5.46</UP>
+                <IT>65520.00</IT>
+              </Item>
+              <Item ID="I15" RNoPart="03.0020">
+                <Qty>950</Qty>
+                <UP>14.02</UP>
+                <IT>13319.00</IT>
+              </Item>
+              <Item ID="I16" RNoPart="03.0030">
+                <Qty>3600</Qty>
+                <UP>2.89</UP>
+                <IT>10404.00</IT>
+              </Item>
+              <Item ID="I17" RNoPart="03.0040">
+                <Qty>1100</Qty>
+                <UP>4.50</UP>
+                <IT>4950.00</IT>
+              </Item>
+            </Itemlist>
+          </BoQBody>
+          <Totals>
+            <Total>94193.00</Total>
+          </Totals>
+        </BoQCtgy>
+        <BoQCtgy ID="C4" RNoPart="04">
+          <BoQBody>
+            <Itemlist>
+              <Item ID="I18" RNoPart="04.0010">
+                <Qty>4200</Qty>
+                <UP>4.07</UP>
+                <IT>17094.00</IT>
+              </Item>
+              <Item ID="I19" RNoPart="04.0020">
+                <Qty>380</Qty>
+                <UP>552.86</UP>
+                <IT>210086.80</IT>
+              </Item>
+              <Item ID="I20" RNoPart="04.0030">
+                <Qty>60</Qty>
+                <UP>770.63</UP>
+                <IT>46237.80</IT>
+              </Item>
+              <Item ID="I21" RNoPart="04.0040">
+                <Qty>90</Qty>
+                <UP>33.84</UP>
+                <IT>3045.60</IT>
+              </Item>
+            </Itemlist>
+          </BoQBody>
+          <Totals>
+            <Total>276464.20</Total>
+          </Totals>
+        </BoQCtgy>
+        <BoQCtgy ID="C5" RNoPart="05">
+          <BoQBody>
+            <Itemlist>
+              <Item ID="I22" RNoPart="05.0010">
+                <Qty>120</Qty>
+                <UP>198.91</UP>
+                <IT>23869.20</IT>
+              </Item>
+              <Item ID="I23" RNoPart="05.0020">
+                <Qty>120</Qty>
+                <UP>156.59</UP>
+                <IT>18790.80</IT>
+              </Item>
+              <Item ID="I24" RNoPart="05.0030">
+                <Qty>40</Qty>
+                <UP>483.11</UP>
+                <IT>19324.40</IT>
+              </Item>
+            </Itemlist>
+          </BoQBody>
+          <Totals>
+            <Total>61984.40</Total>
+          </Totals>
+        </BoQCtgy>
+      </BoQBody>
+    </BoQ>
+  </Award>
+</GAEB>
