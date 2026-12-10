@@ -1,3 +1,8 @@
+"use client";
+
+import { Filter, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, Flag, PriceRow } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
@@ -32,14 +37,27 @@ export function PriceTable({
     : items;
   return (
     <>
-      {categoryFilter ? (
-        <div className="table-filter-bar small">
-          <span>{t.chart.activeFilter(categoryFilter)}</span>
-          <button type="button" className="btn btn-compact" onClick={onClearFilter}>
-            {t.chart.clearFilter}
-          </button>
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {categoryFilter ? (
+          <motion.div
+            key="filter-bar"
+            className="table-filter-bar small"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          >
+            <span className="table-filter-label">
+              <Filter size={13} aria-hidden="true" />
+              <span>{t.chart.activeFilter(categoryFilter)}</span>
+            </span>
+            <button type="button" className="btn btn-compact" onClick={onClearFilter}>
+              <X size={13} aria-hidden="true" />
+              <span>{t.chart.clearFilter}</span>
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       <div className="table-wrap">
         <table className="prices">
           <thead>

@@ -56,6 +56,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #9 | Stricter checks on Claude's answers: risk texts number-checked, number words rejected, per-flag check, 3 risks in both modes |
 | `feat/bid-breakdown-chart` | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
 | `feat/past-history-and-real-upload` | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
+| `feat/kinetic-audit-ui` | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
 
 Verified on 2026-12-10:
 
@@ -103,3 +104,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: AGENTS.md rule: every UI change ships German and English in the same commit.
 - 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.
 - 2026-12-10: Added municipal project history (`Erfahrungsregister`, § 16b VOB/A) with outcome recording form, plus real-GAEB upload fixes (`feat/past-history-and-real-upload`).
+- 2026-12-10: Upgraded frontend into a kinetic audit workspace (`feat/kinetic-audit-ui`): Geist/Geist Mono typography, live 5-step audit pipeline, drag-and-drop GAEB upload dock, animated number tickers, spring `layoutId` switcher/cards/filters, flag triage tabs, slide-over letter drawer with copy feedback, and full `prefers-reduced-motion` support.

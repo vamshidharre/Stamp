@@ -1,9 +1,13 @@
 "use client";
 
+import { FileSignature, Loader2, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { AuditPipeline } from "@/components/AuditPipeline";
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
+import { EmptyWorkspace } from "@/components/EmptyWorkspace";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -11,6 +15,7 @@ import { LetterView } from "@/components/LetterView";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
+import { UploadDock } from "@/components/UploadDock";
 import { errorText } from "@/i18n/errorText";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
@@ -147,70 +152,86 @@ export default function Home() {
     }
   };
 
+  const loadingCase = busy && !view;
+
   return (
     <main className="page">
       <header className="masthead">
-        <div>
-          <p className="brand">VergabeGuard</p>
+        <div className="brand-block">
+          <div className="brand-row">
+            <span className="brand-emblem" aria-hidden="true">
+              <ShieldCheck size={20} strokeWidth={2.2} />
+            </span>
+            <p className="brand">VergabeGuard</p>
+          </div>
           <p className="tagline">{t.meta.tagline}</p>
         </div>
         <div className="masthead-side">
           <LanguageSwitcher />
-          <p className="status small">
-            {health === null
-              ? t.status.offline
-              : health.claude
-                ? t.status.claudeActive(health.model)
-                : t.status.noKey}
+          <p className={`status small ${health === null ? "is-offline" : health.claude ? "is-live" : "is-fallback"}`}>
+            <span className={health?.claude ? "pulse-dot is-active" : "pulse-dot"} aria-hidden="true" />
+            <span>
+              {health === null
+                ? t.status.offline
+                : health.claude
+                  ? t.status.claudeActive(health.model)
+                  : t.status.noKey}
+            </span>
           </p>
         </div>
       </header>
 
-      <section className="start">
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => open(api.demo)}>
-          {t.start.loadDemo}
-        </button>
-        <span className="muted">{t.start.orCheckFiles}</span>
-        <label className="file">
-          {t.start.tenderFile}
-          <input
-            type="file"
-            accept=".x83,.X83,.p83,.P83,.d83,.D83"
-            onChange={(e) => setTenderFile(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        <label className="file">
-          {t.start.bidFiles}
-          <input
-            type="file"
-            accept=".x84,.X84,.p84,.P84,.d84,.D84"
-            multiple
-            onChange={(e) => setBidFiles(Array.from(e.target.files ?? []))}
-          />
-        </label>
-        <label className="file">
-          {t.start.estimateFile}
-          <input
-            type="file"
-            accept=".x84,.X84,.p84,.P84,.d84,.D84"
-            onChange={(e) => setEstimateFile(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        <button
-          type="button"
-          className="btn"
-          disabled={busy || tenderFile === null || bidFiles.length < 2}
-          onClick={() => tenderFile && open(() => api.upload(tenderFile, bidFiles, estimateFile))}
-        >
-          {t.start.check}
-        </button>
-      </section>
+      <UploadDock
+        busy={busy}
+        tenderFile={tenderFile}
+        bidFiles={bidFiles}
+        estimateFile={estimateFile}
+        onLoadDemo={() => open(api.demo)}
+        onTenderChange={setTenderFile}
+        onBidsChange={setBidFiles}
+        onEstimateChange={setEstimateFile}
+        onSubmitFiles={() => tenderFile && open(() => api.upload(tenderFile, bidFiles, estimateFile))}
+      />
 
-      {error ? <p className="error">{errorText(error, t)}</p> : null}
+      {loadingCase || view ? (
+        <AuditPipeline
+          loadingCase={loadingCase}
+          hasView={view !== null}
+          risksReady={risks !== null}
+          explanationsReady={explanations !== null}
+          hasConfirmed={confirmed.length > 0}
+          writingLetter={writing}
+          hasLetter={letter !== null}
+        />
+      ) : null}
+
+      <AnimatePresence>
+        {error ? (
+          <motion.p
+            key="error-banner"
+            className="error"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {errorText(error, t)}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
+
+      {!view ? <EmptyWorkspace loading={busy} /> : null}
 
       {view ? (
-        <>
-          <h1 className="project" lang="de">{view.analysis.project_name}</h1>
+        <motion.div
+          key={view.case_id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        >
+          <h1 className="project" lang="de">
+            {view.analysis.project_name}
+          </h1>
           {view.case_id === "demo" ? <p className="muted small">{t.start.demoNotice}</p> : null}
           {t.start.sourceLanguageNotice ? <p className="muted small">{t.start.sourceLanguageNotice}</p> : null}
           <Summary
@@ -254,7 +275,7 @@ export default function Home() {
 
           <section>
             <h2>
-              {inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}
+              <span>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</span>
               <span className="count">{t.flags.open(openCount)}</span>
             </h2>
             {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
@@ -291,22 +312,28 @@ export default function Home() {
           />
 
           <section className="letter-section">
-            <h2>{t.letter.title}</h2>
+            <h2>
+              <FileSignature size={18} aria-hidden="true" />
+              <span>{t.letter.title}</span>
+            </h2>
             <p className="muted">
               {t.letter.onlyConfirmed(confirmed.length)} {t.letter.legalBasis(includesLowPrice)}
             </p>
             <p className="muted small">{t.letter.confidential}</p>
-            <button
+            <motion.button
               type="button"
               className="btn btn-primary"
               disabled={busy || confirmed.length === 0}
+              whileTap={busy || confirmed.length === 0 ? undefined : { scale: 0.97 }}
+              transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
               onClick={writeLetter}
             >
-              {writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}
-            </button>
-            {letter ? <LetterView letter={letter} /> : null}
+              {writing ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null}
+              <span>{writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}</span>
+            </motion.button>
+            <AnimatePresence>{letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}</AnimatePresence>
           </section>
-        </>
+        </motion.div>
       ) : null}
     </main>
   );
