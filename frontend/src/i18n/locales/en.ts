@@ -40,8 +40,7 @@ export const en: Messages = {
     scanning: "Reviewing bids …",
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
-    sourceLanguageNotice:
-      "Tender texts, hazardous-material findings and the letter come from the German source documents and stay in German. Flag explanations are shown as an English text block; the German original is one click away.",
+    sourceLanguageNotice: "Source texts stay in German.",
   },
   workspace: {
     skip: "Skip to workspace",
