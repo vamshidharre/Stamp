@@ -117,10 +117,6 @@ function sumGroup(rowsByOz: Map<string, PriceRow>, ozs: string[], bidderId: stri
   return sum;
 }
 
-function formatCompactEur(value: number, intlLocale: string): string {
-  return new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 0 }).format(value);
-}
-
 function niceStep(maxValue: number): number {
   if (maxValue <= 0) return 1000;
   const rough = maxValue / 5;
@@ -138,8 +134,7 @@ export function BidBreakdownChart({
   onSelectBidder,
   onToggleCategory,
 }: Props) {
-  const { t, fmt, locale } = useI18n();
-  const intlLocale = locale === "de" ? "de-DE" : "en-US";
+  const { t, fmt } = useI18n();
   const [hoveredSegment, setHoveredSegment] = useState<{ bidderId: string; groupKey: string } | null>(null);
 
   const bidderIds = analysis.bids.map((bid) => bid.bidder_id);
@@ -239,15 +234,15 @@ export function BidBreakdownChart({
           {estimateTotal !== null ? (
             <span className="ref-pill ref-pill-estimate">
               <span className="ref-swatch ref-swatch-estimate" />
-              {t.chart.estimateLine}: {fmt.eur(String(estimateTotal))} €
+              {t.chart.estimateLine}: {fmt.money(String(estimateTotal))}
             </span>
           ) : null}
           <span className="ref-pill ref-pill-median">
             <span className="ref-swatch ref-swatch-median" />
-            {t.chart.medianLine}: {fmt.eur(medianTotal.toFixed(2))} €
+            {t.chart.medianLine}: {fmt.money(medianTotal.toFixed(2))}
           </span>
           <span className="ref-pill">
-            {t.chart.meanLabel}: {fmt.eur(meanTotal.toFixed(2))} €
+            {t.chart.meanLabel}: {fmt.money(meanTotal.toFixed(2))}
           </span>
         </div>
       </div>
@@ -290,7 +285,7 @@ export function BidBreakdownChart({
                 <g key={tick}>
                   <line x1={chartLeft} y1={y} x2={chartRight} y2={y} stroke="#e7e3da" strokeWidth={1} />
                   <text x={chartLeft - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
-                    {formatCompactEur(tick, intlLocale)} €
+                    {fmt.compactMoney(tick)}
                   </text>
                 </g>
               );
@@ -360,7 +355,7 @@ export function BidBreakdownChart({
                         style={{ opacity: isGroupDimmed ? 0.35 : 1 }}
                         tabIndex={0}
                         role="button"
-                        aria-label={`${t.common.bidder(bidderLetter(bid.bidder_id))} ${groupTitle(seg.group)}: ${fmt.eur(seg.amount.toFixed(2))} €`}
+                        aria-label={`${t.common.bidder(bidderLetter(bid.bidder_id))} ${groupTitle(seg.group)}: ${fmt.money(seg.amount.toFixed(2))}`}
                         onMouseEnter={() => setHoveredSegment({ bidderId: bid.bidder_id, groupKey: seg.group.key })}
                         onMouseLeave={() => setHoveredSegment(null)}
                         onFocus={() => setHoveredSegment({ bidderId: bid.bidder_id, groupKey: seg.group.key })}
@@ -444,7 +439,7 @@ export function BidBreakdownChart({
                     textAnchor="middle"
                     className={isLowest ? "chart-bar-total is-lowest" : "chart-bar-total"}
                   >
-                    {formatCompactEur(total, intlLocale)} €
+                    {fmt.compactMoney(total)}
                   </text>
 
                   <g
@@ -503,7 +498,7 @@ export function BidBreakdownChart({
                   y={yEstimateLabel + 4}
                   className="chart-ref-label"
                 >
-                  {t.chart.estimateLine}: {formatCompactEur(estimateTotal, intlLocale)} €
+                  {t.chart.estimateLine}: {fmt.compactMoney(estimateTotal)}
                 </text>
               </g>
             ) : null}
@@ -540,7 +535,7 @@ export function BidBreakdownChart({
                   y={yMedianLabel + 4}
                   className="chart-ref-label"
                 >
-                  {t.chart.medianLine}: {formatCompactEur(medianTotal, intlLocale)} €
+                  {t.chart.medianLine}: {fmt.compactMoney(medianTotal)}
                 </text>
               </g>
             ) : null}
@@ -555,7 +550,7 @@ export function BidBreakdownChart({
               </p>
               <p className="inspector-title">{inspectedBid.bidder_name}</p>
             </div>
-            <span className="inspector-total">{fmt.eur(inspectedBid.total)} €</span>
+            <span className="inspector-total">{fmt.money(inspectedBid.total)}</span>
           </div>
 
           <ul className="inspector-list">
@@ -595,13 +590,13 @@ export function BidBreakdownChart({
                         <span>{groupTitle(seg.group)}</span>
                       </span>
                       <span className="inspector-amounts">
-                        {fmt.eur(seg.amount.toFixed(2))} € ({fmt.pct(seg.sharePct.toFixed(1))} %)
+                        {fmt.money(seg.amount.toFixed(2))} ({fmt.pct(seg.sharePct.toFixed(1))})
                       </span>
                     </span>
                     <span className="inspector-row-sub small muted">
                       <span>
                         {deltaPct !== null
-                          ? `${deltaPct >= 0 ? "+" : ""}${fmt.pct(deltaPct.toFixed(1))} % ${refLabel}`
+                          ? `${fmt.signedPct(deltaPct.toFixed(1))} ${refLabel}`
                           : t.chart.positions(seg.group.ozs.length)}
                       </span>
                       {hasDumping || hasMarkup ? (

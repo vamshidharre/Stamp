@@ -92,3 +92,5 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: Friedrich's review: letter no longer reveals the median or other bids (§ 14 Abs. 8 VOB/A); outside reference via the authority's cost estimate (item and total); cost-shift box and letter question; "Median" explained as "mittleres Angebot".
 - 2026-12-10: UI translated DE/EN with a typed dictionary per language and a language switch (branch `feat/i18n-de-en`).
 - 2026-12-10: Added stacked bid breakdown bar chart with estimate/median lines and `?` flag markers, interactive bidder/category selection, and fixed summary card text overflow (`feat/bid-breakdown-chart`).
+- 2026-12-10: AGENTS.md rule: every UI change ships German and English in the same commit.
+- 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.

@@ -30,6 +30,14 @@ Before any work, read [HANDOFF.md](HANDOFF.md): project state, decisions already
 - Never read `.env` files.
 - For auth, input, secrets, APIs, and sensitive features, follow `.agents/skills/security-audit/SKILL.md`.
 
+## UI languages (German and English)
+
+- The UI supports German and English, always. Every change that adds or changes visible UI text includes both languages in the same commit: no commit leaves one language behind.
+- UI text lives only in `frontend/src/i18n/locales/de.ts` (source of truth) and `en.ts`. Never hard-code visible text in components; read it with `useI18n()`.
+- Numbers, money and percentages on screen go through the locale formatters (`fmt` from `useI18n()`), never a fixed locale.
+- Stay German in both languages: tender texts, law excerpts, and the letter to the bidder. If such German text appears in the English UI, the screen must say so.
+- Before you push a UI change, switch to DE and to EN and check that the screen shows no missing or mixed-language labels. `corepack pnpm lint` catches a key missing from `en.ts`, because `en.ts` is typed from `de.ts`.
+
 ## Comments
 
 - Do not add comments in source code (including JSDoc and inline narration).

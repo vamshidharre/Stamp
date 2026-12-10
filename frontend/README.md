@@ -67,10 +67,11 @@ frontend/
     │   ├── config.ts       registry of languages (label, Intl locale, messages)
     │   ├── localeStore.ts  current language, saved in localStorage
     │   ├── I18nProvider.tsx context and useI18n() hook: t (texts) and fmt (numbers)
+    │   ├── errorText.ts    backend error code to translated message
     │   └── locales/        de.ts (source of truth) and en.ts, typed as Messages
     └── lib/
         ├── api.ts          backend calls and response types
-        └── format.ts       locale-aware number formatting for display
+        └── format.ts       locale-aware numbers, money (€ placement) and percent signs
 ```
 
 ## What the screen shows
@@ -104,9 +105,9 @@ All calls are in `src/lib/api.ts`:
 
 After a case loads, risks and explanations are requested at the same time and appear when ready. With Claude, a fresh case takes about 10 to 15 seconds for these; the demo is prepared when the backend starts, so it appears at once. A letter takes about 7 seconds the first time; the button shows "Claude formuliert den Entwurf …" meanwhile.
 
-Money values arrive as strings (for example `"456546.40"`). `src/lib/format.ts` only formats them for display in German style (`456.546,40`). The frontend does no calculations.
+Money values arrive as strings (for example `"456546.40"`). `src/lib/format.ts` only formats them for display in the chosen language (`456.546,40 €` in German, `€456,546.40` in English). The frontend does no calculations.
 
-If the backend returns an error, its message (`detail`) is shown in a red box under the start bar.
+If the backend returns an error, its `code` is translated (`src/i18n/errorText.ts`) and shown in a red box under the start bar. An unknown code shows the backend's German message.
 
 ## Scripts and quality checks
 

@@ -34,17 +34,17 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
               </span>
             </header>
             <p className="flag-numbers num">
-              {fmt.eur(flag.unit_price)} €/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
+              {fmt.money(flag.unit_price)}/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
             </p>
             <ul className="flag-refs">
               {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
                 <li>
-                  {t.flags.insteadOfMedian}: {fmt.eur(flag.median_unit_price)} € ({fmt.pct(flag.deviation_pct)} %)
+                  {t.flags.insteadOfMedian}: {fmt.money(flag.median_unit_price)} ({fmt.signedPct(flag.deviation_pct)})
                 </li>
               ) : null}
               {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
                 <li>
-                  {t.flags.estimate}: {fmt.eur(flag.estimate_unit_price)} € ({fmt.pct(flag.estimate_deviation_pct)} %)
+                  {t.flags.estimate}: {fmt.money(flag.estimate_unit_price)} ({fmt.signedPct(flag.estimate_deviation_pct)})
                 </li>
               ) : null}
             </ul>
@@ -60,7 +60,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
             </p>
             <footer>
               <span className="muted small">
-                {t.flags.rule(flag.rule)}
+                {t.flags.rule(flag.kind, flag.basis)}
                 {explanation
                   ? ` · ${explanation.by_claude ? t.flags.explanationByClaude : t.flags.explanationByTemplate}`
                   : ""}

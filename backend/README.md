@@ -150,7 +150,7 @@ curl -F tender=@ausschreibung_schule_1972.X83 \
 
 A flag ID is `<bidder_id>:<OZ>`. Only flags of that bidder count. Letters are cached per bidder and flag set.
 
-**Errors** come back as `{"detail": "..."}` in German:
+**Errors** come back as `{"detail": {"code": "...", "message": "...", "params": {...}}}`. `code` is stable and the frontend translates it (every code has a text under `errors` in `frontend/src/i18n/locales/de.ts` and `en.ts`); `message` is German, for logs and API users; `params` holds the file name or item numbers. A new error needs a new code in both locale files.
 
 | Status | When |
 |---|---|

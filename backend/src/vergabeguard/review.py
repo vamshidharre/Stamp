@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from vergabeguard import fmt
 from vergabeguard.claude_ai import ask, numbers_in, only_known_numbers
+from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Tender
 from vergabeguard.law import load_law
 from vergabeguard.scoring import Analysis, Flag, FlagKind
@@ -269,7 +270,7 @@ def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today:
     summary = next(b for b in analysis.bids if b.bidder_id == bidder_id)
     flags = [f for f in analysis.flags if f.bidder_id == bidder_id and f.flag_id in set(flag_ids)]
     if not flags:
-        raise ValueError("Keine bestätigten Hinweise für diesen Bieter")
+        raise InputError("no_confirmed_flags", "Keine bestätigten Hinweise für diesen Bieter")
     law = load_law()
     has_low_price = any(f.kind is FlagKind.DUMPING for f in flags)
     cite_ids = ("vob_a_15_1", "vob_a_16d_1_2", "vob_a_15_2") if has_low_price else ("vob_a_15_1", "vob_a_15_2")
