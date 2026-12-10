@@ -94,7 +94,7 @@ export const en: Messages = {
       "Bar height = total bid. Stacked segments show cost distribution per item group; ? markers highlight flagged positions.",
     estimateLine: "Cost estimate",
     medianLine: "Middle bid (median)",
-    meanLabel: "Mean",
+    meanLabel: "Average bid",
     otherGroup: "Other",
     groupLabel: (prefix: string) => `Item ${prefix}.*`,
     positions: (count: number) => `${count} items`,

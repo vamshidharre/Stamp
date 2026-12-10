@@ -72,7 +72,11 @@ Last verified on 2026-12-10 for #29:
 - Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
+The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
+
 ## 4. Open items
+
+- [x] The bid chart shows reference values next to their lines (#53).
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
@@ -93,6 +97,8 @@ Last verified on 2026-12-10 for #29:
 - Send anything to a bidder automatically.
 
 ## 6. Change log
+
+- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
