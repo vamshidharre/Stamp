@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, Sparkles, Tag, UserCheck } from "lucide-react";
+import { Layers, Sparkles, UserCheck } from "lucide-react";
 import { useId, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -210,10 +210,10 @@ export function BidBreakdownChart({
             <Layers size={13} aria-hidden="true" />
             <span>{groupingEnabled ? t.grouping.toggleOn : t.grouping.toggleOff}</span>
           </button>
-          {groupingEnabled && groupingMeta ? (
+          {groupingEnabled && groupingMeta?.by_claude ? (
             <span className="ref-pill">
-              {groupingMeta.by_claude ? <Sparkles size={12} aria-hidden="true" /> : <Tag size={12} aria-hidden="true" />}
-              <span>{groupingMeta.by_claude ? t.grouping.sourceClaude : t.grouping.sourceRule}</span>
+              <Sparkles size={12} aria-hidden="true" />
+              <span>{t.grouping.sourceClaude}</span>
             </span>
           ) : null}
           {groupingEnabled && groupingMeta?.user_corrected ? (

@@ -170,7 +170,6 @@ export const en: Messages = {
     toggleOn: "Grouping: On",
     toggleOff: "Grouping: Off",
     sourceClaude: "Trades: Claude",
-    sourceRule: "Trades: Rule",
     userAdjusted: "Adjusted by clerk",
     adjust: "Adjust grouping",
     closeAdjust: "Close",

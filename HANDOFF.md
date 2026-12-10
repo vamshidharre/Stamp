@@ -114,6 +114,7 @@ The case view splits the clerk's workflow into four left-navigated pages (`Biete
 
 ## 6. Change log
 
+- 2026-12-10: Bids by category no longer shows the "Trades: Rule" label; only "Trades: Claude" shows when Claude grouped the items (#86).
 - 2026-12-10: Renamed the tool to Vergabekompass and added the stamp logo to the header, browser tab and chat (#73).
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
