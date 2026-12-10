@@ -1,40 +1,85 @@
+import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis } from "@/lib/api";
-import { bidderLetter, eur, pct } from "@/lib/format";
+import { bidderLetter } from "@/lib/format";
 
-const HEADLINE = {
-  red: "Prüfschwelle überschritten",
-  amber: "Auffälliger Abstand",
-  green: "Kein auffälliger Abstand",
-} as const;
+interface SummaryProps {
+  analysis: Analysis;
+  activeBidderId: string;
+  onSelectBidder: (bidderId: string) => void;
+}
 
-export function Summary({ analysis }: { analysis: Analysis }) {
+export function Summary({ analysis, activeBidderId, onSelectBidder }: SummaryProps) {
+  const { t, fmt } = useI18n();
   const lowest = analysis.bids.find((bid) => bid.bidder_id === analysis.lowest_bidder_id);
   const lowestFlags = analysis.flags.filter((flag) => flag.bidder_id === analysis.lowest_bidder_id).length;
   return (
     <section className="summary">
       <div className={`alert alert-${analysis.alert}`}>
-        <p className="alert-kicker">{HEADLINE[analysis.alert]}</p>
+        <p className="alert-kicker">{t.summary.headline[analysis.alert]}</p>
         <p className="alert-main">
-          Bieter {lowest ? bidderLetter(lowest.bidder_id) : "?"} liegt{" "}
-          <strong>{pct(analysis.gap_lowest_to_second_pct)} %</strong> unter dem zweitgünstigsten Angebot
+          {t.summary.lowestBefore(t.common.bidder(lowest ? bidderLetter(lowest.bidder_id) : "?"))}
+          <strong>{fmt.pct(analysis.gap_lowest_to_second_pct)} %</strong>
+          {t.summary.lowestAfter}
         </p>
         <p className="alert-sub">
-          {pct(analysis.gap_lowest_to_median_pct)} % unter dem Median · {lowestFlags} auffällige Einheitspreise ·
-          Prüfschwellen 10 % / 20 % (interne Prüfregel, keine gesetzliche Grenze)
+          {t.summary.belowMedian(fmt.pct(analysis.gap_lowest_to_median_pct))} · {t.summary.flaggedPrices(lowestFlags)}{" "}
+          · {t.summary.thresholds}
         </p>
+        {analysis.estimate_total ? (
+          <p className="alert-sub">
+            {t.summary.estimate(fmt.eur(analysis.estimate_total))} · {t.summary.estimateRule}
+          </p>
+        ) : null}
       </div>
       <ol className="bids">
-        {analysis.bids.map((bid) => (
-          <li key={bid.bidder_id} className={bid.bidder_id === analysis.lowest_bidder_id ? "bid bid-lowest" : "bid"}>
-            <span className="bid-rank">{bid.rank}</span>
-            <span className="bid-name">{bid.bidder_name}</span>
-            <span className="bid-total num">{eur(bid.total)} €</span>
-            <span className="bid-dev num">
-              {bid.deviation_from_median_pct.startsWith("-") ? "" : "+"}
-              {pct(bid.deviation_from_median_pct)} % zum Median
-            </span>
-          </li>
-        ))}
+        {analysis.bids.map((bid) => {
+          const isLowest = bid.bidder_id === analysis.lowest_bidder_id;
+          const isActive = bid.bidder_id === activeBidderId;
+          const flagCount = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id).length;
+          const cardClasses = [
+            "bid",
+            isLowest ? "bid-lowest" : "",
+            isActive ? "bid-active" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return (
+            <li key={bid.bidder_id} className={cardClasses}>
+              <button
+                type="button"
+                className="bid-button"
+                aria-pressed={isActive}
+                onClick={() => onSelectBidder(bid.bidder_id)}
+              >
+                <span className="bid-rank">{bid.rank}</span>
+                <span className="bid-name">{bid.bidder_name}</span>
+                <span className="bid-total">{fmt.eur(bid.total)} €</span>
+                <span className="bid-dev">
+                  <span>
+                    {bid.deviation_from_median_pct.startsWith("-") ? "" : "+"}
+                    {fmt.pct(bid.deviation_from_median_pct)} % {t.summary.toMedian}
+                  </span>
+                  {bid.deviation_from_estimate_pct !== null ? (
+                    <span>
+                      {bid.deviation_from_estimate_pct.startsWith("-") ? "" : "+"}
+                      {fmt.pct(bid.deviation_from_estimate_pct)} % {t.summary.toEstimate}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="bid-badges">
+                  {bid.estimate_check ? (
+                    <span className={`bid-check bid-check-${bid.estimate_check}`}>
+                      {t.summary.estimateCheck[bid.estimate_check]}
+                    </span>
+                  ) : null}
+                  <span className={flagCount > 0 ? "bid-flag-count has-flags" : "bid-flag-count"}>
+                    {t.summary.flagsCount(flagCount)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

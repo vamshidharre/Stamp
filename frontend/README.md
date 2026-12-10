@@ -63,22 +63,27 @@ frontend/
     │   ├── FlagList.tsx    flag cards with Bestätigt / Fehlalarm
     │   ├── RiskList.tsx    hazardous-material risks with tender quotes
     │   └── LetterView.tsx  draft letter, copy button, sources
+    ├── i18n/
+    │   ├── config.ts       registry of languages (label, Intl locale, messages)
+    │   ├── localeStore.ts  current language, saved in localStorage
+    │   ├── I18nProvider.tsx context and useI18n() hook: t (texts) and fmt (numbers)
+    │   └── locales/        de.ts (source of truth) and en.ts, typed as Messages
     └── lib/
         ├── api.ts          backend calls and response types
-        └── format.ts       German number formatting for display
+        └── format.ts       locale-aware number formatting for display
 ```
 
 ## What the screen shows
 
 From top to bottom:
 
-1. **Start bar.** "Demo laden" loads the synthetic demo. Or choose one tender file (`.X83`) and at least two bid files (`.X84`) and click "Prüfen".
+1. **Start bar.** "Demo laden" loads the synthetic demo. Or choose one tender file (`.X83`), at least two bid files (`.X84`) and optionally the authority's cost estimate (`.X84`), and click "Prüfen".
 2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the gap to the median. The 10 % and 20 % thresholds are internal review triggers, and the screen says so.
-3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total. The lowest bid has a red border.
+3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The lowest bid has a red border.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Clicking a coloured cell scrolls to its flag card.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
-6. **Flag cards** (`FlagList.tsx`). Flags for the lowest bidder are shown first; flags for other bidders are under "Weitere Hinweise". Each card shows the price, the median, the deviation, an explanation, and the rule that fired. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
-7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the lowest bidder is confirmed. The letter has a red "ENTWURF" stamp, a copy button, and a "Belege" list with links to the law sources.
+6. **Flag cards** (`FlagList.tsx`). Flags for the lowest bidder are shown first; flags for other bidders are under "Weitere Hinweise". Above them, the cost-shift box (`CostShiftPanel.tsx`) links the lowest bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
+7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the lowest bidder is confirmed. A note says the letter names only this bidder's own prices (§ 14 Abs. 8 VOB/A). The letter has a red "ENTWURF" stamp, a copy button, and a "Belege" list with links to the law sources.
 
 Each explanation, risk and letter says whether Claude wrote it ("Claude") or a fixed text block was used ("Textbaustein" or "Stichwortregel").
 

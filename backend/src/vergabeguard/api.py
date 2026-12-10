@@ -17,7 +17,7 @@ from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
 from vergabeguard.law import load_law
 from vergabeguard.review import Explanation, Letter, Risk, draft_letter, explain_flags, tender_risks
-from vergabeguard.scenario import load_demo
+from vergabeguard.scenario import load_demo, load_demo_estimate
 from vergabeguard.scoring import Analysis, analyse
 
 MAX_UPLOAD_BYTES = 5_000_000
@@ -29,6 +29,7 @@ DEMO_CASE = "demo"
 class Case:
     tender: Tender
     bids: list[Bid]
+    estimate: Bid | None
     analysis: Analysis
     risks: list[Risk] | None = None
     explanations: list[Explanation] | None = None
@@ -75,14 +76,14 @@ def _jsonable(value: object) -> object:
     return value
 
 
-def _make_case(tender: Tender, bids: list[Bid]) -> Case:
-    return Case(tender=tender, bids=bids, analysis=analyse(tender, bids))
+def _make_case(tender: Tender, bids: list[Bid], estimate: Bid | None) -> Case:
+    return Case(tender=tender, bids=bids, estimate=estimate, analysis=analyse(tender, bids, estimate))
 
 
 def _case(case_id: str) -> Case:
     with cases_lock:
         if case_id == DEMO_CASE and DEMO_CASE not in cases:
-            cases[DEMO_CASE] = _make_case(*load_demo())
+            cases[DEMO_CASE] = _make_case(*load_demo(), load_demo_estimate())
         if case_id not in cases:
             raise HTTPException(status_code=404, detail="Unbekannter Vorgang")
         return cases[case_id]
@@ -106,6 +107,7 @@ def _case_view(case_id: str, case: Case) -> object:
             "qty": item.qty,
             "unit": item.unit,
             "prices": {b.bidder_id: b.unit_prices.get(item.oz) for b in case.bids},
+            "estimate": case.estimate.unit_prices.get(item.oz) if case.estimate else None,
         }
         for item in case.tender.items
     ]
@@ -143,16 +145,25 @@ async def _save(upload: UploadFile, folder: Path, suffix: str) -> Path:
 
 
 @app.post("/api/cases", status_code=201)
-async def create_case(tender: Annotated[UploadFile, File()], bids: Annotated[list[UploadFile], File()]) -> object:
+async def create_case(
+    tender: Annotated[UploadFile, File()],
+    bids: Annotated[list[UploadFile], File()],
+    estimate: Annotated[UploadFile | None, File()] = None,
+) -> object:
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         tender_path = await _save(tender, folder, ".X83")
         bid_paths = [await _save(b, folder, ".X84") for b in bids]
+        estimate_path = await _save(estimate, folder, ".X84") if estimate is not None else None
         stems = [p.stem.lower() for p in bid_paths]
         if len(set(stems)) != len(stems):
             raise HTTPException(status_code=422, detail="Zwei Angebote haben denselben Dateinamen")
         try:
-            parsed = _make_case(read_tender(tender_path), [read_bid(p, p.stem) for p in bid_paths])
+            parsed = _make_case(
+                read_tender(tender_path),
+                [read_bid(p, p.stem) for p in bid_paths],
+                read_bid(estimate_path, "Kostenschätzung") if estimate_path is not None else None,
+            )
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
     case_id = _store(parsed)

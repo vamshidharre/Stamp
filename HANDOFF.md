@@ -18,7 +18,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 ## 2. How it works
 
 1. Read a tender (`.X83`) and the bids (`.X84`) in GAEB format.
-2. Code computes totals, ranking, gaps and medians, and flags unit prices that are too low or too high. All arithmetic is `Decimal` in Python.
+2. Code computes totals, ranking, gaps and medians, and flags unit prices that are too low or too high, against the other bids (inside) and against the authority's own cost estimate (outside). It links too-low and too-high items of one bidder as a possible cost shift. All arithmetic is `Decimal` in Python.
 3. Claude (`claude-opus-5-5`) does three things only: it finds hazardous-material risks in the tender text, explains each flag in plain German, and words the letter to the bidder.
 4. A clerk confirms or rejects each flag.
 5. The app drafts a request for explanation under VOB/A from the confirmed flags only. It is always a draft (ENTWURF); a person sends it.
@@ -34,6 +34,9 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | Bidder names are never sent to Claude; bidders go as IDs | Privacy rule |
 | UI, letter and law texts are in **German** | Users are Bavarian clerks; VOB/A and GAEB are German; letter must be sendable. Open question: switch UI labels to English for judges (see Open items) |
 | § 16d Abs. 1 Nr. 2 VOB/A is cited only when a confirmed flag is a too-low price | That rule is about abnormally low prices |
+| The letter names only the bidder's own prices: no median, no other bids, no cost estimate | Bids are secret (§ 14 Abs. 8 VOB/A); raised by Friedrich |
+| Median, not average, for the inside reference; plus the cost estimate as outside reference | One wild bid skews an average; if most bids are off, only an outside reference catches it |
+| A cost shift is a question to the bidder, never a finding | Different calculations can all be legitimate; the clerk decides |
 | Law excerpts stored in `backend/data/law/sources.json`, checked 2026-12-10 against official sources | Laws must be current; update the `checked` date when you re-check |
 | Thresholds (10 %, 20 %, 1,00 €, 25 %, 200 %) are internal review triggers, not legal limits | The screen says so too |
 | Python: uv, ruff, ty, vulture, pytest. Frontend: Next.js 16 with `corepack pnpm`, oxlint, knip | AGENTS.md |
@@ -48,10 +51,11 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
 | #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
 | #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
+| `feat/bid-breakdown-chart` | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
 
 Verified on 2026-12-10:
 
-- Backend: ruff, ty, vulture clean; **28 tests pass**.
+- Backend: ruff, ty, vulture clean; **38 tests pass**.
 - Frontend: oxlint, knip, build clean.
 - Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 2 hazardous-material risks with quotes; letter drafted in about 7 s.
 
@@ -67,7 +71,8 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 
 ## 6. Open items
 
-- [ ] Decide whether UI labels go to English for the judges (letter and law quotes stay German). About 20 minutes of work.
+- [x] UI available in German and English (DE/EN switch top right, choice remembered in the browser). Letter, law quotes and tender texts stay German. Add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
+- [ ] Real reference data: the demo cost estimate is synthetic. A real outside reference (BKI, sirAdos, past tenders of the town) is licensed data and must not go into this public repo; it can be uploaded as a priced `.X84` per case.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in `docs/arc42/11_risks_and_technical_debt.md`, R1).
@@ -87,3 +92,6 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
 - 2026-12-10: PRD moved to `docs/prd/`, Arc42 and ADR 0001 added.
+- 2026-12-10: Friedrich's review: letter no longer reveals the median or other bids (§ 14 Abs. 8 VOB/A); outside reference via the authority's cost estimate (item and total); cost-shift box and letter question; "Median" explained as "mittleres Angebot".
+- 2026-12-10: UI translated DE/EN with a typed dictionary per language and a language switch (branch `feat/i18n-de-en`).
+- 2026-12-10: Added stacked bid breakdown bar chart with estimate/median lines and `?` flag markers, interactive bidder/category selection, and fixed summary card text overflow (`feat/bid-breakdown-chart`).

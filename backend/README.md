@@ -56,7 +56,7 @@ backend/
 ├── pyproject.toml            dependencies and tool settings (ruff, pytest)
 ├── uv.lock                   locked versions, commit it
 ├── data/
-│   ├── demo/                 synthetic GAEB files: 1 tender (.X83), 4 bids (.X84)
+│   ├── demo/                 synthetic GAEB files: 1 tender (.X83), 4 bids and 1 cost estimate (.X84)
 │   └── law/sources.json      law excerpts with source URLs and versions
 ├── src/vergabeguard/
 │   ├── api.py                FastAPI app and endpoints
@@ -89,10 +89,15 @@ All in `src/vergabeguard/scoring.py`. These are internal review triggers, not le
 |---|---|---|
 | Gap lowest to second-lowest bid: amber | `REVIEW_GAP_AMBER` | 10 % or more |
 | Gap lowest to second-lowest bid: red | `REVIEW_GAP_RED` | more than 20 % |
-| Unit price suspiciously low | `DUMPING_ABSOLUTE`, `DUMPING_RATIO` | 1,00 € or less, or below 25 % of the median of all bidders |
-| Unit price suspiciously high | `MARKUP_RATIO` | above 200 % of the median of all bidders |
+| Unit price suspiciously low | `DUMPING_ABSOLUTE`, `DUMPING_RATIO` | 1,00 € or less, or below 25 % of the reference price |
+| Unit price suspiciously high | `MARKUP_RATIO` | above 200 % of the reference price |
+| Bid total far from the cost estimate | `ESTIMATE_GAP` | more than 20 % below (`too_low`) or above (`too_high`) |
 
-Item flags need at least 3 bids with a price for that item, because a median of 2 prices says little. A check needs at least 2 bids.
+**Two reference prices per item.** Inside: the median of all bids (needs at least 3 bids, because a median of 2 prices says little). Outside: the contracting authority's own cost estimate (*Kostenschätzung*), if one is given. A flag fires if either comparison fires; `basis` says which (`bids`, `estimate` or both). The outside reference matters when most bids are off: three bids at a fifth of the real price have an unremarkable median, but the estimate still catches them (test `test_estimate_catches_what_skewed_bids_hide`). Median, not average: with 4 bids, one wild bid would pull an average far off.
+
+**Cost shift (*Mischkalkulation*).** When one bidder has both too-low and too-high items, `cost_shifts` lists them with the money below and above the reference (quantity × price gap). This does not prove anything: it tells the clerk where to ask, and the letter asks the bidder whether the costs of the low items are in other items, which, and how much.
+
+A check needs at least 2 bids.
 
 ## How Claude is used, and its guards
 
@@ -123,13 +128,14 @@ Base URL: `http://localhost:8000`. Money values are returned as strings (for exa
 
 `analysis` holds the bid summaries (total, rank, gaps), the lowest bidder, the alert level (`green`, `amber`, `red`) and the flags. `items` is the price comparison: one row per tender item with each bidder's unit price.
 
-**Upload** (`multipart/form-data`): one field `tender` with a `.X83` file and one or more fields `bids` with `.X84` files. At least 2 bids. Each file at most 5 MB. The bidder ID and name are the file name without extension.
+**Upload** (`multipart/form-data`): one field `tender` with a `.X83` file, one or more fields `bids` with `.X84` files, and optionally one field `estimate` with the authority's priced cost estimate as `.X84`. At least 2 bids; the estimate must price every item. Each file at most 5 MB. The bidder ID and name are the file name without extension.
 
 ```bash
 cd data/demo
 curl -F tender=@ausschreibung_schule_1972.X83 \
      -F bids=@bieter_A_solide.X84 -F bids=@bieter_B_mittelstand.X84 \
      -F bids=@bieter_C_premium.X84 -F bids=@bieter_D_schnellabriss.X84 \
+     -F estimate=@kostenschaetzung_hochbauamt.X84 \
      http://localhost:8000/api/cases
 ```
 
@@ -168,6 +174,7 @@ Everything is synthetic and every company name ends in "(fiktiv)". No real tende
 | `bieter_B_mittelstand.X84` | Mittelstand Rückbau Muster KG (fiktiv) | normal, slightly higher |
 | `bieter_C_premium.X84` | Premium Demontage Muster AG (fiktiv) | expensive |
 | `bieter_D_schnellabriss.X84` | Schnellabriss Muster GmbH (fiktiv) | the speculative bid |
+| `kostenschaetzung_hochbauamt.X84` | Kostenschätzung Hochbauamt Musterstadt (fiktiv) | the authority's own estimate, total 607.947,00 € |
 
 Bidder D prices site setup items 01.0010 at 1,00 € and 01.0020, 01.0040, 01.0050 at 0,01 €, and puts very high prices on items whose quantities often grow (04.0020, 04.0030, 05.0010, 05.0020, 05.0030). Expected result: D is lowest at 456.546,40 €, 23,0 % below the next bid, alert red, 9 flags.
 
@@ -188,9 +195,12 @@ uv run python -c "from vergabeguard.demo_data import write_demo; write_demo()"
 | `vob_a_16d_1_1` | § 16d Abs. 1 Nr. 1 VOB/A |
 | `vob_a_16d_1_2` | § 16d Abs. 1 Nr. 2 VOB/A |
 | `vob_a_eu_16d_1_2` | § 16d EU Abs. 1 Nr. 2 VOB/A |
+| `vob_a_14_8` | § 14 Abs. 8 VOB/A (bids are kept secret) |
 | `eu_threshold_works_2026` | Art. 4 RL 2014/24/EU (EU works threshold from 01.01.2026) |
 | `by_kommunal_1_1_1` | Nr. 1.1.1 Bek. Vergabe im kommunalen Bereich (Bayern) |
 | `by_kommunal_1_2_1` | Nr. 1.2.1 Bek. Vergabe im kommunalen Bereich (Bayern) |
+
+**What the letter never contains** (`vob_a_14_8`): other bidders' prices, the median, any comparison with other bids, or the authority's cost estimate. The table lists only the bidder's own items, quantities and unit prices. Claude's text is rejected (fixed text instead) if it mentions a median, an average, other bidders or the estimate.
 
 The letter always cites `vob_a_15_1` and `vob_a_15_2`. It adds `vob_a_16d_1_2` (and names it in the subject) only when a confirmed flag is a suspiciously low price, because that rule is about prices that look too low.
 
@@ -205,7 +215,7 @@ uv run ruff check                    # lint
 uv run ruff format --check           # formatting (run without --check to fix)
 uv run ty check --error-on-warning   # type check
 uv run vulture                       # dead code
-uv run pytest                        # 28 tests
+uv run pytest                        # 38 tests
 ```
 
 The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files), the number guard, German money formatting and the law store.

@@ -1,8 +1,18 @@
-const money = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const count = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
-const percent = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export interface Formatters {
+  eur: (value: string | null) => string;
+  qty: (value: string) => string;
+  pct: (value: string) => string;
+}
 
-export const eur = (value: string | null) => (value === null ? "–" : money.format(Number(value)));
-export const qty = (value: string) => count.format(Number(value));
-export const pct = (value: string) => percent.format(Number(value));
+export const createFormatters = (intlLocale: string): Formatters => {
+  const money = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const count = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return {
+    eur: (value) => (value === null ? "–" : money.format(Number(value))),
+    qty: (value) => count.format(Number(value)),
+    pct: (value) => percent.format(Number(value)),
+  };
+};
+
 export const bidderLetter = (bidderId: string) => bidderId.split("_")[1] ?? bidderId;

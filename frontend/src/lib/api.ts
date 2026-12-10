@@ -1,5 +1,7 @@
 type AlertLevel = "green" | "amber" | "red";
 type FlagKind = "dumping" | "markup";
+type Basis = "bids" | "estimate";
+type TotalCheck = "too_low" | "too_high";
 
 interface BidSummary {
   bidder_id: string;
@@ -8,6 +10,8 @@ interface BidSummary {
   rank: number;
   gap_to_next_pct: string | null;
   deviation_from_median_pct: string;
+  deviation_from_estimate_pct: string | null;
+  estimate_check: TotalCheck | null;
 }
 
 export interface Flag {
@@ -19,9 +23,21 @@ export interface Flag {
   qty: string;
   unit: string;
   unit_price: string;
-  median_unit_price: string;
-  deviation_pct: string;
+  median_unit_price: string | null;
+  deviation_pct: string | null;
+  estimate_unit_price: string | null;
+  estimate_deviation_pct: string | null;
+  basis: Basis[];
+  gap_amount: string;
   rule: string;
+}
+
+export interface CostShift {
+  bidder_id: string;
+  low_ozs: string[];
+  high_ozs: string[];
+  shortfall: string;
+  surplus: string;
 }
 
 export interface Analysis {
@@ -32,6 +48,8 @@ export interface Analysis {
   gap_lowest_to_median_pct: string;
   alert: AlertLevel;
   flags: Flag[];
+  estimate_total: string | null;
+  cost_shifts: CostShift[];
 }
 
 export interface PriceRow {
@@ -40,6 +58,7 @@ export interface PriceRow {
   qty: string;
   unit: string;
   prices: Record<string, string | null>;
+  estimate: string | null;
 }
 
 export interface CaseView {
@@ -100,10 +119,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => request<Health>("/api/health"),
   demo: () => request<CaseView>("/api/cases/demo"),
-  upload: (tender: File, bids: File[]) => {
+  upload: (tender: File, bids: File[], estimate: File | null) => {
     const form = new FormData();
     form.append("tender", tender);
     bids.forEach((bid) => form.append("bids", bid));
+    if (estimate) form.append("estimate", estimate);
     return request<CaseView>("/api/cases", { method: "POST", body: form });
   },
   risks: (caseId: string) => request<Risk[]>(`/api/cases/${caseId}/risks`),
