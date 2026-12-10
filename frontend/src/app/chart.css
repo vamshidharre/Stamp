@@ -346,6 +346,8 @@
   justify-content: flex-end;
 }
 
+.group-row th { text-align: left; }
+
 .group-row th,
 .group-row td {
   background: var(--well);
