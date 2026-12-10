@@ -74,7 +74,11 @@ Last verified on 2026-12-10 for #29:
 
 The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
 
+The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
+
 ## 4. Open items
+
+- [x] The bid review spells out item numbers and units (#45).
 
 - [x] The bid chart shows reference values next to their lines (#53).
 
@@ -98,6 +102,8 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 - Send anything to a bidder automatically.
 
 ## 6. Change log
+
+- 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
 
 - 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 
