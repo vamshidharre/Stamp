@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Tab
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
+import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
@@ -284,19 +285,12 @@ export default function Home() {
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
               </nav>
-              <details className="case-import" key={view.case_id}>
-                <summary className="btn">
-                  <Files size={16} aria-hidden="true" />
-                  <span>{t.workspace.changeFiles}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </summary>
-                <div className="case-import-panel">
-                  {uploadDock}
-                  <button type="button" className="btn" onClick={openDemo} disabled={busy}>
-                    {t.start.loadDemo}
-                  </button>
-                </div>
-              </details>
+              <ChangeFilesMenu key={view.case_id} label={t.workspace.changeFiles}>
+                {uploadDock}
+                <button type="button" className="btn" onClick={openDemo} disabled={busy}>
+                  {t.start.loadDemo}
+                </button>
+              </ChangeFilesMenu>
             </div>
             <Summary
               analysis={view.analysis}
