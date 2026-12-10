@@ -58,8 +58,9 @@ backend/
 ├── pyproject.toml            dependencies and tool settings (ruff, pytest)
 ├── uv.lock                   locked versions, commit it
 ├── data/
-│   ├── demo/                 synthetic GAEB files: 1 tender (.X83), 4 bids and 1 cost estimate (.X84)
-│   └── law/sources.json      law excerpts with source URLs and versions
+│   ├── demo/                 synthetic GAEB files: 1 tender (.X83), 10 bids and 1 cost estimate (.X84)
+│   ├── law/sources.json      law excerpts with source URLs and versions
+│   └── reference/estimate_basis.json  made-up sources of the demo cost estimate (reference class, mocked)
 ├── src/vergabeguard/
 │   ├── api.py                FastAPI app and endpoints
 │   ├── gaeb_io.py            reads GAEB X83/X84 files (pyGAEB)
@@ -67,6 +68,7 @@ backend/
 │   ├── review.py             tender risks, flag explanations, letter draft
 │   ├── claude_ai.py          the single Claude API call, number guard
 │   ├── law.py                loads data/law/sources.json
+│   ├── reference.py          loads data/reference/estimate_basis.json
 │   ├── fmt.py                German number and date formatting
 │   ├── demo_data.py          builds the synthetic demo tender and bids
 │   └── scenario.py           loads the demo files
@@ -121,9 +123,9 @@ Base URL: `http://localhost:8000`. Money values are returned as strings (for exa
 |---|---|---|
 | GET | `/api/health` | `{ok, claude, model}`; `claude` is true when a key is set |
 | GET | `/api/law` | Law excerpts: `{checked, sources: [...]}` |
-| GET | `/api/cases/demo` | The demo case: `{case_id, analysis, items}` |
+| GET | `/api/cases/demo` | The demo case: `{case_id, analysis, items, estimate_basis}`. `estimate_basis` lists the made-up sources of the demo cost estimate (mocked reference class); it is `null` for uploaded cases |
 | POST | `/api/cases` | Upload files and create a case (see below); status 201 |
-| GET | `/api/cases/{case_id}` | A case: `{case_id, analysis, items}` |
+| GET | `/api/cases/{case_id}` | A case: `{case_id, analysis, items, estimate_basis}` |
 | GET | `/api/cases/{case_id}/risks` | Tender risks, each with a source quote |
 | GET | `/api/cases/{case_id}/explanations` | One explanation per flag |
 | POST | `/api/cases/{case_id}/letter` | Draft letter for confirmed flags |
@@ -176,6 +178,7 @@ Everything is synthetic and every company name ends in "(fiktiv)". No real tende
 | `bieter_B_mittelstand.X84` | Mittelstand Rückbau Muster KG (fiktiv) | normal, slightly higher |
 | `bieter_C_premium.X84` | Premium Demontage Muster AG (fiktiv) | expensive |
 | `bieter_D_schnellabriss.X84` | Schnellabriss Muster GmbH (fiktiv) | the speculative bid |
+| `bieter_E_regional.X84` … `bieter_J_kommunal.X84` | six more firms (fiktiv) | normal prices, 0 to 24 % above the estimate |
 | `kostenschaetzung_hochbauamt.X84` | Kostenschätzung Hochbauamt Musterstadt (fiktiv) | the authority's own estimate, total 607.947,00 € |
 
 Bidder D prices site setup items 01.0010 at 1,00 € and 01.0020, 01.0040, 01.0050 at 0,01 €, and puts very high prices on items whose quantities often grow (04.0020, 04.0030, 05.0010, 05.0020, 05.0030). Expected result: D is lowest at 456.546,40 €, 23,0 % below the next bid, alert red, 9 flags.

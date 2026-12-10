@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, Flag, PriceRow } from "@/lib/api";
@@ -135,6 +135,7 @@ export function BidBreakdownChart({
   onToggleCategory,
 }: Props) {
   const { t, fmt } = useI18n();
+  const referenceDescriptionId = useId();
   const [hoveredSegment, setHoveredSegment] = useState<{ bidderId: string; groupKey: string } | null>(null);
 
   const bidderIds = analysis.bids.map((bid) => bid.bidder_id);
@@ -201,20 +202,24 @@ export function BidBreakdownChart({
   const bidCount = analysis.bids.length;
   const slotWidth = plotWidth / Math.max(bidCount, 1);
   const barWidth = Math.min(72, Math.max(32, slotWidth * 0.56));
+  const compactLabels = slotWidth < 64;
 
-  const yEstimate = estimateTotal !== null ? yFor(estimateTotal) : null;
-  const yMedian = yFor(medianTotal);
-  let yEstimateLabel = yEstimate;
-  let yMedianLabel = yMedian;
-  if (yEstimateLabel !== null && Math.abs(yEstimateLabel - yMedianLabel) < 26) {
-    if (yEstimateLabel <= yMedianLabel) {
-      yEstimateLabel = Math.max(chartTop + 12, yEstimateLabel - 12);
-      yMedianLabel = Math.min(chartBottom - 12, yEstimateLabel + 26);
-    } else {
-      yMedianLabel = Math.max(chartTop + 12, yMedianLabel - 12);
-      yEstimateLabel = Math.min(chartBottom - 12, yMedianLabel + 26);
-    }
-  }
+  const references = [
+    { key: "median", amount: medianTotal, label: t.chart.medianLine, color: "#0f766e", dash: "6 4" },
+    { key: "mean", amount: meanTotal, label: t.chart.meanLabel, color: "#655367", dash: "2 4" },
+    ...(estimateTotal === null
+      ? []
+      : [{ key: "estimate", amount: estimateTotal, label: t.chart.estimateLine, color: "#1f3a5f", dash: undefined }]),
+  ].sort((a, b) => b.amount - a.amount);
+  const labelGap = 18;
+  let previousLabel = chartTop - labelGap;
+  const referenceLines = references.map((reference, index) => {
+    const y = yFor(reference.amount);
+    const lastAvailableY = chartBottom - (references.length - index - 1) * labelGap;
+    const labelY = Math.min(Math.max(y, previousLabel + labelGap), lastAvailableY);
+    previousLabel = labelY;
+    return { ...reference, y, labelY };
+  });
 
   const inspectedBidderId = hoveredSegment?.bidderId ?? activeBidderId;
   const inspectedBid = analysis.bids.find((bid) => bid.bidder_id === inspectedBidderId) ?? analysis.bids[0];
@@ -229,21 +234,6 @@ export function BidBreakdownChart({
         <div>
           <h2>{t.chart.title}</h2>
           <p className="muted small breakdown-sub">{t.chart.subtitle}</p>
-        </div>
-        <div className="breakdown-stats small">
-          {estimateTotal !== null ? (
-            <span className="ref-pill ref-pill-estimate">
-              <span className="ref-swatch ref-swatch-estimate" />
-              {t.chart.estimateLine}: {fmt.money(String(estimateTotal))}
-            </span>
-          ) : null}
-          <span className="ref-pill ref-pill-median">
-            <span className="ref-swatch ref-swatch-median" />
-            {t.chart.medianLine}: {fmt.money(medianTotal.toFixed(2))}
-          </span>
-          <span className="ref-pill">
-            {t.chart.meanLabel}: {fmt.money(meanTotal.toFixed(2))}
-          </span>
         </div>
       </div>
 
@@ -278,7 +268,11 @@ export function BidBreakdownChart({
             className="breakdown-svg"
             role="img"
             aria-label={t.chart.title}
+            aria-describedby={referenceDescriptionId}
           >
+            <desc id={referenceDescriptionId}>
+              {referenceLines.map((reference) => reference.label + " " + fmt.money(String(reference.amount))).join(", ")}
+            </desc>
             {ticks.map((tick) => {
               const y = yFor(tick);
               return (
@@ -433,14 +427,16 @@ export function BidBreakdownChart({
                     );
                   })}
 
-                  <text
-                    x={xCenter}
-                    y={yTop - 10}
-                    textAnchor="middle"
-                    className={isLowest ? "chart-bar-total is-lowest" : "chart-bar-total"}
-                  >
-                    {fmt.compactMoney(total)}
-                  </text>
+                  {!compactLabels || isLowest || isSelectedBidder ? (
+                    <text
+                      x={xCenter}
+                      y={yTop - 10}
+                      textAnchor="middle"
+                      className={isLowest ? "chart-bar-total is-lowest" : "chart-bar-total"}
+                    >
+                      {fmt.compactMoney(total)}
+                    </text>
+                  ) : null}
 
                   <g
                     className="chart-bidder-label"
@@ -452,93 +448,48 @@ export function BidBreakdownChart({
                       textAnchor="middle"
                       className={isSelectedBidder ? "chart-x-label is-active" : "chart-x-label"}
                     >
-                      #{bid.rank} {t.common.bidder(bidderLetter(bid.bidder_id))}
+                      {compactLabels
+                        ? bidderLetter(bid.bidder_id)
+                        : `#${bid.rank} ${t.common.bidder(bidderLetter(bid.bidder_id))}`}
                     </text>
-                    <text
-                      x={xCenter}
-                      y={chartBottom + 34}
-                      textAnchor="middle"
-                      className={flagTotal > 0 ? "chart-x-sub has-flags" : "chart-x-sub"}
-                    >
-                      {t.summary.flagsCount(flagTotal)}
-                    </text>
+                    {!compactLabels || flagTotal > 0 ? (
+                      <text
+                        x={xCenter}
+                        y={chartBottom + 34}
+                        textAnchor="middle"
+                        className={flagTotal > 0 ? "chart-x-sub has-flags" : "chart-x-sub"}
+                      >
+                        {compactLabels ? `? ${fmt.qty(String(flagTotal))}` : t.summary.flagsCount(flagTotal)}
+                      </text>
+                    ) : null}
                   </g>
                 </g>
               );
             })}
 
-            {yEstimate !== null && yEstimateLabel !== null && estimateTotal !== null ? (
-              <g pointerEvents="none">
+            {referenceLines.map((reference) => (
+              <g key={reference.key} data-reference={reference.key} pointerEvents="none">
                 <line
                   x1={chartLeft}
-                  y1={yEstimate}
+                  y1={reference.y}
                   x2={chartRight}
-                  y2={yEstimate}
-                  stroke="#1f3a5f"
+                  y2={reference.y}
+                  stroke={reference.color}
                   strokeWidth={2}
+                  strokeDasharray={reference.dash}
                 />
                 <line
                   x1={chartRight}
-                  y1={yEstimate}
+                  y1={reference.y}
                   x2={chartRight + 10}
-                  y2={yEstimateLabel}
-                  stroke="#1f3a5f"
-                  strokeWidth={1.5}
+                  y2={reference.labelY}
+                  stroke={reference.color}
                 />
-                <rect
-                  x={chartRight + 10}
-                  y={yEstimateLabel - 11}
-                  width={234}
-                  height={22}
-                  rx={4}
-                  fill="#1f3a5f"
-                />
-                <text
-                  x={chartRight + 18}
-                  y={yEstimateLabel + 4}
-                  className="chart-ref-label"
-                >
-                  {t.chart.estimateLine}: {fmt.compactMoney(estimateTotal)}
+                <text x={chartRight + 16} y={reference.labelY + 4} className="chart-ref-label" fill={reference.color}>
+                  {reference.label}: {fmt.compactMoney(reference.amount)}
                 </text>
               </g>
-            ) : null}
-
-            {yMedianLabel !== undefined ? (
-              <g pointerEvents="none">
-                <line
-                  x1={chartLeft}
-                  y1={yMedian}
-                  x2={chartRight}
-                  y2={yMedian}
-                  stroke="#0f766e"
-                  strokeWidth={2}
-                  strokeDasharray="6 4"
-                />
-                <line
-                  x1={chartRight}
-                  y1={yMedian}
-                  x2={chartRight + 10}
-                  y2={yMedianLabel}
-                  stroke="#0f766e"
-                  strokeWidth={1.5}
-                />
-                <rect
-                  x={chartRight + 10}
-                  y={yMedianLabel - 11}
-                  width={234}
-                  height={22}
-                  rx={4}
-                  fill="#0f766e"
-                />
-                <text
-                  x={chartRight + 18}
-                  y={yMedianLabel + 4}
-                  className="chart-ref-label"
-                >
-                  {t.chart.medianLine}: {fmt.compactMoney(medianTotal)}
-                </text>
-              </g>
-            ) : null}
+            ))}
           </svg>
         </div>
 
