@@ -100,8 +100,8 @@ All calls go through `claude_ai.ask`: Anthropic Python SDK, structured output (a
 
 | Feature | Function | What Claude does | Guard in code |
 |---|---|---|---|
-| Tender risks | `review.tender_risks` | Finds items whose text names a material that may contain asbestos or other hazardous substances (at most 4) | The quote must appear word for word in that item, otherwise the finding is dropped. Skipped if the tender already has a TRGS 519 or hazardous-material removal item. |
-| Flag explanations | `review.explain_flags` | Two plain sentences per flag | Every number in the text must be one of the numbers sent to Claude, otherwise the fixed text is used. |
+| Tender risks | `review.tender_risks` | Finds items whose text names a material that may contain asbestos or other hazardous substances (at most 4) | The quote must appear word for word in that item, and the finding may only use numbers from that item (plus Baujahr 1972 and TRGS 519), otherwise the finding is dropped. Skipped if the tender already has a TRGS 519 or hazardous-material removal item. |
+| Flag explanations | `review.explain_flags` | Two plain sentences per flag | Every number in the text must be one of the numbers sent for that flag, and no numbers written as words, otherwise the fixed text is used. |
 | Letter | `review.draft_letter` | Writes the opening, the request and the closing sentence | Claude may not write prices or dates. Code inserts the price list, the reply deadline (today + 7 days), the subject and the legal citations. Same number guard. |
 
 Bidder names are never sent to Claude; bidders are sent as IDs. The demo data is synthetic.
@@ -159,7 +159,7 @@ Cases are kept in memory only, at most 50 uploaded cases (the oldest is dropped 
 Everything is synthetic and every company name ends in "(fiktiv)". No real tender or bid data is used.
 
 - **Tender:** "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch", 24 items in 5 sections: 01 Baustelleneinrichtung, 02 Entkernung, 03 Abbruch Rohbau, 04 Entsorgung, 05 Stundenlohnarbeiten.
-- **Hidden risk:** items 02.0010 (Floor-Flex tiles) and 02.0060 (Faserzement façade) suggest asbestos, but the tender has no TRGS 519 item.
+- **Hidden risk:** items 02.0010 (Floor-Flex tiles) and 02.0060 (Faserzement façade) suggest asbestos, and 02.0020 (mineral-fibre ceiling) suggests KMF, but the tender has no TRGS 519 item.
 - **Bids:**
 
 | File | Bidder | Pattern |
@@ -205,7 +205,7 @@ uv run ruff check                    # lint
 uv run ruff format --check           # formatting (run without --check to fix)
 uv run ty check --error-on-warning   # type check
 uv run vulture                       # dead code
-uv run pytest                        # 28 tests
+uv run pytest                        # 33 tests
 ```
 
 The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files), the number guard, German money formatting and the law store.

@@ -47,7 +47,7 @@ uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, no output from vulture, and "28 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "33 passed" from pytest.
 
 Frontend:
 
@@ -95,7 +95,7 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 4 | Read the four bid cards | D 456.546,40 €, A 592.978,11 €, B 648.558,74 €, C 759.268,72 € |
 | 5 | Look at the Preisspiegel | Red cells in column Bieter D for OZ 01.0010, 01.0020, 01.0040, 01.0050. Orange cells for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
 | 6 | Click a red cell | The page scrolls to that flag card and outlines it |
-| 7 | Read "Schadstoffrisiko im LV" | Floor-Flex (02.0010) and Faserzement (02.0060), each with a quote from the tender in „…“ |
+| 7 | Read "Schadstoffrisiko im LV" | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |
 | 8 | Read the flag cards | Each card has an explanation and ends with "Erklärung: Claude" |
 | 9 | Click **Bestätigt** on some cards, **Fehlalarm** on one | Bestätigt turns red, Fehlalarm greys the card out |
 | 10 | Click **Entwurf erstellen** | The button says "Claude formuliert den Entwurf …", then the letter appears (about 7 seconds) |
@@ -114,7 +114,7 @@ Expected: the same numbers as the demo. (Wrong file types are rejected by the ba
 
 ## 8. Things to check on purpose
 
-- **Claude never invents numbers.** Every number in an explanation or the letter must also appear in the flag card or the table. Code enforces this; if you find one that doesn't, that's a bug.
+- **Claude never invents numbers.** Every number in an explanation, a risk or the letter must also appear in the facts code sent (for an explanation: that flag's own card). Numbers written as words ("dreimal", "doppelt") are not allowed either. Code enforces this; if you find one that slips through, that's a bug.
 - **Quotes are real.** Every quote in "Schadstoffrisiko im LV" must be text from that tender item.
 - **Only confirmed flags go into the letter.** Confirm 2 flags, create the letter, and check that exactly those 2 are listed.
 - **Without a key**, the app still works and says "Textbaustein" instead of "Claude".

@@ -50,9 +50,9 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 
 Verified on 2026-12-10:
 
-- Backend: ruff, ty, vulture clean; **28 tests pass**.
+- Backend: ruff, ty, vulture clean; **33 tests pass**.
 - Frontend: oxlint, knip, build clean.
-- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 2 hazardous-material risks with quotes; letter drafted in about 7 s.
+- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
 
 ## 5. Run and check
 
@@ -84,3 +84,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
+- 2026-12-10: Stricter checks on Claude's answers (Part D): risk texts number-checked, number words rejected, each explanation checked against its own flag; keyword rule finds Mineralfaser so both modes show the same 3 risks.
