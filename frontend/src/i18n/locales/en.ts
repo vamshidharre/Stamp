@@ -70,6 +70,8 @@ export const en: Messages = {
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
     item: (oz: string) => `Item ${oz}`,
+    unit: (unit: string): string =>
+      ({ psch: "lump sum", St: "pcs", h: "hrs", m2: "m²", m3: "m³" } as Record<string, string>)[unit] ?? unit,
   },
   summary: {
     headline: {
