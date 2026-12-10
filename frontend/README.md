@@ -56,13 +56,23 @@ frontend/
     ├── app/
     │   ├── layout.tsx      HTML frame, page title, language "de"
     │   ├── page.tsx        the whole screen: state, loading, upload, letter button
-    │   └── globals.css     all styles (no CSS framework)
+    │   ├── globals.css     base styles (no CSS framework)
+    │   ├── workspace.css   workspace layout and motion styles
+    │   └── history.css     project history panel
     ├── components/
-    │   ├── Summary.tsx     alert box and the bid cards
-    │   ├── PriceTable.tsx  Preisspiegel with red and orange cells
-    │   ├── FlagList.tsx    flag cards with Bestätigt / Fehlalarm
-    │   ├── RiskList.tsx    hazardous-material risks with tender quotes
-    │   └── LetterView.tsx  draft letter, copy button, sources
+    │   ├── UploadDock.tsx        demo button and drag-and-drop GAEB upload
+    │   ├── EmptyWorkspace.tsx    screen before a case is loaded
+    │   ├── AuditPipeline.tsx     five-step audit progress strip
+    │   ├── NumberTicker.tsx      animated numbers
+    │   ├── Summary.tsx           alert box and the bid cards
+    │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
+    │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
+    │   ├── CostShiftPanel.tsx    possible cost shift box
+    │   ├── FlagList.tsx          flag cards with Bestätigt / Fehlalarm and status filter
+    │   ├── RiskList.tsx          hazardous-material risks with tender quotes
+    │   ├── HistoryPanel.tsx      project history and outcome form
+    │   ├── LanguageSwitcher.tsx  DE/EN switch
+    │   └── LetterView.tsx        draft letter drawer, copy button, sources
     ├── i18n/
     │   ├── config.ts       registry of languages (label, Intl locale, messages)
     │   ├── localeStore.ts  current language, saved in localStorage

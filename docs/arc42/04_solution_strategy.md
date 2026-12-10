@@ -24,6 +24,6 @@ created: "2026-12-10"
 | Part | Choice |
 |---|---|
 | Backend | Python 3.13, FastAPI, Pydantic, pyGAEB |
-| Frontend | Next.js 16, React 19, TypeScript, plain CSS |
+| Frontend | Next.js 16, React 19, TypeScript, plain CSS, `motion` for animations (respects `prefers-reduced-motion`), `lucide-react` icons, Geist fonts |
 | LLM | Claude through the Anthropic SDK, structured outputs; see [ADR 0001](../adrs/0001-claude-as-only-llm.md) |
 | Storage | In memory |

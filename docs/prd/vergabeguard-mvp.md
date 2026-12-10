@@ -22,24 +22,30 @@ German municipalities must award construction contracts to the most economical b
 
 ## 3. What the user can do
 
-1. Load the demo case, or upload one tender (`.X83`) and at least two bids (`.X84`) in GAEB DA XML.
-2. See the bids ranked, the gap from the lowest to the second-lowest bid and to the median, and an alert (green, amber, red).
-3. See the price comparison (*Preisspiegel*) with suspiciously low and suspiciously high unit prices marked.
+1. Load the demo case, or upload one tender and at least two bids in GAEB DA XML, and optionally the authority's own cost estimate (*Kostenschätzung*) as a priced bid file.
+2. See the bids ranked, the gap from the lowest to the second-lowest bid and to the median, each bid's distance from the cost estimate, and an alert (green, amber, red).
+3. See the price comparison (*Preisspiegel*) and a bid breakdown chart, with suspiciously low and suspiciously high unit prices marked, and a possible cost shift between them.
 4. See hazardous materials named in the tender that have no matching removal item, each with a word-for-word quote from the tender.
-5. Read a plain German explanation for each flag, and mark each flag as confirmed or false alarm.
-6. Create a draft request for explanation (*Aufklärungsschreiben*) to the lowest bidder from the confirmed flags only, with the price list, reply deadline and legal sources. A person copies and sends it.
+5. Read a plain German explanation for each flag, mark each flag as confirmed or false alarm, and filter the flags by status.
+6. See each bidder's past projects with the municipality and record the outcome of a finished project.
+7. Create a draft request for explanation (*Aufklärungsschreiben*) to the lowest bidder from the confirmed flags only, with the price list, reply deadline and legal sources. A person copies and sends it.
 
 ## 4. Functional requirements (built)
 
 | ID | Requirement |
 |---|---|
-| FR-1 | Read GAEB DA XML tenders (`.X83`) and bids (`.X84`); match items by item number (*Ordnungszahl*, OZ). Reject broken, empty or incomplete files with a clear German message. |
-| FR-2 | Compute totals, ranking, gap to the second-lowest bid and to the median. Amber at a gap of 10 % or more, red above 20 %. These are internal review triggers, not legal limits, and the screen says so. |
-| FR-3 | Flag a unit price as suspiciously low if it is 1,00 EUR or less, or below 25 % of the median of all bidders; as suspiciously high if it is above 200 % of that median. Item flags need at least 3 prices for the item. |
+| FR-1 | Read GAEB DA XML tenders (`.X83`, `.D83`, `.P83`) and bids and cost estimates (`.X84`, `.D84`, `.P84`); match items by item number (*Ordnungszahl*, OZ). Items with quantity 0 are read but not price-checked. Reject broken, empty or incomplete files with an error code; the screen shows the message in the chosen language. |
+| FR-2 | Compute totals, ranking, gap to the second-lowest bid and to the median. Amber at a gap of 10 % or more, red above 20 %. With a cost estimate, also show each bid's deviation from it and mark totals more than 20 % below or above it. These are internal review triggers, not legal limits, and the screen says so. |
+| FR-3 | Flag a unit price as suspiciously low if it is 1,00 EUR or less, or below 25 % of a reference; as suspiciously high if it is above 200 % of a reference. References: the median of all bids for the item (inside; needs at least 3 prices) and the cost estimate's unit price (outside; when uploaded). Each flag names the reference that triggered it. |
 | FR-4 | Find hazardous-material risks in the tender text (asbestos and similar), only when the tender has no TRGS 519 or hazardous-material removal item. Each finding quotes the tender item word for word. |
 | FR-5 | Explain each flag in two plain German sentences. |
 | FR-6 | Draft the letter from confirmed flags only. Always cite § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A; cite § 16d Abs. 1 Nr. 2 VOB/A only when a confirmed flag is a too-low price. Reply deadline: today plus 7 days. The letter is marked ENTWURF. |
 | FR-7 | Work fully without an API key: fixed text blocks and a keyword rule replace Claude, and the screen says which source wrote each text. |
+| FR-8 | Link one bidder's too-low and too-high items as a possible cost shift (*Mischkalkulation*), with the money missing on the low items and the extra on the high items. It is shown as a question and asked in the letter, never as a finding. |
+| FR-9 | Show a stacked bid breakdown chart per bidder with the cost estimate and median as lines, markers for flagged items, and a category filter shared with the Preisspiegel. |
+| FR-10 | Filter flag cards by status: all, open, confirmed, false alarm. |
+| FR-11 | Show each bidder's project history with the municipality (*Erfahrungsregister*, § 16b VOB/A): number of projects, average cost overrun, delayed projects. Mark it for review at an average overrun of 15 % or more, 2 or more delayed projects, or an average delay of 30 days or more. The clerk can record a finished project's outcome (awarded and final sum, delay days, note). History lives in memory with synthetic seed data. |
+| FR-12 | UI in German and English, switchable at the top right, choice remembered in the browser. |
 
 ## 5. Product rules
 
@@ -47,7 +53,8 @@ German municipalities must award construction contracts to the most economical b
 - Every claim shows its source: a tender quote or a law excerpt with a link.
 - A person confirms every flag and sends every letter. Nothing is sent automatically.
 - Bidder names never go to Claude. Demo data is synthetic, every company name ends in "(fiktiv)".
-- UI, letter and law texts are in German.
+- A cost shift is a question to the bidder, never a finding.
+- UI in German and English. Letter, law excerpts and tender texts stay German in both; the English UI says so.
 
 ## 6. Acceptance criteria (success measure)
 
@@ -61,7 +68,7 @@ Success for the MVP is the demo:
 
 ## 7. Out of scope
 
-- Login, user roles, multi-tenancy, saved cases (cases live in memory).
+- Login, user roles, multi-tenancy, saved cases or saved history (both live in memory).
 - GAEB 90 and GAEB 2000 formats, PDF tenders.
 - Links to e-procurement portals or AVA software.
 - Sending anything to bidders automatically.
@@ -75,10 +82,9 @@ The first draft of this PRD asked for these; they are not in the MVP:
 - Reference-class benchmark band (P10, median, P90 from DIN 276 or BKI ranges) and the four project metadata fields.
 - An estimated change-order exposure (for example "+35 % to +60 %").
 - PDF or DOCX export of the letter (the MVP has a copy button).
-- A chart of all bids against a benchmark corridor, and a "show anomalies only" filter.
+- A benchmark corridor in the bid chart. The built chart (FR-9) shows the cost estimate and the median instead.
 
 ## 9. Open questions
 
 - **Success beyond the demo.** No measure is agreed yet. A candidate from the hackathon brief: run the tool on one completed, anonymised tender and let the clerks record what it caught, missed and wrongly flagged, and the time saved.
 - **Security of real tender data.** Bidder names stay local, but tender text and unit prices go to the Claude API. Not acceptable for real tenders until the team decides. Options are listed in [Arc42 §11](../arc42/11_risks_and_technical_debt.md).
-- **UI language.** Whether UI labels switch to English for judges; letter and law texts stay German.
