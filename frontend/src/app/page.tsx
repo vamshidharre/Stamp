@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Table2 } from "lucide-react";
+import { ArrowLeft, FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
+import { ChatPanel } from "@/components/ChatPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
+import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
@@ -260,14 +262,7 @@ export default function Home() {
               headingRef={boardHeading}
               onOpenDemo={openDemo}
             />
-            <details className="board-import">
-              <summary className="btn">
-                <Files size={16} aria-hidden="true" />
-                <span>{t.board.importFiles}</span>
-                <ChevronDown size={15} aria-hidden="true" />
-              </summary>
-              {uploadDock}
-            </details>
+            <NewProjectTile>{uploadDock}</NewProjectTile>
           </>
         ) : null}
 
@@ -282,6 +277,7 @@ export default function Home() {
                 <a href="#prices">{t.prices.title}</a>
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
+                <a href="#chat">{t.chat.title}</a>
               </nav>
               <ChangeFilesMenu key={view.case_id} label={t.workspace.changeFiles}>
                 {uploadDock}
@@ -402,6 +398,8 @@ export default function Home() {
               </button>
               {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
             </section>
+
+            <ChatPanel key={view.case_id} caseId={view.case_id} />
           </div>
         ) : null}
       </main>

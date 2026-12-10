@@ -116,8 +116,8 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 5 | Look at the Preisspiegel (price table) | A blue "Schätzung" (estimate) column after "Menge" (amount). Red cells (too cheap) in column Bieter D for item numbers (OZ) 01.0010, 01.0020, 01.0040, 01.0050. Orange cells (too expensive) for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
 | 6 | Click a red cell | The page scrolls to the outlined finding and moves keyboard focus to it |
 | 7 | Read "Schadstoffrisiko im LV" (hazardous materials in the tender) | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |
-| 8 | Read the flag cards (one card per marked price) | No yellow cost-shift box above them. Each card shows the mittleres Angebot (Median) and the Kostenschätzung, chips "Vergleich mit den Angeboten" and "Vergleich mit der Kostenschätzung", an explanation, and ends with "Erklärung: Claude" with a key, or "Textbaustein" without one |
-| 9 | Click **In Entwurf aufnehmen** (include in draft) on some cards and **Hinweis verwerfen** (dismiss finding) on one | Included findings have a green selected button. The dismissed finding stays visible with muted text. |
+| 8 | Read the flag cards (one card per marked price) | Each card leads with the deviation in large type, "zum mittleren Angebot (Median …)" and "zur Kostenschätzung (…)", coloured when that comparison fired, then "Angeboten: …". Open "Erklärung und Regel" to see the explanation, the rule, and "Erklärung: Claude" with a key or "Textbaustein" without one |
+| 9 | Click **Ins Schreiben aufnehmen** (add to letter) on some cards and **Kein Problem** (not a problem) on one | The chosen button shows a check mark; added findings have a green selected button. The dismissed finding stays visible with muted text. |
 | 10 | Click **Entwurf erstellen** (create draft) | The button says "Claude formuliert den Entwurf …" with a key, or "Entwurf wird erstellt …" without one. The letter appears inline. **Vollansicht** (full view) opens the reading dialog |
 | 11 | Read the letter | Red "ENTWURF" (draft) stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It contains **no** median, no other bidder, no cost estimate: only the bidder's own prices. For low items it asks whether their costs are in other items; for high items what they contain. It cites § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A, plus § 16d Abs. 1 Nr. 2 VOB/A if a confirmed card is "Auffällig niedrig". Changing a decision afterwards removes the letter, so it never shows outdated flags |
 | 12 | Scroll to "Belege" (sources) | Each law citation has a "Quelle" (source) link that opens the source page |
@@ -126,7 +126,7 @@ Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to
 
 ## 7. Test the file upload
 
-GAEB is the German file format for tenders and bids: `.X83` is the tender, `.X84` a priced bid. Open **GAEB-Dateien importieren** (import GAEB files) on the start screen, or **Dateien wechseln** (change files) inside a case.
+GAEB is the German file format for tenders and bids: `.X83` is the tender, `.X84` a priced bid. Click **Neues Projekt** (new project) on the start screen's second tile, or **Dateien wechseln** (change files) inside a case.
 
 1. In "Leistungsverzeichnis" (the tender's job list) choose `backend/data/demo/ausschreibung_schule_1972.X83`.
 2. In "Angebote" (bids) choose the four `bieter_*.X84` files from the same folder.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileText, Loader2, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
+import { Check, FileText, Loader2, Plus, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useId, useState } from "react";
 
@@ -110,39 +110,33 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                       <span lang="de">{flag.short_text}</span>
                     </span>
                   </header>
-                  <p className="flag-numbers num">
-                    {fmt.money(flag.unit_price)}/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
-                  </p>
-                  <ul className="flag-refs">
+                  <div className="flag-stats">
                     {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
-                      <li>
-                        {t.flags.insteadOfMedian}: {fmt.money(flag.median_unit_price)} ({fmt.signedPct(flag.deviation_pct)})
-                      </li>
+                      <p className={flag.basis.includes("bids") ? "flag-stat is-fired" : "flag-stat"}>
+                        <span className="flag-stat-value num">{fmt.signedPct(flag.deviation_pct)}</span>
+                        <span className="flag-stat-label">{t.flags.vsMedian(fmt.money(flag.median_unit_price))}</span>
+                      </p>
                     ) : null}
                     {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
-                      <li>
-                        {t.flags.estimate}: {fmt.money(flag.estimate_unit_price)} ({fmt.signedPct(flag.estimate_deviation_pct)})
-                      </li>
+                      <p className={flag.basis.includes("estimate") ? "flag-stat is-fired" : "flag-stat"}>
+                        <span className="flag-stat-value num">{fmt.signedPct(flag.estimate_deviation_pct)}</span>
+                        <span className="flag-stat-label">{t.flags.vsEstimate(fmt.money(flag.estimate_unit_price))}</span>
+                      </p>
                     ) : null}
-                  </ul>
-                  <p className="flag-basis small">
-                    {flag.basis.map((basis) => (
-                      <span key={basis} className="chip">
-                        {t.flags.basis[basis]}
-                      </span>
-                    ))}
+                  </div>
+                  <p className="flag-numbers num">
+                    {t.flags.offered(fmt.money(flag.unit_price), flag.unit)} · {fmt.qty(flag.qty)} {flag.unit}
                   </p>
-                  {explanation ? (
-                    <p className="flag-text" lang="de">{explanation.text}</p>
-                  ) : null}
                   {explanations === null ? (
                     <p className="flag-text muted flag-loading">
                       <Loader2 size={13} className="spin" aria-hidden="true" />
                       <span>{t.flags.explanationLoading}</span>
                     </p>
                   ) : null}
-                  <footer>
-                    <span className="muted small flag-source-line">
+                  <details className="flag-details">
+                    <summary>{t.flags.details}</summary>
+                    {explanation ? <p className="flag-text" lang="de">{explanation.text}</p> : null}
+                    <p className="muted small flag-source-line">
                       <span>{t.flags.rule(flag.kind, flag.basis)}</span>
                       {explanation ? (
                         <span className="flag-author-chip">
@@ -156,7 +150,9 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                           </span>
                         </span>
                       ) : null}
-                    </span>
+                    </p>
+                  </details>
+                  <footer>
                     <span className="decide">
                       <motion.button
                         type="button"
@@ -166,7 +162,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         aria-pressed={decision === "confirmed"}
                         onClick={() => onDecide(flag.flag_id, "confirmed")}
                       >
-                        <Check size={14} aria-hidden="true" />
+                        {decision === "confirmed" ? <Check size={15} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
                         <span>{t.flags.confirm}</span>
                       </motion.button>
                       <motion.button
@@ -177,7 +173,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         aria-pressed={decision === "dismissed"}
                         onClick={() => onDecide(flag.flag_id, "dismissed")}
                       >
-                        <X size={14} aria-hidden="true" />
+                        {decision === "dismissed" ? <Check size={15} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                         <span>{t.flags.dismiss}</span>
                       </motion.button>
                     </span>

@@ -131,8 +131,8 @@ a { color: var(--cobalt); }
 }
 
 .btn-primary { background: var(--navy); color: #fff; border-color: transparent; }
-.btn-on { border-color: #83b69a; color: var(--green); background: var(--green-bg); }
-.btn-off { border-color: #9dacbf; color: var(--ink); background: var(--well); }
+.btn-on { border-color: var(--green); color: var(--green); background: var(--green-bg); font-weight: 650; }
+.btn-off { border-color: var(--ink); color: var(--ink); background: var(--well); font-weight: 650; }
 
 .error {
   margin: 0 0 16px;
@@ -445,8 +445,7 @@ blockquote {
 
 .flag.is-dismissed header,
 .flag.is-dismissed .flag-numbers,
-.flag.is-dismissed .flag-refs,
-.flag.is-dismissed .flag-basis,
+.flag.is-dismissed .flag-stat-value,
 .flag.is-dismissed .flag-text {
   color: var(--muted);
 }
@@ -524,6 +523,7 @@ blockquote {
 
 .letter {
   margin-top: 16px;
+  scroll-margin-top: 16px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -646,27 +646,50 @@ blockquote {
   background: var(--paper);
 }
 
-.flag-refs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.flag-basis {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0;
-}
-
 .chip {
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--navy);
   background: var(--paper);
+}
+
+.flag-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 10px 0 4px;
+}
+
+.flag .flag-stat {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.flag-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.flag-card-dumping:not(.is-dismissed) .flag-stat.is-fired .flag-stat-value { color: var(--red); }
+.flag-card-markup:not(.is-dismissed) .flag-stat.is-fired .flag-stat-value { color: var(--amber); }
+
+.flag-details {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+
+.flag-details > summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--navy);
+  font-weight: 600;
 }
 
 .col-active {
@@ -713,4 +736,37 @@ blockquote {
 @media (max-width: 620px) {
   .flag header, .flag footer, .letter-actions { flex-wrap: wrap; }
   .letter { padding: 16px; }
+}
+
+.chat-section { padding: 16px; margin-top: 24px; }
+.chat-section h2 { display: flex; align-items: center; gap: 8px; }
+
+.chat-log {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.chat-msg {
+  max-width: 75ch;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.chat-msg p { margin: 0 0 8px; }
+.chat-user { justify-self: end; background: var(--cobalt-bg); }
+.chat-assistant { justify-self: start; background: var(--card); }
+
+.chat-form { display: flex; gap: 8px; }
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
 }
