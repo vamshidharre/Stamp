@@ -11,7 +11,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(page.getByRole("img", { name: /Angebotsabstand 23,0/ })).toBeVisible();
+  await expect(page.locator(".alert-value")).toHaveText("23,0 %");
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
   await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
 
@@ -70,11 +70,11 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await bidInputs.nth(1).setInputFiles(resolve(demoDir, "kostenschaetzung_hochbauamt.X84"));
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Bid gap 23.0%/ })).toBeVisible();
+  await expect(page.locator(".alert-value")).toHaveText("23.0%");
   await page.getByRole("button", { name: "All tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
   await page.getByText("Import GAEB files", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
   await page.getByRole("button", { name: "Resume review" }).click();
-  await expect(page.getByRole("img", { name: /Bid gap 23.0%/ })).toBeVisible();
+  await expect(page.locator(".alert-value")).toHaveText("23.0%");
 });
