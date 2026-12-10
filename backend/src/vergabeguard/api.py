@@ -257,5 +257,5 @@ def add_history(request: OutcomeRequest) -> object:
             note=request.note,
         )
     except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise _fail(422, error) from error
     return _jsonable(asdict(updated))

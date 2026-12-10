@@ -12,7 +12,7 @@ Five parts, one per person, about 20 minutes each, all in parallel. Everyone doe
 |---|---|---|---|
 | A. Demo and story | Susanne | The 2-minute demo runs smoothly and every number on screen matches. Practise the live talk with the real app and time it. Is the problem clear to someone who has never seen a tender? | 6, then the demo steps in [README.md](README.md) |
 | B. Backend and uploads | Jan | Automatic backend checks; upload of the demo files; wrong, broken and duplicate files give a clear error; the API at http://localhost:8000/docs | 4 (backend), 7, and the error table in [backend/README.md](backend/README.md#api) |
-| C. Law and letter | Friedrich | The letter is correct German and legally sound; each rule cited fits the confirmed flags; each "Quelle" link opens the right law page; the law excerpts in `backend/data/law/sources.json` are current; the price rules make sense | 11 and 12 in step 6, [backend/README.md](backend/README.md#law-sources), [backend/README.md](backend/README.md#price-rules) |
+| C. Law and letter | Friedrich | The letter is correct German and legally sound; each rule cited fits the confirmed flags; each "Quelle" link opens the right law page; the law excerpts in `backend/data/law/sources.json` are current; the price rules make sense | substeps 11 and 12 in section 6, [backend/README.md](backend/README.md#law-sources), [backend/README.md](backend/README.md#price-rules) |
 | D. Claude's answers | Vamshidhar | Claude's texts contain no number the code did not send; risk quotes are real tender text; with no key the app still works ("Textbaustein"); run the demo 3 times and compare the answers | 3, 8 |
 | E. Frontend and docs | Sergei | Automatic frontend checks; follow README, CHECKING.md and HANDOFF.md exactly as a newcomer and note anything unclear or wrong; the repo has no keys or real data | 4 (frontend), and every `.md` file |
 
@@ -21,6 +21,8 @@ Parts C and D send a few requests to Claude. Use the team key in your own `.env`
 When you finish: report problems as in step 10, and put "Part X done, N problems" in the team chat. Fixes go on a branch with a pull request, as `AGENTS.md` says.
 
 ## 1. Get the latest code
+
+Keep your current checkout if you are testing a review branch. For the merged build:
 
 ```bash
 git checkout main
@@ -106,15 +108,15 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | Step | Do this | You should see |
 |---|---|---|
 | 1 | Look at the top right | "Claude aktiv (claude-opus-5-5)" |
-| 2 | Click **Demo laden** | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
-| 3 | Read the red box | "Bieter D liegt 23,0 % unter dem zweitgünstigsten Angebot" |
-| 4 | Read the four bid cards | D 456.546,40 €, A 592.978,11 €, B 648.558,74 €, C 759.268,72 €. Under the red box: "Kostenschätzung der Vergabestelle: 607.947,00 €". D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
+| 2 | Click **Beispielfall öffnen** on the tender board | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
+| 3 | Read the red box | 23,0 % below the second-lowest bid for Bieter D, above both thresholds on the ruler |
+| 4 | Read the four bid cards | D 456.546,40 €, A 592.978,11 €, B 648.558,74 €, C 759.268,72 €. Above the bid cards: "Kostenschätzung 607.947,00 €". D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
 | 5 | Look at the Preisspiegel | A blue "Schätzung" column after "Menge". Red cells in column Bieter D for OZ 01.0010, 01.0020, 01.0040, 01.0050. Orange cells for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
-| 6 | Click a red cell | The page scrolls to that flag card and outlines it |
+| 6 | Click a red cell | The page scrolls to the outlined finding and moves keyboard focus to it |
 | 7 | Read "Schadstoffrisiko im LV" | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |
-| 8 | Read the flag cards | Above them, the box "Mögliche Kostenverschiebung": 30.489,69 € below on OZ 01.0010, 01.0020, 01.0040, 01.0050 and 211.390,80 € above on OZ 04.0020, 04.0030, 05.0010, 05.0020, 05.0030. Each card shows the mittleres Angebot (Median) and the Kostenschätzung, chips "Vergleich mit den Angeboten" and "Vergleich mit der Kostenschätzung", an explanation, and ends with "Erklärung: Claude" |
+| 8 | Read the flag cards | Above them, the box "Mögliche Kostenverschiebung": 30.489,69 € below on OZ 01.0010, 01.0020, 01.0040, 01.0050 and 211.390,80 € above on OZ 04.0020, 04.0030, 05.0010, 05.0020, 05.0030. Each card shows the mittleres Angebot (Median) and the Kostenschätzung, chips "Vergleich mit den Angeboten" and "Vergleich mit der Kostenschätzung", an explanation, and ends with "Erklärung: Claude" with a key, or "Textbaustein" without one |
 | 9 | Click **Bestätigt** on some cards, **Fehlalarm** on one | Bestätigt turns red, Fehlalarm greys the card out |
-| 10 | Click **Entwurf erstellen** | The button says "Claude formuliert den Entwurf …", then the letter appears (about 7 seconds) |
+| 10 | Click **Entwurf erstellen** | The button says "Claude formuliert den Entwurf …" with a key, or "Entwurf wird erstellt …" without one. The letter appears inline. **Vollansicht** opens the reading dialog |
 | 11 | Read the letter | Red "ENTWURF" stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It contains **no** median, no other bidder, no cost estimate: only the bidder's own prices. For low items it asks whether their costs are in other items; for high items what they contain. It cites § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A, plus § 16d Abs. 1 Nr. 2 VOB/A if a confirmed card is "Auffällig niedrig". Changing a decision afterwards removes the letter, so it never shows outdated flags |
 | 12 | Scroll to "Belege" | Each law citation has a "Quelle" link that opens the source page |
 
@@ -122,8 +124,10 @@ Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to
 
 ## 7. Test the file upload
 
-1. In "LV (.X83)" choose `backend/data/demo/ausschreibung_schule_1972.X83`.
-2. In "Angebote (.X84)" choose the four `bieter_*.X84` files from the same folder.
+Open **GAEB-Dateien importieren** on the tender board, or **Dateien wechseln** inside a case.
+
+1. In "Leistungsverzeichnis" choose `backend/data/demo/ausschreibung_schule_1972.X83`.
+2. In "Angebote" choose the four `bieter_*.X84` files from the same folder.
 3. Optional: in "Kostenschätzung" choose `kostenschaetzung_hochbauamt.X84`. Without it, the app compares the bids only with each other.
 4. Click **Prüfen**.
 

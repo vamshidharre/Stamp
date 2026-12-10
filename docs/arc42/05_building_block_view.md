@@ -45,10 +45,10 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Area | Parts | Responsibility |
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
-| Intake | `UploadDock`, `EmptyWorkspace` | Demo button, drag-and-drop GAEB upload (tender, bids, optional cost estimate) |
-| Overview | `Summary`, `AuditPipeline`, `NumberTicker` | Alert box, bid cards, five-step audit progress |
+| Intake | `TenderBoard`, `UploadDock` | Sample case and bid figures, expandable drag-and-drop GAEB upload |
+| Overview | `Summary`, `BidGapRuler` | Alert, internal bid gap thresholds and ranked bid cards |
 | Prices | `PriceTable`, `BidBreakdownChart`, `CostShiftPanel` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines, cost-shift box |
 | Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
-| Letter | `LetterView` | Draft letter drawer, copy button, sources |
+| Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |
 | Shared | `lib/api.ts`, `lib/format.ts` | Backend calls and response types; number and money formatting per language |

@@ -93,6 +93,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                   key={flag.flag_id}
                   layout="position"
                   id={`flag-${flag.flag_id}`}
+                  tabIndex={-1}
                   initial={{ opacity: 0, y: 8, scale: 0.99 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -163,6 +164,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         whileTap={{ scale: 0.96 }}
                         transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
                         className={decision === "confirmed" ? "btn btn-on" : "btn"}
+                        aria-pressed={decision === "confirmed"}
                         onClick={() => onDecide(flag.flag_id, "confirmed")}
                       >
                         <Check size={14} aria-hidden="true" />
@@ -173,6 +175,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                         whileTap={{ scale: 0.96 }}
                         transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
                         className={decision === "dismissed" ? "btn btn-off" : "btn"}
+                        aria-pressed={decision === "dismissed"}
                         onClick={() => onDecide(flag.flag_id, "dismissed")}
                       >
                         <X size={14} aria-hidden="true" />

@@ -4,7 +4,7 @@ Read this first, whether you are Claude Code, Codex, Cursor, Antigravity or a pe
 
 **Keep it current.** Whoever finishes a piece of work updates "Current state" and "Open items" in the same pull request, and adds one line to "Change log". Keep it short; details belong in the READMEs.
 
-Last updated: 2026-12-10 by Claude Code.
+Last updated: 2026-12-10 by Codex.
 
 ## 1. What this is
 
@@ -59,13 +59,17 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #14 | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
 | #15 | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
 
+| #17 | Documentation aligned with the build after #15 |
+
+Branch `feat/combined-review-workspace` uses #27's tender card and bid-gap ruler with #16's price table, findings, GAEB upload and keyboard-accessible letter dialog. The board keeps a way back to the current review. Outcome validation uses localized API error codes.
+
 The [team checklist](CHECKING.md#split-the-work) assigns the five verification tracks from #6. It is included on this branch.
 
-Verified on 2026-12-10 on `main` after #15:
+Verified on 2026-12-10 on the combined branch:
 
 - Backend: ruff, ty, vulture clean; **47 tests pass**.
-- Frontend: oxlint, knip, build clean.
-- Live with Claude (last run before #11, not repeated since): demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
+- Frontend: oxlint, knip and production build clean. Two Chromium end-to-end checks cover the board, tender evidence, finding focus, draft dialog, localized history errors, GAEB uploads and case navigation. The German and English views fit at 320 px and 390 px.
+- Earlier live Claude run on `main` (before #11). The combined branch was tested with fallback text: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
 
 ## 5. Run and check
 
@@ -85,7 +89,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in `docs/arc42/11_risks_and_technical_debt.md`, R1).
-- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. Frontend e2e covers only the demo load so far.
+- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be resumed from the tender board within the same page session.
 
 ## 7. Never do
 
@@ -111,3 +115,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: Upgraded frontend into a kinetic audit workspace (`feat/kinetic-audit-ui`): Geist/Geist Mono typography, live 5-step audit pipeline, drag-and-drop GAEB upload dock, animated number tickers, spring `layoutId` switcher/cards/filters, flag triage tabs, slide-over letter drawer with copy feedback, and full `prefers-reduced-motion` support.
 - 2026-12-10: Docs synced with `main` after #15 (`docs/sync-main-consistency`): PRD FR-8 to FR-12 (cost shift, bid chart, flag filter, project history, DE/EN), file types `.D83`/`.P83`, UI language rule, arc42 building blocks, history runtime, error codes, test counts, 3 demo risks.
 - 2026-12-10: Reconciled the five-part team checklist from #6 with the current handoff after #17.
+- 2026-12-10: Combined the #16 and #27 workspace designs, updated the click-through docs, and localized outcome validation from the #17 follow-up.

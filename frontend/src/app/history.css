@@ -13,10 +13,9 @@
 }
 
 .history-panel {
-  margin-top: 28px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 16px 20px;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -32,6 +31,9 @@
 
 .history-head h2 {
   margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .history-note {

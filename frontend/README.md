@@ -54,16 +54,17 @@ frontend/
 ├── tsconfig.json           TypeScript settings (strict mode on)
 └── src/
     ├── app/
-    │   ├── layout.tsx      HTML frame, page title, language "de"
+    │   ├── layout.tsx      HTML frame, page title and fonts
     │   ├── page.tsx        the whole screen: state, loading, upload, letter button
     │   ├── globals.css     base styles (no CSS framework)
+    │   ├── board.css       tender board and bid gap ruler
+    │   ├── chart.css       bid breakdown chart
     │   ├── workspace.css   workspace layout and motion styles
     │   └── history.css     project history panel
     ├── components/
-    │   ├── UploadDock.tsx        demo button and drag-and-drop GAEB upload
-    │   ├── EmptyWorkspace.tsx    screen before a case is loaded
-    │   ├── AuditPipeline.tsx     five-step audit progress strip
-    │   ├── NumberTicker.tsx      animated numbers
+    │   ├── UploadDock.tsx        drag-and-drop GAEB upload
+    │   ├── TenderBoard.tsx       demo entry and bid figures
+    │   ├── BidGapRuler.tsx       bid gap against internal thresholds
     │   ├── Summary.tsx           alert box and the bid cards
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
@@ -72,7 +73,7 @@ frontend/
     │   ├── RiskList.tsx          hazardous-material risks with tender quotes
     │   ├── HistoryPanel.tsx      project history and outcome form
     │   ├── LanguageSwitcher.tsx  DE/EN switch
-    │   └── LetterView.tsx        draft letter drawer, copy button, sources
+    │   └── LetterView.tsx        draft letter, reading dialog, copy button, sources
     ├── i18n/
     │   ├── config.ts       registry of languages (label, Intl locale, messages)
     │   ├── localeStore.ts  current language, saved in localStorage
@@ -88,13 +89,15 @@ frontend/
 
 From top to bottom:
 
-1. **Start bar.** "Demo laden" loads the synthetic demo. Or choose one tender file (`.X83`), at least two bid files (`.X84`) and optionally the authority's cost estimate (`.X84`), and click "Prüfen".
-2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the gap to the median. The 10 % and 20 % thresholds are internal review triggers, and the screen says so.
-3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The lowest bid has a red border.
-4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Clicking a coloured cell scrolls to its flag card.
+1. **Tender board.** The sample card previews the bid figures. Use **Beispielfall öffnen** to review it, or open **GAEB-Dateien importieren** to choose a tender, at least two bids and an optional estimate. In a loaded case, use **Dateien wechseln** to review different files. The board keeps a way back to the current review.
+2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the status for that gap. The ruler marks the 10 % and 20 % internal review thresholds.
+3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
+4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Activating a coloured cell moves keyboard focus to the matching finding.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
-6. **Flag cards** (`FlagList.tsx`). Flags for the lowest bidder are shown first; flags for other bidders are under "Weitere Hinweise". Above them, the cost-shift box (`CostShiftPanel.tsx`) links the lowest bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
-7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the lowest bidder is confirmed. A note says the letter names only this bidder's own prices (§ 14 Abs. 8 VOB/A). The letter has a red "ENTWURF" stamp, a copy button, and a "Belege" list with links to the law sources.
+6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. Above them, the cost-shift box (`CostShiftPanel.tsx`) links the selected bidder's too-low and too-high items with the money involved. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
+7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the selected bidder is confirmed. A note says the letter names only this bidder's own prices (§ 14 Abs. 8 VOB/A). The letter has a red "ENTWURF" stamp, a reading dialog, a copy button and a "Belege" list with links to the law sources.
+
+The sample image illustrates the building type. [Public-domain image and credit on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Au_hallertau_hauptschule.JPG)
 
 Each explanation, risk and letter says whether Claude wrote it ("Claude") or a fixed text block was used ("Textbaustein" or "Stichwortregel").
 
@@ -108,7 +111,7 @@ All calls are in `src/lib/api.ts`:
 |---|---|
 | `api.health()` | `GET /api/health` |
 | `api.demo()` | `GET /api/cases/demo` |
-| `api.upload(tender, bids)` | `POST /api/cases` (multipart: `tender`, `bids`) |
+| `api.upload(tender, bids, estimate)` | `POST /api/cases` (multipart: `tender`, `bids`, optional `estimate`) |
 | `api.risks(caseId)` | `GET /api/cases/{caseId}/risks` |
 | `api.explanations(caseId)` | `GET /api/cases/{caseId}/explanations` |
 | `api.letter(caseId, bidderId, flagIds)` | `POST /api/cases/{caseId}/letter` |
