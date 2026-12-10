@@ -15,7 +15,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
   await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
 
-  const flaggedPrice = page.getByRole("button", { name: /Bieter D, OZ 01\.0010/ });
+  const flaggedPrice = page.getByRole("button", { name: /Bieter D, Position 01\.0010/ });
   await flaggedPrice.focus();
   await page.keyboard.press("Enter");
   const finding = page.locator(".flag.is-selected");

@@ -133,7 +133,7 @@ export const en: Messages = {
     low: "suspiciously low",
     high: "suspiciously high",
     clickHint: "click a cell for details",
-    item: "Item",
+    item: "Item number",
     service: "Description",
     quantity: "Quantity",
     estimate: "Estimate",
