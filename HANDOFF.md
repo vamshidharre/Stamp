@@ -1,0 +1,84 @@
+# HANDOFF.md: shared state for every AI tool and teammate
+
+Read this first, whether you are Claude Code, Codex, Cursor, Antigravity or a person. It says what exists, why, and what is still open. Rules live in [AGENTS.md](AGENTS.md); this file is the project memory.
+
+**Keep it current.** Whoever finishes a piece of work updates "Current state" and "Open items" in the same pull request, and adds one line to "Change log". Keep it short; details belong in the READMEs.
+
+Last updated: 2026-12-10 by Claude Code.
+
+## 1. What this is
+
+VergabeGuard: a check tool for German municipal construction tenders. It catches speculative low bids, where a bidder prices some items at almost nothing and others far too high, so it wins the tender and recovers the money later through quantity changes (*Spekulationsangebot*).
+
+- Built for the Claude Impact Lab Munich hackathon, Team 3, Thu 10 Dec 2026.
+- Repo is due **16:45**. Live demo at **17:00**, 2 minutes.
+- The repo is **public**: no keys, no real company or customer data, synthetic data only.
+- Product spec: [PRD.md](PRD.md). Demo script: [README.md](README.md). Test guide: [CHECKING.md](CHECKING.md).
+
+## 2. How it works
+
+1. Read a tender (`.X83`) and the bids (`.X84`) in GAEB format.
+2. Code computes totals, ranking, gaps and medians, and flags unit prices that are too low or too high. All arithmetic is `Decimal` in Python.
+3. Claude (`claude-opus-5-5`) does three things only: it finds hazardous-material risks in the tender text, explains each flag in plain German, and words the letter to the bidder.
+4. A clerk confirms or rejects each flag.
+5. The app drafts a request for explanation under VOB/A from the confirmed flags only. It is always a draft (ENTWURF); a person sends it.
+
+## 3. Decisions already made (don't reopen without asking the team)
+
+| Decision | Why |
+|---|---|
+| Code computes every number; Claude never does arithmetic | Day 1 rule; trust and auditability |
+| Every Claude claim carries a source (tender item quote, law excerpt with URL) | Day 1 rule |
+| Claude's output is checked in code: quotes must appear word for word in the tender, and every number in Claude's text must be one the code sent | Stops invented facts; on failure a fixed text block is used |
+| Works without an API key (fixed text blocks) | The demo must never fail |
+| Bidder names are never sent to Claude; bidders go as IDs | Privacy rule |
+| UI, letter and law texts are in **German** | Users are Bavarian clerks; VOB/A and GAEB are German; letter must be sendable. Open question: switch UI labels to English for judges (see Open items) |
+| § 16d Abs. 1 Nr. 2 VOB/A is cited only when a confirmed flag is a too-low price | That rule is about abnormally low prices |
+| Law excerpts stored in `backend/data/law/sources.json`, checked 2026-12-10 against official sources | Laws must be current; update the `checked` date when you re-check |
+| Thresholds (10 %, 20 %, 1,00 €, 25 %, 200 %) are internal review triggers, not legal limits | The screen says so too |
+| Python: uv, ruff, ty, vulture, pytest. Frontend: Next.js 16 with `corepack pnpm`, oxlint, knip | AGENTS.md |
+
+## 4. Current state (all on `main`)
+
+| PR | Content |
+|---|---|
+| #1 | Agent instructions, docs layout, skills (Jan) |
+| #2 | The app: backend, Claude review, frontend, README, CHECKING.md |
+| #3 | Backend and frontend READMEs; broken uploads rejected |
+| #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
+
+Verified on 2026-12-10:
+
+- Backend: ruff, ty, vulture clean; **28 tests pass**.
+- Frontend: oxlint, knip, build clean.
+- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 2 hazardous-material risks with quotes; letter drafted in about 7 s.
+
+## 5. Run and check
+
+```bash
+cp .env.example .env        # then put ANTHROPIC_API_KEY=... in it (optional)
+cd backend && uv sync && uv run uvicorn vergabeguard.api:app --port 8000 --env-file ../.env
+cd frontend && corepack pnpm install && corepack pnpm dev   # http://localhost:3000
+```
+
+All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
+
+## 6. Open items
+
+- [ ] Decide whether UI labels go to English for the judges (letter and law quotes stay German). About 20 minutes of work.
+- [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
+- [ ] Optional: deploy for a public demo link (now it runs only on localhost).
+- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), automated frontend tests, login.
+
+## 7. Never do
+
+- Commit to `main` directly. Branch, pull request, merge, delete the branch.
+- Read, print or commit `.env`, or paste a key anywhere.
+- Add real tender, company or personal data. Demo data stays synthetic, every name ends in "(fiktiv)".
+- Put the per-table Day 1 answers from the hackathon in the repo.
+- Let Claude compute prices, totals, percentages or dates.
+- Send anything to a bidder automatically.
+
+## 8. Change log
+
+- 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
