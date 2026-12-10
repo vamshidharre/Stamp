@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
+from vergabeguard.grouping import GroupingResult, apply_group_feedback, group_items
 from vergabeguard.history import HistoryStore
 from vergabeguard.law import load_law
 from vergabeguard.review import Explanation, Letter, Risk, draft_letter, explain_flags, tender_risks
@@ -42,6 +43,7 @@ class Case:
     analysis: Analysis
     risks: list[Risk] | None = None
     explanations: list[Explanation] | None = None
+    grouping: GroupingResult | None = None
     letters: dict[tuple[str, tuple[str, ...]], Letter] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
@@ -49,6 +51,14 @@ class Case:
 class LetterRequest(BaseModel):
     bidder_id: str
     flag_ids: list[str]
+
+
+class GroupFeedbackRequest(BaseModel):
+    oz: str = ""
+    target_group_id: str | None = None
+    new_label: str | None = None
+    note: str = ""
+    reset: bool = False
 
 
 class OutcomeRequest(BaseModel):
@@ -66,6 +76,7 @@ def _warm_demo() -> None:
     case = _case(DEMO_CASE)
     _risks(case)
     _explanations(case)
+    _groups(case)
 
 
 @asynccontextmanager
@@ -213,6 +224,13 @@ def _explanations(case: Case) -> list[Explanation]:
         return case.explanations
 
 
+def _groups(case: Case) -> GroupingResult:
+    with case.lock:
+        if case.grouping is None:
+            case.grouping = group_items(case.tender)
+        return case.grouping
+
+
 @app.get("/api/cases/{case_id}/risks")
 def get_risks(case_id: str) -> object:
     return _jsonable([asdict(r) for r in _risks(_case(case_id))])
@@ -221,6 +239,32 @@ def get_risks(case_id: str) -> object:
 @app.get("/api/cases/{case_id}/explanations")
 def get_explanations(case_id: str) -> object:
     return [asdict(e) for e in _explanations(_case(case_id))]
+
+
+@app.get("/api/cases/{case_id}/groups")
+def get_groups(case_id: str) -> object:
+    return asdict(_groups(_case(case_id)))
+
+
+@app.post("/api/cases/{case_id}/groups/feedback")
+def post_group_feedback(case_id: str, request: GroupFeedbackRequest) -> object:
+    case = _case(case_id)
+    with case.lock:
+        current = case.grouping or group_items(case.tender)
+        try:
+            updated = apply_group_feedback(
+                case.tender,
+                current,
+                oz=request.oz,
+                target_group_id=request.target_group_id,
+                new_label=request.new_label,
+                note=request.note,
+                reset=request.reset,
+            )
+        except ValueError as error:
+            raise _fail(422, error) from error
+        case.grouping = updated
+        return asdict(updated)
 
 
 @app.post("/api/cases/{case_id}/letter")

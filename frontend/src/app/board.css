@@ -1,6 +1,6 @@
 .tender-board,
 .board-import {
-  max-width: 1080px;
+  max-width: 1180px;
   margin-inline: auto;
 }
 
@@ -17,13 +17,56 @@
 }
 
 .board-heading p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+
+.board-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
 .tender-card {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
   overflow: clip;
+}
+
+.tender-card-new {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.tender-new-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
+  padding: 20px;
+  background: var(--well);
+  border-bottom: 1px solid var(--line);
+}
+
+.tender-new-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--navy);
+}
+
+.tender-new-formats {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .tender-figure { display: grid; grid-template-rows: 1fr auto; margin: 0; background: var(--well); }
@@ -31,8 +74,8 @@
 .tender-photo img { object-fit: cover; object-position: center 49%; }
 .tender-figure figcaption { padding: 8px 12px; color: var(--muted); font-size: 12px; line-height: 16px; }
 
-.tender-content { display: grid; align-content: center; min-width: 0; gap: 16px; padding: 32px; }
-.tender-content h2 { color: var(--navy); font-size: clamp(1.25rem, 2.2vw, 1.875rem); line-height: 1.2; }
+.tender-content { display: grid; align-content: center; min-width: 0; gap: 14px; padding: 26px; }
+.tender-content h2 { color: var(--navy); font-size: clamp(1.2rem, 1.9vw, 1.65rem); line-height: 1.2; margin: 0; }
 .tender-label { margin: 0; color: var(--cobalt); font-size: 12px; font-weight: 650; }
 
 .tender-figures {
@@ -55,10 +98,11 @@
 .resume-case p { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 
 .board-import { margin-top: 16px; }
-.board-import > summary { list-style: none; }
-.board-import > summary::-webkit-details-marker { display: none; }
-.board-import[open] > summary svg:last-child { transform: rotate(180deg); }
 .board-import .dock { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+
+@media (max-width: 960px) {
+  .board-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 720px) {
   .board-heading { margin-top: 8px; }

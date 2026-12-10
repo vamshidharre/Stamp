@@ -30,6 +30,7 @@ flowchart LR
 | `api.py` | Endpoints, upload checks (type, size 5 MB, duplicates), case store (max 50), history endpoints, CORS, demo warm-up |
 | `gaeb_io.py` | Reads `.X83` and `.X84` with pyGAEB |
 | `scoring.py` | Totals, ranking, gaps, medians, alert level, price flags (`Decimal`) |
+| `grouping.py` | Construction-trade item grouping (Claude + deterministic fallback), exact OZ partition guard, clerk feedback |
 | `review.py` | Tender risks, flag explanations, letter draft; fallbacks and quote check |
 | `claude_ai.py` | The single Claude call (`ask`), model setting, number guard |
 | `history.py` | Project history store (*Erfahrungsregister*): synthetic seed outcomes, per-bidder summary, new outcomes (memory) |
@@ -45,9 +46,9 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Area | Parts | Responsibility |
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
-| Intake | `TenderBoard`, `UploadDock` | Sample case and bid figures, expandable drag-and-drop GAEB upload |
+| Intake | `TenderBoard`, `UploadDock` | Sample case tile, `+ New Project` tile, and drag-and-drop GAEB upload |
 | Overview | `Summary` | Alert with the bid gap and ranked bid cards |
-| Prices | `PriceTable`, `BidBreakdownChart` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines |
+| Prices | `PriceTable`, `BidBreakdownChart` | Synced trade-grouped/flat Preisspiegel with subtotals, grouping feedback form, and stacked bid chart |
 | Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
 | Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |

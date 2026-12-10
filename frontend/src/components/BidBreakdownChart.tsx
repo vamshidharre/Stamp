@@ -1,27 +1,36 @@
+"use client";
+
+import { Layers, Sparkles, Tag, UserCheck } from "lucide-react";
 import { useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import type { Analysis, Flag, PriceRow } from "@/lib/api";
+import type { Analysis, Flag, GroupingResult, ItemGroup, PriceRow } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 interface Props {
   analysis: Analysis;
   items: PriceRow[];
+  groups: ItemGroup[];
+  groupingMeta: GroupingResult | null;
+  groupingEnabled: boolean;
   activeBidderId: string;
   categoryFilter: string | null;
   onSelectBidder: (bidderId: string) => void;
-  onToggleCategory: (groupKey: string) => void;
+  onToggleCategory: (groupId: string) => void;
+  onToggleGrouping: () => void;
 }
 
-interface CategoryGroup {
+interface ChartGroup {
   key: string;
+  label: string;
+  rationale: string;
   isOther: boolean;
   ozs: string[];
   color: string;
 }
 
 interface Segment {
-  group: CategoryGroup;
+  group: ChartGroup;
   amount: number;
   sharePct: number;
   estimateAmount: number | null;
@@ -32,78 +41,12 @@ interface Segment {
 }
 
 const SEGMENT_COLORS = ["#dce3eb", "#c0ccd9", "#9fb0c3", "#7b91a8", "#566f89", "#94a3b8"];
-const MAX_GROUPS = 5;
-
-function ozPrefix(oz: string): string {
-  const dot = oz.indexOf(".");
-  return dot > 0 ? oz.slice(0, dot) : "00";
-}
 
 function medianOf(values: number[]): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
-function buildGroups(items: PriceRow[], bidderIds: string[]): CategoryGroup[] {
-  const order: string[] = [];
-  const byKey = new Map<string, PriceRow[]>();
-  for (const row of items) {
-    const key = ozPrefix(row.oz);
-    const list = byKey.get(key);
-    if (list) {
-      list.push(row);
-    } else {
-      order.push(key);
-      byKey.set(key, [row]);
-    }
-  }
-  if (order.length <= MAX_GROUPS + 1) {
-    return order.map((key, idx) => ({
-      key,
-      isOther: false,
-      ozs: (byKey.get(key) ?? []).map((row) => row.oz),
-      color: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
-    }));
-  }
-  const scores = order.map((key) => {
-    const rows = byKey.get(key) ?? [];
-    const totals = bidderIds.map((id) =>
-      rows.reduce((sum, row) => sum + Number(row.qty) * Number(row.prices[id] ?? 0), 0),
-    );
-    return { key, score: medianOf(totals) };
-  });
-  const topKeys = new Set(
-    [...scores]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, MAX_GROUPS)
-      .map((entry) => entry.key),
-  );
-  const groups: CategoryGroup[] = [];
-  const otherOzs: string[] = [];
-  for (const key of order) {
-    const ozs = (byKey.get(key) ?? []).map((row) => row.oz);
-    if (topKeys.has(key)) {
-      groups.push({
-        key,
-        isOther: false,
-        ozs,
-        color: SEGMENT_COLORS[groups.length % SEGMENT_COLORS.length],
-      });
-    } else {
-      otherOzs.push(...ozs);
-    }
-  }
-  if (otherOzs.length > 0) {
-    groups.push({
-      key: "other",
-      isOther: true,
-      ozs: otherOzs,
-      color: SEGMENT_COLORS[groups.length % SEGMENT_COLORS.length],
-    });
-  }
-  return groups;
 }
 
 function sumGroup(rowsByOz: Map<string, PriceRow>, ozs: string[], bidderId: string | null): number {
@@ -129,22 +72,45 @@ function niceStep(maxValue: number): number {
 export function BidBreakdownChart({
   analysis,
   items,
+  groups,
+  groupingMeta,
+  groupingEnabled,
   activeBidderId,
   categoryFilter,
   onSelectBidder,
   onToggleCategory,
+  onToggleGrouping,
 }: Props) {
   const { t, fmt } = useI18n();
   const [hoveredSegment, setHoveredSegment] = useState<{ bidderId: string; groupKey: string } | null>(null);
 
   const bidderIds = analysis.bids.map((bid) => bid.bidder_id);
-  const groups = buildGroups(items, bidderIds);
   const rowsByOz = new Map(items.map((row) => [row.oz, row]));
   const hasEstimate = analysis.estimate_total !== null;
 
+  const chartGroups: ChartGroup[] = groupingEnabled
+    ? groups.map((group, idx) => ({
+        key: group.group_id,
+        label: group.label,
+        rationale: group.rationale,
+        isOther: false,
+        ozs: group.ozs,
+        color: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
+      }))
+    : [
+        {
+          key: "__all__",
+          label: t.prices.title,
+          rationale: "",
+          isOther: true,
+          ozs: items.map((row) => row.oz),
+          color: SEGMENT_COLORS[3],
+        },
+      ];
+
   const groupEstimate = new Map<string, number | null>();
   const groupMedian = new Map<string, number>();
-  for (const group of groups) {
+  for (const group of chartGroups) {
     groupEstimate.set(group.key, hasEstimate ? sumGroup(rowsByOz, group.ozs, null) : null);
     groupMedian.set(
       group.key,
@@ -155,11 +121,11 @@ export function BidBreakdownChart({
   const segmentsByBidder = new Map<string, Segment[]>();
   for (const bid of analysis.bids) {
     const total = Number(bid.total);
-    const rawAmounts = groups.map((group) => sumGroup(rowsByOz, group.ozs, bid.bidder_id));
+    const rawAmounts = chartGroups.map((group) => sumGroup(rowsByOz, group.ozs, bid.bidder_id));
     const rawSum = rawAmounts.reduce((acc, value) => acc + value, 0);
     const scale = rawSum > 0 && total > 0 ? total / rawSum : 1;
     const bidderFlags = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id);
-    const segments: Segment[] = groups.map((group, idx) => {
+    const segments: Segment[] = chartGroups.map((group, idx) => {
       const ozSet = new Set(group.ozs);
       const segFlags = bidderFlags.filter((flag) => ozSet.has(flag.oz));
       const amount = rawAmounts[idx] * scale;
@@ -220,17 +186,37 @@ export function BidBreakdownChart({
   const inspectedBid = analysis.bids.find((bid) => bid.bidder_id === inspectedBidderId) ?? analysis.bids[0];
   const inspectedSegments = segmentsByBidder.get(inspectedBid.bidder_id) ?? [];
 
-  const groupTitle = (group: CategoryGroup) =>
-    group.isOther ? t.chart.otherGroup : t.chart.groupLabel(group.key);
-
   return (
     <section className="breakdown">
       <div className="breakdown-head">
         <div>
           <h2>{t.chart.title}</h2>
-          <p className="muted small breakdown-sub">{t.chart.subtitle}</p>
+          <p className="muted small breakdown-sub">
+            {groupingEnabled ? t.chart.subtitle : t.chart.ungroupedSubtitle}
+          </p>
         </div>
         <div className="breakdown-stats small">
+          <button
+            type="button"
+            className={groupingEnabled ? "btn btn-compact group-toggle is-on" : "btn btn-compact group-toggle"}
+            aria-pressed={groupingEnabled}
+            onClick={onToggleGrouping}
+          >
+            <Layers size={13} aria-hidden="true" />
+            <span>{groupingEnabled ? t.grouping.toggleOn : t.grouping.toggleOff}</span>
+          </button>
+          {groupingEnabled && groupingMeta ? (
+            <span className="ref-pill">
+              {groupingMeta.by_claude ? <Sparkles size={12} aria-hidden="true" /> : <Tag size={12} aria-hidden="true" />}
+              <span>{groupingMeta.by_claude ? t.grouping.sourceClaude : t.grouping.sourceRule}</span>
+            </span>
+          ) : null}
+          {groupingEnabled && groupingMeta?.user_corrected ? (
+            <span className="ref-pill ref-pill-adjusted">
+              <UserCheck size={12} aria-hidden="true" />
+              <span>{t.grouping.userAdjusted}</span>
+            </span>
+          ) : null}
           {estimateTotal !== null ? (
             <span className="ref-pill ref-pill-estimate">
               <span className="ref-swatch ref-swatch-estimate" />
@@ -247,29 +233,31 @@ export function BidBreakdownChart({
         </div>
       </div>
 
-      <div className="breakdown-groups">
-        {groups.map((group) => {
-          const isFiltered = !group.isOther && categoryFilter === group.key;
-          return (
-            <button
-              key={group.key}
-              type="button"
-              disabled={group.isOther}
-              className={isFiltered ? "group-pill is-active" : "group-pill"}
-              onClick={() => !group.isOther && onToggleCategory(group.key)}
-            >
-              <span className="group-swatch" style={{ background: group.color }} />
-              <span>{groupTitle(group)}</span>
-              <span className="muted">({t.chart.positions(group.ozs.length)})</span>
+      {groupingEnabled ? (
+        <div className="breakdown-groups">
+          {chartGroups.map((group) => {
+            const isFiltered = categoryFilter === group.key;
+            return (
+              <button
+                key={group.key}
+                type="button"
+                title={group.rationale || undefined}
+                className={isFiltered ? "group-pill is-active" : "group-pill"}
+                onClick={() => onToggleCategory(group.key)}
+              >
+                <span className="group-swatch" style={{ background: group.color }} />
+                <span lang="de">{group.label}</span>
+                <span className="muted">({t.chart.positions(group.ozs.length)})</span>
+              </button>
+            );
+          })}
+          {categoryFilter ? (
+            <button type="button" className="group-pill group-reset" onClick={() => onToggleCategory(categoryFilter)}>
+              {t.chart.clearFilter}
             </button>
-          );
-        })}
-        {categoryFilter ? (
-          <button type="button" className="group-pill group-reset" onClick={() => onToggleCategory(categoryFilter)}>
-            {t.chart.clearFilter}
-          </button>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="breakdown-layout">
         <div className="breakdown-chart-wrap">
@@ -332,7 +320,7 @@ export function BidBreakdownChart({
                       hoveredSegment?.bidderId === bid.bidder_id &&
                       hoveredSegment?.groupKey === seg.group.key;
                     const isGroupDimmed =
-                      categoryFilter !== null && !seg.group.isOther && categoryFilter !== seg.group.key;
+                      groupingEnabled && categoryFilter !== null && categoryFilter !== seg.group.key;
                     const fill = hasDumping
                       ? "#f5c6c2"
                       : hasMarkup
@@ -355,7 +343,7 @@ export function BidBreakdownChart({
                         style={{ opacity: isGroupDimmed ? 0.35 : 1 }}
                         tabIndex={0}
                         role="button"
-                        aria-label={`${t.common.bidder(bidderLetter(bid.bidder_id))} ${groupTitle(seg.group)}: ${fmt.money(seg.amount.toFixed(2))}`}
+                        aria-label={`${t.common.bidder(bidderLetter(bid.bidder_id))} ${seg.group.label}: ${fmt.money(seg.amount.toFixed(2))}`}
                         onMouseEnter={() => setHoveredSegment({ bidderId: bid.bidder_id, groupKey: seg.group.key })}
                         onMouseLeave={() => setHoveredSegment(null)}
                         onFocus={() => setHoveredSegment({ bidderId: bid.bidder_id, groupKey: seg.group.key })}
@@ -587,7 +575,7 @@ export function BidBreakdownChart({
                     <span className="inspector-row-top">
                       <span className="inspector-cat">
                         <span className="group-swatch" style={{ background: seg.group.color }} />
-                        <span>{groupTitle(seg.group)}</span>
+                        <span lang="de">{seg.group.label}</span>
                       </span>
                       <span className="inspector-amounts">
                         {fmt.money(seg.amount.toFixed(2))} ({fmt.pct(seg.sharePct.toFixed(1))})

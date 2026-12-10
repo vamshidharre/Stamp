@@ -140,6 +140,28 @@ export interface OutcomeInput {
   note: string;
 }
 
+export interface ItemGroup {
+  group_id: string;
+  label: string;
+  rationale: string;
+  ozs: string[];
+}
+
+export interface GroupingResult {
+  groups: ItemGroup[];
+  by_claude: boolean;
+  user_corrected: boolean;
+  feedback_note: string;
+}
+
+export interface GroupFeedbackInput {
+  oz?: string;
+  target_group_id?: string | null;
+  new_label?: string | null;
+  note?: string;
+  reset?: boolean;
+}
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
@@ -207,6 +229,13 @@ export const api = {
   history: (caseId: string) => request<BidderHistory[]>(`/api/cases/${caseId}/history`),
   addOutcome: (payload: OutcomeInput) =>
     request<BidderHistory>("/api/history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  groups: (caseId: string) => request<GroupingResult>(`/api/cases/${caseId}/groups`),
+  groupFeedback: (caseId: string, payload: GroupFeedbackInput) =>
+    request<GroupingResult>(`/api/cases/${caseId}/groups/feedback`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
