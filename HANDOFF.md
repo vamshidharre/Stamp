@@ -66,7 +66,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 
 ## 6. Open items
 
-- [ ] Decide whether UI labels go to English for the judges (letter and law quotes stay German). About 20 minutes of work.
+- [x] UI available in German and English (DE/EN switch top right, choice remembered in the browser). Letter, law quotes and tender texts stay German. Add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. Frontend e2e covers only the demo load so far.
@@ -84,3 +84,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
+- 2026-12-10: UI translated DE/EN with a typed dictionary per language and a language switch (branch `feat/i18n-de-en`).

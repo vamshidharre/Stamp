@@ -1,0 +1,88 @@
+import type { Messages } from "./de";
+
+export const en: Messages = {
+  meta: {
+    tagline: "Bid review assistant for municipal construction tenders (VOB/A)",
+    languageLabel: "Language",
+  },
+  status: {
+    offline: "Backend unreachable",
+    claudeActive: (model: string) => `Claude active (${model})`,
+    noKey: "Claude without API key: fixed text blocks",
+  },
+  start: {
+    loadDemo: "Load demo: primary school demolition (1972)",
+    orCheckFiles: "or check GAEB files:",
+    tenderFile: "Tender (.X83)",
+    bidFiles: "Bids (.X84)",
+    check: "Check",
+    demoNotice: "Synthetic demo data. All bidders are fictional.",
+    sourceLanguageNotice:
+      "Tender texts, explanations and the letter come from the German source documents and stay in German.",
+  },
+  common: {
+    bidder: (letter: string) => `Bidder ${letter}`,
+    item: (oz: string) => `Item ${oz}`,
+  },
+  summary: {
+    headline: {
+      red: "Review threshold exceeded",
+      amber: "Notable gap",
+      green: "No notable gap",
+    },
+    lowestBefore: (bidder: string) => `${bidder} is `,
+    lowestAfter: " below the second-lowest bid",
+    belowMedian: (gap: string) => `${gap} % below the median`,
+    flaggedPrices: (count: number) => `${count} suspicious unit prices`,
+    thresholds: "Review thresholds 10 % / 20 % (internal review rule, not a legal limit)",
+    toMedian: "vs. median",
+  },
+  prices: {
+    title: "Price comparison",
+    low: "suspiciously low",
+    high: "suspiciously high",
+    clickHint: "click a cell for details",
+    item: "Item",
+    service: "Description",
+    quantity: "Quantity",
+  },
+  risks: {
+    title: "Hazardous-material risk in tender",
+    loading: "Claude is reading the bill of quantities …",
+    none: "No hazardous-material hints without a matching tender item found.",
+    source: (ref: string) => `Source: bill of quantities, ${ref}`,
+    byClaude: "found by Claude",
+    byKeyword: "keyword rule",
+  },
+  flags: {
+    title: (bidder: string) => `Flags on the lowest bid (${bidder})`,
+    open: (count: number) => `${count} open`,
+    others: (count: number) => `More flags on other bidders (${count})`,
+    kind: { dumping: "Suspiciously low", markup: "Suspiciously high" },
+    insteadOfMedian: "vs. median",
+    explanationLoading: "Loading explanation …",
+    rule: (rule: string) => `Rule: ${rule}`,
+    explanationByClaude: "Explanation: Claude",
+    explanationByTemplate: "Explanation: text block",
+    confirm: "Confirmed",
+    dismiss: "False alarm",
+  },
+  letter: {
+    title: "Request for explanation",
+    onlyConfirmed: (count: number) => `Only confirmed flags go into the letter (${count} confirmed).`,
+    legalBasis: (includesLowPrice: boolean) =>
+      `Legal basis: ${includesLowPrice ? "§ 15 (1) No. 1 and § 16d (1) No. 2 VOB/A" : "§ 15 (1) No. 1 VOB/A"}.`,
+    create: "Create draft",
+    claudeWriting: "Claude is drafting the letter …",
+    writing: "Creating draft …",
+    draftStamp: "Draft · requires approval by the clerk",
+    to: (name: string) => `To: ${name}`,
+    subject: (subject: string) => `Subject: ${subject}`,
+    copy: "Copy text",
+    byClaude: "Worded by Claude; numbers and table from the code",
+    byTemplate: "Text block (Claude unavailable)",
+    sources: "Sources",
+    sourceLink: "Source",
+    germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
+  },
+};
