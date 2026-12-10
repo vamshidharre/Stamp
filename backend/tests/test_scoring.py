@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from vergabeguard.demo_data import TRAP_DUMPING, TRAP_INFLATED
+from vergabeguard.demo_data import QUIRKS, TRAP_DUMPING, TRAP_INFLATED
 from vergabeguard.gaeb_io import Bid, Tender, TenderItem
 from vergabeguard.scenario import load_demo
 from vergabeguard.scoring import AlertLevel, FlagKind, alert_for_gap, analyse, bid_total
@@ -22,9 +22,11 @@ def test_demo_trap_bidder_is_lowest_and_red() -> None:
 def test_demo_flags_exactly_the_planted_items() -> None:
     tender, bids = load_demo()
     flags = analyse(tender, bids).flags
-    assert {f.bidder_id for f in flags} == {TRAP}
-    assert {f.oz for f in flags if f.kind == FlagKind.DUMPING} == TRAP_DUMPING
-    assert {f.oz for f in flags if f.kind == FlagKind.MARKUP} == TRAP_INFLATED
+    trap_flags = [f for f in flags if f.bidder_id == TRAP]
+    assert {f.oz for f in trap_flags if f.kind == FlagKind.DUMPING} == TRAP_DUMPING
+    assert {f.oz for f in trap_flags if f.kind == FlagKind.MARKUP} == TRAP_INFLATED
+    others = {(f.bidder_id, f.oz) for f in flags if f.bidder_id != TRAP}
+    assert others == {(stem, oz) for stem, quirks in QUIRKS.items() for oz in quirks}
 
 
 def test_demo_tender_has_no_asbestos_position_but_mentions_fibre_cement() -> None:

@@ -142,13 +142,13 @@
               </Item>
               <Item ID="I17" RNoPart="03.0040">
                 <Qty>1100</Qty>
-                <UP>17.96</UP>
-                <IT>19756.00</IT>
+                <UP>3.59</UP>
+                <IT>3949.00</IT>
               </Item>
             </Itemlist>
           </BoQBody>
           <Totals>
-            <Total>375003.50</Total>
+            <Total>359196.50</Total>
           </Totals>
         </BoQCtgy>
         <BoQCtgy ID="C4" RNoPart="04">
@@ -171,13 +171,13 @@
               </Item>
               <Item ID="I21" RNoPart="04.0040">
                 <Qty>90</Qty>
-                <UP>143.11</UP>
-                <IT>12879.90</IT>
+                <UP>314.84</UP>
+                <IT>28335.60</IT>
               </Item>
             </Itemlist>
           </BoQBody>
           <Totals>
-            <Total>170358.70</Total>
+            <Total>185814.40</Total>
           </Totals>
         </BoQCtgy>
         <BoQCtgy ID="C5" RNoPart="05">
