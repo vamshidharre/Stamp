@@ -288,9 +288,9 @@ h2 {
 }
 .bid-active .bid-rank { color: #fff; background: var(--cobalt); }
 
-.bid-label { font-weight: 650; }
-.bid-name, .bid-total, .bid-dev, .bid-badges { grid-column: 1 / -1; }
-.bid-name { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+.bid-label { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+.bid-button > .bid-rank { align-self: start; }
+.bid-total, .bid-dev, .bid-badges { grid-column: 1 / -1; }
 .bid-total {
   font-size: 24px;
   line-height: 1.25;
@@ -676,8 +676,8 @@ blockquote {
   color: var(--ink);
 }
 
-.flag-card-dumping .flag-stat.is-fired .flag-stat-value { color: var(--red); }
-.flag-card-markup .flag-stat.is-fired .flag-stat-value { color: var(--amber); }
+.flag-card-dumping:not(.is-dismissed) .flag-stat.is-fired .flag-stat-value { color: var(--red); }
+.flag-card-markup:not(.is-dismissed) .flag-stat.is-fired .flag-stat-value { color: var(--amber); }
 
 .flag-details {
   margin: 4px 0 8px;
@@ -689,26 +689,6 @@ blockquote {
   width: fit-content;
   color: var(--navy);
   font-weight: 600;
-}
-
-.shift {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid #ead3af;
-  border-radius: var(--radius);
-  background: var(--amber-bg);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.shift p {
-  margin: 4px 0;
-  text-align: left;
-}
-
-.shift-title {
-  font-weight: 700;
-  color: var(--amber);
 }
 
 .col-active {

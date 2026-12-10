@@ -31,7 +31,7 @@ export interface Flag {
   gap_amount: string;
 }
 
-export interface CostShift {
+interface CostShift {
   bidder_id: string;
   low_ozs: string[];
   high_ozs: string[];

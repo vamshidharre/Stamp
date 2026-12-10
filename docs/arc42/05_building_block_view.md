@@ -47,7 +47,7 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
 | Intake | `TenderBoard`, `UploadDock` | Sample case and bid figures, expandable drag-and-drop GAEB upload |
 | Overview | `Summary` | Alert with the bid gap and ranked bid cards |
-| Prices | `PriceTable`, `BidBreakdownChart`, `CostShiftPanel` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines, cost-shift box |
+| Prices | `PriceTable`, `BidBreakdownChart` | Preisspiegel with marked cells, stacked bid chart with estimate and median lines |
 | Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
 | Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |

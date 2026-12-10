@@ -68,8 +68,7 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder, d
                   onClick={() => onSelectBidder(bid.bidder_id)}
                 >
                   <span className="bid-rank">{fmt.qty(String(bid.rank))}</span>
-                  <span className="bid-label">{t.common.bidder(bidderLetter(bid.bidder_id))}</span>
-                  <span className="bid-name">{bid.bidder_name}</span>
+                  <span className="bid-label">{bid.bidder_name}</span>
                   <span className="bid-total">{fmt.money(bid.total)}</span>
                   <span className="bid-dev">
                     <span>{fmt.signedPct(bid.deviation_from_median_pct)} {t.summary.toMedian}</span>

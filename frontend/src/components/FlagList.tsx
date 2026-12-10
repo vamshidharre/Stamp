@@ -133,12 +133,12 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                       <span>{t.flags.explanationLoading}</span>
                     </p>
                   ) : null}
-                  {explanation ? (
-                    <details className="flag-details">
-                      <summary>{t.flags.details}</summary>
-                      <p className="flag-text" lang="de">{explanation.text}</p>
-                      <p className="muted small flag-source-line">
-                        <span>{t.flags.rule(flag.kind, flag.basis)}</span>
+                  <details className="flag-details">
+                    <summary>{t.flags.details}</summary>
+                    {explanation ? <p className="flag-text" lang="de">{explanation.text}</p> : null}
+                    <p className="muted small flag-source-line">
+                      <span>{t.flags.rule(flag.kind, flag.basis)}</span>
+                      {explanation ? (
                         <span className="flag-author-chip">
                           {explanation.by_claude ? (
                             <Sparkles size={12} aria-hidden="true" />
@@ -149,9 +149,9 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                             {explanation.by_claude ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
                           </span>
                         </span>
-                      </p>
-                    </details>
-                  ) : null}
+                      ) : null}
+                    </p>
+                  </details>
                   <footer>
                     <span className="decide">
                       <motion.button

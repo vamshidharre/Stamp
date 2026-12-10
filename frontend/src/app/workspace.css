@@ -195,7 +195,7 @@
   margin-top: 8px;
 }
 
-.risk-meta, .shift-title, .table-filter-label {
+.risk-meta, .table-filter-label {
   display: flex;
   align-items: baseline;
   gap: 6px;

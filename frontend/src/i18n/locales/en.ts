@@ -153,13 +153,6 @@ export const en: Messages = {
     filterDismissed: "Dismissed",
     noMatchesFilter: "No flags match this filter.",
   },
-  shift: {
-    title: "Possible cost shift (unbalanced bid)",
-    low: (items: string, amount: string) => `Too low: items ${items}, together ${amount} below the reference price.`,
-    high: (items: string, amount: string) => `Too high: items ${items}, together ${amount} above the reference price.`,
-    question:
-      "The costs of the low items may sit in the high ones. This is a question, not a finding: the letter asks the bidder which items and how much.",
-  },
   letter: {
     title: "Request for explanation",
     confidential:

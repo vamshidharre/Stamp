@@ -4,7 +4,6 @@ import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Tab
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
-import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -171,7 +170,6 @@ export default function Home() {
   const inspectedId = activeBidderId || lowestId;
   const inspectedBid = view?.analysis.bids.find((bid) => bid.bidder_id === inspectedId);
   const inspectedFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === inspectedId) ?? [];
-  const inspectedShift = view?.analysis.cost_shifts.find((shift) => shift.bidder_id === inspectedId);
   const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== inspectedId) ?? [];
   const confirmedFlags = inspectedFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
   const confirmed = confirmedFlags.map((flag) => flag.flag_id);
@@ -355,7 +353,6 @@ export default function Home() {
               </div>
               {view.analysis.flags.length > 0 ? <p className="muted small">{t.flags.decisionHint}</p> : null}
               {explanations === "unavailable" ? <p className="error" role="alert">{t.flags.explanationUnavailable}</p> : null}
-              {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
               {inspectedFlags.length > 0 ? (
                 <FlagList
                   key={`${inspectedId}:${selection?.revision ?? 0}`}

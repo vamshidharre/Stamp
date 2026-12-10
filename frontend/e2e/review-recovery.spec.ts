@@ -19,7 +19,10 @@ test("failed case evidence is shown in context in both languages", async ({ page
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Hazardous-material review could not be loaded.");
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Explanations could not be loaded.");
   await expect(page.locator(".history-panel").getByRole("alert")).toHaveText("Project history could not be loaded.");
-  await expect(page.locator("#findings").getByRole("button", { name: "Include in draft", exact: true }).first()).toBeEnabled();
+  const finding = page.locator("#findings .flag").first();
+  await finding.getByText("Explanation and rule", { exact: true }).click();
+  await expect(finding.getByText(/^Rule: unit price/)).toBeVisible();
+  await expect(finding.getByRole("button", { name: "Include in draft", exact: true })).toBeEnabled();
 });
 
 test("a draft stays available when clipboard access fails", async ({ page }) => {

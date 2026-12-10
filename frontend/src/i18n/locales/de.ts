@@ -150,13 +150,6 @@ export const de = {
     filterDismissed: "Verworfen",
     noMatchesFilter: "Keine Hinweise in diesem Filter.",
   },
-  shift: {
-    title: "Mögliche Kostenverschiebung (Mischkalkulation)",
-    low: (items: string, amount: string) => `Zu niedrig: OZ ${items}, zusammen ${amount} unter dem Vergleichspreis.`,
-    high: (items: string, amount: string) => `Zu hoch: OZ ${items}, zusammen ${amount} über dem Vergleichspreis.`,
-    question:
-      "Die Kosten der niedrigen Positionen können in den hohen stecken. Das ist kein Befund, sondern eine Frage: Das Schreiben fragt den Bieter, in welchen Positionen und mit welchen Beträgen.",
-  },
   letter: {
     title: "Aufklärungsschreiben",
     confidential:
