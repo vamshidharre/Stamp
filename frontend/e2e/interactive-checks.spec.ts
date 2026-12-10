@@ -104,4 +104,17 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
   await page.getByRole("button", { name: "Resume review" }).click();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
+
+  const pricesGroupingBtn = page.locator("#prices").getByRole("button", { name: "Grouping: On" });
+  await pricesGroupingBtn.click();
+  await expect(page.locator("#breakdown").getByRole("button", { name: "Grouping: Off" })).toBeVisible();
+  await page.locator("#breakdown").getByRole("button", { name: "Grouping: Off" }).click();
+  await expect(page.locator("#prices").getByRole("button", { name: "Grouping: On" })).toBeVisible();
+
+  await page.locator("#prices").getByRole("button", { name: "Adjust grouping" }).click();
+  await page.locator("#prices select").nth(0).selectOption("02.0060");
+  await page.locator("#prices select").nth(1).selectOption("disposal");
+  await page.locator("#prices").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator("#breakdown").getByText("Adjusted by clerk")).toBeVisible();
+  await page.locator("#prices").getByRole("button", { name: "Reset" }).click();
 });

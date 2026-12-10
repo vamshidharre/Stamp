@@ -26,13 +26,38 @@ import {
   type BidderHistory,
   type CaseView,
   type Explanation,
+  type GroupFeedbackInput,
+  type GroupingResult,
   type Health,
+  type ItemGroup,
   type Letter,
   type OutcomeInput,
+  type PriceRow,
   type Risk,
   toApiError,
 } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
+
+function fallbackGroupsFor(items: PriceRow[], groupLabel: (prefix: string) => string): ItemGroup[] {
+  const order: string[] = [];
+  const byKey = new Map<string, string[]>();
+  for (const row of items) {
+    const dot = row.oz.indexOf(".");
+    const key = dot > 0 ? row.oz.slice(0, dot) : "00";
+    const list = byKey.get(key);
+    if (list) list.push(row.oz);
+    else {
+      order.push(key);
+      byKey.set(key, [row.oz]);
+    }
+  }
+  return order.map((key) => ({
+    group_id: key,
+    label: groupLabel(key),
+    rationale: "",
+    ozs: byKey.get(key) ?? [],
+  }));
+}
 
 export default function Home() {
   const { t, fmt } = useI18n();
@@ -46,6 +71,9 @@ export default function Home() {
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | "unavailable" | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | "unavailable" | null>(null);
+  const [grouping, setGrouping] = useState<GroupingResult | null>(null);
+  const [groupingEnabled, setGroupingEnabled] = useState(true);
+  const [groupBusy, setGroupBusy] = useState(false);
   const [histories, setHistories] = useState<Record<string, BidderHistory>>({});
   const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
@@ -95,6 +123,7 @@ export default function Home() {
       letterRevision.current += 1;
       setRisks(null);
       setExplanations(null);
+      setGrouping(null);
       setHistories({});
       setHistoryStatus("loading");
       setDecisions({});
@@ -111,6 +140,7 @@ export default function Home() {
         };
       api.risks(caseId).then(forThisCase(setRisks), forThisCase(() => setRisks("unavailable")));
       api.explanations(caseId).then(forThisCase(setExplanations), forThisCase(() => setExplanations("unavailable")));
+      api.groups(caseId).then(forThisCase(setGrouping), () => {});
       api.history(caseId).then(
         forThisCase((list) => {
           setHistories(Object.fromEntries(list.map((entry) => [entry.bidder_id, entry])));
@@ -172,6 +202,30 @@ export default function Home() {
     setCategoryFilter((current) => (current === groupKey ? null : groupKey));
   };
 
+  const toggleGrouping = () => {
+    setGroupingEnabled((current) => {
+      if (current) setCategoryFilter(null);
+      return !current;
+    });
+  };
+
+  const submitGroupFeedback = async (payload: GroupFeedbackInput) => {
+    if (!view) return;
+    const savedCase = currentCase.current;
+    setGroupBusy(true);
+    try {
+      const updated = await api.groupFeedback(view.case_id, payload);
+      if (currentCase.current === savedCase) {
+        setGrouping(updated);
+        if (categoryFilter && !updated.groups.some((g) => g.group_id === categoryFilter)) {
+          setCategoryFilter(null);
+        }
+      }
+    } finally {
+      setGroupBusy(false);
+    }
+  };
+
   const decide = (flagId: string, decision: Decision) => {
     setDecisions((current) => ({ ...current, [flagId]: decision }));
     letterRevision.current += 1;
@@ -218,6 +272,11 @@ export default function Home() {
   const inspectedLabel = inspectedId.startsWith("bieter_")
     ? t.common.bidder(bidderLetter(inspectedId))
     : (inspectedBid?.bidder_name ?? inspectedId);
+  const rawGroups = view ? (grouping?.groups ?? fallbackGroupsFor(view.items, t.chart.groupLabel)) : [];
+  const activeGroups =
+    grouping && !grouping.by_claude
+      ? rawGroups.map((group) => ({ ...group, label: t.grouping.presetLabels[group.group_id] ?? group.label }))
+      : rawGroups;
 
   const saveOutcome = async (payload: OutcomeInput) => {
     const savedCase = currentCase.current;
@@ -351,11 +410,17 @@ export default function Home() {
                 <PriceTable
                   analysis={view.analysis}
                   items={view.items}
+                  groups={activeGroups}
+                  groupingMeta={grouping}
+                  groupingEnabled={groupingEnabled}
+                  groupBusy={groupBusy}
                   selected={selection?.flagId ?? null}
                   activeBidderId={inspectedId}
                   categoryFilter={categoryFilter}
                   onSelect={select}
                   onClearFilter={() => setCategoryFilter(null)}
+                  onToggleGrouping={toggleGrouping}
+                  onGroupFeedback={submitGroupFeedback}
                 />
               </section>
             </div>
@@ -364,10 +429,14 @@ export default function Home() {
               <BidBreakdownChart
                 analysis={view.analysis}
                 items={view.items}
+                groups={activeGroups}
+                groupingMeta={grouping}
+                groupingEnabled={groupingEnabled}
                 activeBidderId={inspectedId}
                 categoryFilter={categoryFilter}
                 onSelectBidder={selectBidder}
                 onToggleCategory={toggleCategory}
+                onToggleGrouping={toggleGrouping}
               />
             </div>
 

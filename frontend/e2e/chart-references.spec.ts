@@ -20,7 +20,7 @@ test("the bid chart labels its reference lines in German and English", async ({ 
   await expect(englishGraph.locator('g[data-reference="median"] text')).toContainText("Middle bid");
   await expect(englishGraph.locator('g[data-reference="estimate"] text')).toContainText("Cost estimate");
 
-  const filter = chart.getByRole("button", { name: /^Item 01\.\*/ }).first();
+  const filter = chart.getByRole("button", { name: /^Site setup & safety/ }).first();
   await filter.click();
   await expect(page.locator("#prices").getByRole("button", { name: "Show all items" })).toBeVisible();
 });
