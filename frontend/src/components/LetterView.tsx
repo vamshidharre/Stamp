@@ -12,6 +12,16 @@ export function LetterView({ letter }: { letter: Letter }) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed" | "failed-in-drawer">("idle");
   const copied = copyStatus === "copied";
   const drawer = useRef<HTMLDialogElement>(null);
+  const sheet = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      sheet.current?.focus({ preventScroll: true });
+      sheet.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     if (!copied) return;
@@ -121,6 +131,8 @@ export function LetterView({ letter }: { letter: Letter }) {
   return (
     <>
       <motion.article
+        ref={sheet}
+        tabIndex={-1}
         className="letter"
         initial={{ opacity: 0, y: 12, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
