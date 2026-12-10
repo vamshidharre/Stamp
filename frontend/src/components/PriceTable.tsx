@@ -63,6 +63,7 @@ export function PriceTable({
 
   const flags = new Map<string, Flag>(analysis.flags.map((flag) => [flag.flag_id, flag]));
   const bidders = analysis.bids.map((bid) => bid.bidder_id);
+  const bidderNames = new Map(analysis.bids.map((bid) => [bid.bidder_id, bid.bidder_name]));
   const hasEstimate = analysis.estimate_total !== null;
   const rowsByOz = new Map(items.map((row) => [row.oz, row]));
   const activeGroup = categoryFilter ? groups.find((g) => g.group_id === categoryFilter) ?? null : null;
@@ -250,12 +251,12 @@ export function PriceTable({
               <th scope="col" className="num">{t.prices.quantity}</th>
               {hasEstimate ? <th scope="col" className="num col-estimate">{t.prices.estimate}</th> : null}
               {bidders.map((id) => {
-                const headerClasses = ["num"];
+                const headerClasses = ["num", "col-bidder"];
                 if (id === analysis.lowest_bidder_id) headerClasses.push("col-lowest");
                 if (id === activeBidderId) headerClasses.push("col-active");
                 return (
                   <th key={id} scope="col" className={headerClasses.join(" ")}>
-                    {t.common.bidder(bidderLetter(id))}
+                    <span className="col-bidder-name" lang="de">{bidderNames.get(id) ?? t.common.bidder(bidderLetter(id))}</span>
                   </th>
                 );
               })}

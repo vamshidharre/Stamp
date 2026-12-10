@@ -40,11 +40,23 @@ Risks and explanations are computed once per case and cached. With a key set, th
 
 ## Draft the letter
 
-1. The clerk confirms at least one flag of the lowest bidder and clicks "Entwurf erstellen".
+1. The clerk confirms at least one flag of the lowest bidder in step 2 and clicks "Entwurf erstellen" in step 3.
 2. `POST /api/cases/{id}/letter` with the bidder ID and confirmed flag IDs.
 3. Claude writes the opening, request and closing; the number guard checks it.
 4. Code adds the subject, price list, reply deadline (today + 7 days) and legal citations.
 5. The frontend shows the letter marked ENTWURF. Changing a decision removes the letter.
+
+## Trade grouping
+
+1. After a case loads, the frontend calls `GET /api/cases/{id}/groups`. Claude assigns items to construction trades; code checks that every item number is in exactly one group, else the keyword/prefix rule is used. The result is cached per case.
+2. The grouping toggle switches chart and price table together.
+3. A clerk correction goes to `POST /api/cases/{id}/groups/feedback` and replaces the cached grouping.
+
+## Case chat
+
+1. The clerk picks a suggested question or types one; the frontend sends `POST /api/cases/{id}/chat` with the question and earlier turns.
+2. Suggested questions are answered by code. Free questions go to Claude with the computed facts, review rules, project history and a work log of this case, bidders as IDs only.
+3. An answer with a number not in the facts, or a source that does not exist, is withheld. Without a key, free questions are answered with a note.
 
 ## Project history
 

@@ -24,7 +24,7 @@ flowchart LR
 |---|---|---|
 | Procurement clerk | Tender and bid files, confirm or reject per flag | Price comparison, flags, risks, draft letter |
 | AVA software or e-procurement portal | None directly; the clerk exports the files | None |
-| Anthropic Claude API | Structured text (risks, explanations, letter wording) | Item texts, unit prices and medians, bidder IDs; never bidder names |
+| Anthropic Claude API | Structured text (risks, explanations, letter wording, trade groups, chat answers) | Item texts, unit prices and medians, bidder IDs; for the chat also review rules, project history summaries and the case's work log; never bidder names |
 | Bidder | None | None directly; a person sends the letter |
 
 ## Technical context

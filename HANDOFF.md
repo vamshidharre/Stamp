@@ -62,9 +62,23 @@ All merged on `main`:
 | #14 | Bidder project history (`Erfahrungsregister`, § 16b VOB/A) with outcome form; more GAEB file types accepted |
 | #15 | Animated audit workspace, drag-and-drop upload, flag filters, letter drawer |
 | #17 | Docs aligned with the build after #15 |
+| #29 | Checks for duplicate and unmatched GAEB item codes, clearer finding actions, recovery messages for failed evidence loading and denied clipboard access |
 | #30 | Tender board start screen and bid-gap ruler combined with the review workspace; keyboard-accessible letter dialog; five-part team checklist in CHECKING.md |
+| #32 | Docs rewritten for readers new to procurement |
+| #47, #48, #49, #50 | Bid-gap ruler removed (headline box kept), company names on bid cards, yellow cost-shift box removed, flag cards lead with the deviation |
+| #51, #54, #55, #56 | "Dateien wechseln" panel closes on outside click/Escape, "Neues Projekt" tile, jump to the letter draft, "Ins Schreiben aufnehmen" / "Kein Problem" buttons |
+| #58, #64 | Plain words for units and item numbers |
+| #59, #65 | Case chat "Fragen an den Prüfassistenten"; suggested questions answered offline; review rules, history and work log in Claude's facts |
+| #60 | Ten demo bids, cost estimate as reference card, mocked estimate sources |
+| #61 | English flag explanations in the English UI |
+| #62 | Bid chart labels its reference lines in place |
+| #63 | Missing tender work in its own section above the Preisspiegel |
+| #66 | Left side menu, Go to top button, project history screen |
+| #68 | Flag cards in a two-column grid with a severity stripe and three key-number boxes (#42) |
+| #69 | Trade grouping of items (Claude with fallback) with clerk feedback, synced chart and price table; ADR 0002 and 0003 |
+| #70 | Case review in three guided steps (Vergleichen, Hinweise prüfen, Schreiben senden) with a next-action button in the summary (#38, #39) |
 
-PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
+Open pull requests: #71 (UI) and #73 (rename to Vergabekompass, new logo). No open issues.
 
 Last verified on 2026-12-10:
 
@@ -77,18 +91,11 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
 
 The case view splits the clerk's workflow into four left-navigated pages (`Bieterübersicht`, `Preisspiegel`, `Issue-Tracker`, `Brief an Bieter`) with a floating `Amtsstempel` review assistant available on every page (#38, #39, #71).
-
 ## 4. Open items
-
-- [x] Show a clear next action at the top of a case and split the review into three steps (#38, #39).
-
-- [x] The bid review spells out item numbers and units (#45).
-
-- [x] The bid chart shows reference values next to their lines (#53).
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
-- [ ] Repeat the live Claude check on the combined workspace.
+- [ ] Repeat the live Claude check on the three-step case review.
 - [ ] Complete the five check parts in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
@@ -106,10 +113,6 @@ The case view splits the clerk's workflow into four left-navigated pages (`Biete
 - Send anything to a bidder automatically.
 
 ## 6. Change log
-
-- 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
-
-- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
@@ -144,6 +147,10 @@ The case view splits the clerk's workflow into four left-navigated pages (`Biete
 - 2026-12-10: English note on the bid review page shortened to "Source texts stay in German." (the rule that the English UI says so stays).
 - 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
+- 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
+- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 - 2026-12-10: Flag cards arranged in a two-column desktop grid with a left severity stripe, clear header hierarchy, and three framed key-number boxes (offered price, middle bid, cost estimate) so key figures stand out (#42).
 - 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
+- 2026-12-10: Docs synced with `main` after #70 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-19, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).
+- 2026-12-10: Preisspiegel column headers show the fictional company names instead of "Bieter A–J" (#74); long names wrap in the header.
 - 2026-12-10: Restructured case UI into four left-navigated pages (`Bieterübersicht` compact mini-list with informal estimate and dynamic bidder-specific LV/risk details, `Preisspiegel` with groupings and chart, `Issue-Tracker` with required `"Kein Problem"` justification textbox, and `Brief an Bieter` clickable/editable for any bidder including free-text), plus a floating `Amtsstempel` review assistant widget across all pages (#71).
