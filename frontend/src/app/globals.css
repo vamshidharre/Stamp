@@ -288,9 +288,9 @@ h2 {
 }
 .bid-active .bid-rank { color: #fff; background: var(--cobalt); }
 
-.bid-label { font-weight: 650; }
-.bid-name, .bid-total, .bid-dev, .bid-badges { grid-column: 1 / -1; }
-.bid-name { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+.bid-label { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+.bid-button > .bid-rank { align-self: start; }
+.bid-total, .bid-dev, .bid-badges { grid-column: 1 / -1; }
 .bid-total {
   font-size: 24px;
   line-height: 1.25;
