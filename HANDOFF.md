@@ -47,7 +47,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
 | #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
-| #8 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
+| #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
 
 Verified on 2026-12-10:
 
