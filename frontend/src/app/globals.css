@@ -380,6 +380,8 @@ h2 {
 
 .prices tr:last-child td, .prices tr:last-child th { border-bottom: 0; }
 .prices th.num { text-align: right; }
+.prices thead th.col-bidder { min-width: 7.5rem; vertical-align: bottom; white-space: normal; }
+.col-bidder-name { display: block; max-width: 10rem; margin-left: auto; line-height: 1.3; text-wrap: balance; }
 .prices .oz { font-family: var(--mono); color: var(--muted); text-align: left; font-weight: 400; }
 .prices td:has(> button) { padding: 0; }
 
