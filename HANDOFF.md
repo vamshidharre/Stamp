@@ -128,3 +128,4 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 - 2026-12-10: Demo has 10 fictional bids instead of 4 (#19); the cost estimate is a dashed reference card among the bids (#35) with a mocked "Herkunft der Schätzung" sources panel (#23); the bid chart uses short labels when bars get narrow.
 - 2026-12-10: "Change files" panel in the case view closes on a click outside it and on Escape (focus returns to the button), not only on its own button (#51).
 - 2026-12-10: Unit abbreviations shown in plain words on screen (psch → pauschal / lump sum, St → Stück / pcs, h → Std. / hrs, m2/m3 → m²/m³); the letter keeps the tender units (part of #45).
+- 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
