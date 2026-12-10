@@ -9,6 +9,8 @@ from vergabeguard.claude_ai import only_known_numbers
 from vergabeguard.demo_data import DEMO_DIR, TRAP_DUMPING
 from vergabeguard.fmt import eur
 from vergabeguard.law import load_law
+from vergabeguard.review import tender_risks
+from vergabeguard.scenario import load_demo
 
 TRAP = "bieter_D_schnellabriss"
 
@@ -35,6 +37,15 @@ def test_risks_quote_the_tender_text(client: TestClient) -> None:
     ozs = {r["oz"] for r in risks}
     assert {"02.0010", "02.0060"} <= ozs
     assert all(r["source"]["quote"] for r in risks)
+
+
+def test_risk_sources_point_to_their_item(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    tender, _ = load_demo()
+    texts = {i.oz: f"{i.short_text} {i.long_text}" for i in tender.items}
+    for risk in tender_risks(tender):
+        assert risk.source.ref == f"OZ {risk.oz}"
+        assert risk.source.quote in texts[risk.oz]
 
 
 def test_explanations_cover_every_flag(client: TestClient) -> None:
@@ -100,7 +111,39 @@ def test_german_money_format() -> None:
     assert eur(Decimal("456546.4")) == "456.546,40"
 
 
+def test_every_law_source_has_version_and_title() -> None:
+    for source in load_law().sources:
+        assert source.level
+        assert source.title
+        assert source.version
+        assert source.url.startswith("https://")
+
+
 def test_law_store_has_sources_for_letter() -> None:
     law = load_law()
     for source_id in ("vob_a_15_1", "vob_a_15_2", "vob_a_16d_1_2", "by_kommunal_1_1_1"):
         assert law.get(source_id).url.startswith("https://")
+
+
+def test_bid_file_in_tender_field_is_422(client: TestClient) -> None:
+    bid = (DEMO_DIR / "bieter_A_solide.X84").read_bytes()
+    files = [("tender", ("a.X84", bid)), ("bids", ("b.X84", bid)), ("bids", ("c.X84", bid))]
+    response = client.post("/api/cases", files=files)
+    assert response.status_code == 422
+    assert ".X83" in response.json()["detail"]
+
+
+def test_duplicate_bid_names_are_422(client: TestClient) -> None:
+    tender = (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()
+    bid = (DEMO_DIR / "bieter_A_solide.X84").read_bytes()
+    files = [("tender", ("t.X83", tender)), ("bids", ("a.X84", bid)), ("bids", ("a.X84", bid))]
+    assert client.post("/api/cases", files=files).status_code == 422
+
+
+def test_markup_only_letter_does_not_cite_low_price_rule(client: TestClient) -> None:
+    flags = client.get("/api/cases/demo").json()["analysis"]["flags"]
+    markup = [f["flag_id"] for f in flags if f["bidder_id"] == TRAP and f["kind"] == "markup"]
+    letter = client.post("/api/cases/demo/letter", json={"bidder_id": TRAP, "flag_ids": markup}).json()
+    cites = [s["ref"] for s in letter["sources"] if s["kind"] == "law"]
+    assert "§ 16d Abs. 1 Nr. 2 VOB/A" not in cites
+    assert "16d" not in letter["subject"]

@@ -9,7 +9,6 @@ from pygaeb.models.item import RichText
 
 PROJECT_NO = "MUSTER-2026-0815"
 PROJECT_NAME = "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch"
-CLIENT = "Stadt Musterstadt, Hochbauamt (fiktiv)"
 DEMO_DIR = Path(__file__).resolve().parents[2] / "data" / "demo"
 
 

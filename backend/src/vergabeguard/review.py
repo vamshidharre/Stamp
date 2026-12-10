@@ -206,7 +206,9 @@ def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today:
     if not flags:
         raise ValueError("Keine bestätigten Hinweise für diesen Bieter")
     law = load_law()
-    cites = [law.get(i) for i in ("vob_a_15_1", "vob_a_16d_1_2", "vob_a_15_2")]
+    has_low_price = any(f.kind is FlagKind.DUMPING for f in flags)
+    cite_ids = ("vob_a_15_1", "vob_a_16d_1_2", "vob_a_15_2") if has_low_price else ("vob_a_15_1", "vob_a_15_2")
+    cites = [law.get(i) for i in cite_ids]
     answer_by = fmt.day(today + timedelta(days=ANSWER_DAYS))
     table = _letter_table(flags)
     context = f"Projekt: {analysis.project_name}\nBestätigte Positionen:\n{table}\nRechtsgrundlagen:\n" + "\n".join(
@@ -224,9 +226,8 @@ def draft_letter(analysis: Analysis, bidder_id: str, flag_ids: list[str], today:
     allowed = numbers_in(context)
     parts = result if result is not None and only_known_numbers(result.model_dump().values(), allowed) else None
     text = parts or _fallback_letter()
-    subject = (
-        f"Aufklärung des Angebotsinhalts gemäß § 15 Abs. 1 Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A, {analysis.project_name}"
-    )
+    basis = "§ 15 Abs. 1 Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A" if has_low_price else "§ 15 Abs. 1 Nr. 1 VOB/A"
+    subject = f"Aufklärung des Angebotsinhalts gemäß {basis}, {analysis.project_name}"
     body = (
         "Sehr geehrte Damen und Herren,\n\n"
         f"{text.opening}\n\n{text.reasons}\n\n{table}\n\n"

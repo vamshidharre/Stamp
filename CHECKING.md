@@ -43,10 +43,11 @@ uv sync
 uv run ruff check
 uv run ruff format --check
 uv run ty check --error-on-warning
+uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, and "21 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "28 passed" from pytest.
 
 Frontend:
 
@@ -98,7 +99,7 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 8 | Read the flag cards | Each card has an explanation and ends with "Erklärung: Claude" |
 | 9 | Click **Bestätigt** on some cards, **Fehlalarm** on one | Bestätigt turns red, Fehlalarm greys the card out |
 | 10 | Click **Entwurf erstellen** | The button says "Claude formuliert den Entwurf …", then the letter appears (about 7 seconds) |
-| 11 | Read the letter | Red "ENTWURF" stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It cites § 15 Abs. 1 Nr. 1, § 16d Abs. 1 Nr. 2 and § 15 Abs. 2 VOB/A |
+| 11 | Read the letter | Red "ENTWURF" stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It cites § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A, plus § 16d Abs. 1 Nr. 2 VOB/A if a confirmed card is "Auffällig niedrig". Changing a decision afterwards removes the letter, so it never shows outdated flags |
 | 12 | Scroll to "Belege" | Each law citation has a "Quelle" link that opens the source page |
 
 Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to run, which is fine.

@@ -21,6 +21,7 @@ from vergabeguard.scenario import load_demo
 from vergabeguard.scoring import Analysis, analyse
 
 MAX_UPLOAD_BYTES = 5_000_000
+MAX_CASES = 50
 DEMO_CASE = "demo"
 
 
@@ -61,6 +62,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 cases: dict[str, Case] = {}
+cases_lock = threading.Lock()
 
 
 def _jsonable(value: object) -> object:
@@ -78,11 +80,22 @@ def _make_case(tender: Tender, bids: list[Bid]) -> Case:
 
 
 def _case(case_id: str) -> Case:
-    if case_id == DEMO_CASE and DEMO_CASE not in cases:
-        cases[DEMO_CASE] = _make_case(*load_demo())
-    if case_id not in cases:
-        raise HTTPException(status_code=404, detail="Unbekannter Vorgang")
-    return cases[case_id]
+    with cases_lock:
+        if case_id == DEMO_CASE and DEMO_CASE not in cases:
+            cases[DEMO_CASE] = _make_case(*load_demo())
+        if case_id not in cases:
+            raise HTTPException(status_code=404, detail="Unbekannter Vorgang")
+        return cases[case_id]
+
+
+def _store(case: Case) -> str:
+    case_id = uuid4().hex
+    with cases_lock:
+        uploaded = [key for key in cases if key != DEMO_CASE]
+        for key in uploaded[: max(0, len(uploaded) - MAX_CASES + 1)]:
+            del cases[key]
+        cases[case_id] = case
+    return case_id
 
 
 def _case_view(case_id: str, case: Case) -> object:
@@ -115,14 +128,16 @@ def get_case(case_id: str) -> object:
     return _case_view(case_id, _case(case_id))
 
 
-async def _save(upload: UploadFile, folder: Path) -> Path:
+async def _save(upload: UploadFile, folder: Path, suffix: str) -> Path:
     name = Path(upload.filename or "").name
-    if Path(name).suffix.upper() not in {".X83", ".X84"}:
-        raise HTTPException(status_code=422, detail=f"Nur GAEB X83/X84: {name}")
+    if Path(name).suffix.upper() != suffix:
+        raise HTTPException(status_code=422, detail=f"Erwartet wird eine {suffix}-Datei: {name}")
+    path = folder / name
+    if path.exists():
+        raise HTTPException(status_code=422, detail=f"Dateiname doppelt: {name}")
     data = await upload.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail=f"Datei zu groß: {name}")
-    path = folder / name
     path.write_bytes(data)
     return path
 
@@ -131,14 +146,16 @@ async def _save(upload: UploadFile, folder: Path) -> Path:
 async def create_case(tender: Annotated[UploadFile, File()], bids: Annotated[list[UploadFile], File()]) -> object:
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        tender_path = await _save(tender, folder)
-        bid_paths = [await _save(b, folder) for b in bids]
+        tender_path = await _save(tender, folder, ".X83")
+        bid_paths = [await _save(b, folder, ".X84") for b in bids]
+        stems = [p.stem.lower() for p in bid_paths]
+        if len(set(stems)) != len(stems):
+            raise HTTPException(status_code=422, detail="Zwei Angebote haben denselben Dateinamen")
         try:
             parsed = _make_case(read_tender(tender_path), [read_bid(p, p.stem) for p in bid_paths])
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
-    case_id = uuid4().hex
-    cases[case_id] = parsed
+    case_id = _store(parsed)
     return _case_view(case_id, parsed)
 
 

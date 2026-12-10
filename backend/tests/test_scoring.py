@@ -1,4 +1,7 @@
+from dataclasses import replace
 from decimal import Decimal
+
+import pytest
 
 from vergabeguard.demo_data import TRAP_DUMPING, TRAP_INFLATED
 from vergabeguard.gaeb_io import Bid, Tender, TenderItem
@@ -63,3 +66,20 @@ def test_alert_thresholds() -> None:
     assert alert_for_gap(Decimal("10")) == AlertLevel.AMBER
     assert alert_for_gap(Decimal("20")) == AlertLevel.AMBER
     assert alert_for_gap(Decimal("20.1")) == AlertLevel.RED
+
+
+def test_bid_missing_a_price_is_rejected() -> None:
+    tender, bids = load_demo()
+    first = bids[0]
+    prices = {oz: price for oz, price in first.unit_prices.items() if oz != "03.0010"}
+    with pytest.raises(ValueError, match="03.0010"):
+        analyse(tender, [replace(first, unit_prices=prices), *bids[1:]])
+
+
+def test_demo_ranking_and_median_gaps() -> None:
+    analysis = analyse(*load_demo())
+    assert [b.rank for b in analysis.bids] == [1, 2, 3, 4]
+    assert analysis.bids[0].gap_to_next_pct == Decimal("23.0")
+    assert analysis.bids[-1].gap_to_next_pct is None
+    assert analysis.bids[0].deviation_from_median_pct < 0
+    assert analysis.gap_lowest_to_median_pct == Decimal("26.5")

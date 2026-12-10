@@ -82,7 +82,7 @@ From top to bottom:
 
 Each explanation, risk and letter says whether Claude wrote it ("Claude") or a fixed text block was used ("Textbaustein" or "Stichwortregel").
 
-Decisions (confirmed or false alarm) live only in the browser. Reloading the page or loading another case clears them. The frontend never sends anything outside the app; the letter is copied by hand after a person has read it.
+Decisions (confirmed or false alarm) live only in the browser. Changing a decision removes a letter already shown, so the letter always matches the current decisions. Reloading the page or loading another case clears them. The frontend never sends anything outside the app; the letter is copied by hand after a person has read it.
 
 ## How it talks to the backend
 
