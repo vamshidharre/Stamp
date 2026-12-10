@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "estimate_name": "Kostenschätzung Hochbauamt Musterstadt (fiktiv)",
+  "summary": "Die Einheitspreise stammen aus drei abgerechneten Abbruch-Losen der Stadt und einer Baupreis-Datenbank. Ältere Preise wurden mit dem Baupreisindex auf 2026 hochgerechnet; je Position gilt der Median der Quellen. Für die Entsorgung gilt die aktuelle Preisliste des Entsorgungszentrums, weil diese Preise stark schwanken.",
+  "sources": [
+    {
+      "name": "Rückbau Hauptschule Musterstadt-Nord, Los 2 (fiktiv)",
+      "kind": "past_tender",
+      "year": 2022,
+      "items_used": 19,
+      "index_pct": "14.2",
+      "categories": ["01", "02", "03", "05"]
+    },
+    {
+      "name": "Abbruch Turnhalle Musterdorf (fiktiv)",
+      "kind": "past_tender",
+      "year": 2023,
+      "items_used": 11,
+      "index_pct": "8.9",
+      "categories": ["01", "03"]
+    },
+    {
+      "name": "Rückbau Verwaltungsgebäude Musterstadt (fiktiv)",
+      "kind": "past_tender",
+      "year": 2024,
+      "items_used": 16,
+      "index_pct": "4.1",
+      "categories": ["01", "02", "05"]
+    },
+    {
+      "name": "Baupreis-Datenbank, Region Süd (fiktiv)",
+      "kind": "price_database",
+      "year": 2026,
+      "items_used": 20,
+      "index_pct": null,
+      "categories": ["01", "02", "03", "05"]
+    },
+    {
+      "name": "Preisliste Entsorgungszentrum Musterkreis (fiktiv)",
+      "kind": "price_list",
+      "year": 2026,
+      "items_used": 4,
+      "index_pct": null,
+      "categories": ["04"]
+    }
+  ]
+}
