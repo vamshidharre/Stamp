@@ -523,6 +523,7 @@ blockquote {
 
 .letter {
   margin-top: 16px;
+  scroll-margin-top: 16px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);

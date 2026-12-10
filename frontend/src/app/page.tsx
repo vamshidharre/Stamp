@@ -9,6 +9,7 @@ import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
+import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
@@ -260,14 +261,7 @@ export default function Home() {
               headingRef={boardHeading}
               onOpenDemo={openDemo}
             />
-            <details className="board-import">
-              <summary className="btn">
-                <Files size={16} aria-hidden="true" />
-                <span>{t.board.importFiles}</span>
-                <ChevronDown size={15} aria-hidden="true" />
-              </summary>
-              {uploadDock}
-            </details>
+            <NewProjectTile>{uploadDock}</NewProjectTile>
           </>
         ) : null}
 
