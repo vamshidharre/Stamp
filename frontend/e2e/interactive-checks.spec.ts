@@ -14,6 +14,11 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.locator(".alert-value")).toHaveText("23,0 %");
   const menu = page.getByRole("navigation", { name: "Hauptmenü" });
   await expect(menu.getByRole("button", { name: "Angebotsprüfung" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: "9 Hinweise prüfen" })).toBeVisible();
+
+  await page.mouse.wheel(0, 3000);
+  await page.getByRole("button", { name: "Nach oben" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
   const flaggedPrice = page.getByRole("button", { name: /Bieter D, Position 01\.0010/ });
   await flaggedPrice.focus();
@@ -21,6 +26,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   const finding = page.locator(".flag.is-selected");
   await expect(finding).toBeFocused();
   await finding.getByRole("button", { name: "Ins Schreiben aufnehmen" }).click();
+  await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const fullView = page.getByRole("button", { name: "Vollansicht" });
   await fullView.click();
@@ -29,10 +35,6 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(fullView).toBeFocused();
-
-  await page.mouse.wheel(0, 3000);
-  await page.getByRole("button", { name: "Nach oben" }).click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
   await menu.getByRole("button", { name: "Projekthistorie" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Erfahrungsregister (§ 16b VOB/A) · Bieter D" })).toBeFocused();
@@ -63,6 +65,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
   const menuEn = page.getByRole("navigation", { name: "Main menu" });
   await menuEn.getByRole("button", { name: "Bid review" }).click();
+  await menuEn.getByRole("button", { name: "Price findings" }).click();
   await page.getByText(/^More flags on other bidders/).click();
   const explanation = page.locator(".others .flag-details").first();
   await explanation.getByText("Explanation and rule", { exact: true }).click();

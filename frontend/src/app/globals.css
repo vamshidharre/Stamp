@@ -222,8 +222,9 @@ h2 {
 }
 .alert-main { color: var(--ink); font-size: 14px; font-weight: 550; }
 .alert-sub { color: var(--muted); font-size: 12px; }
+.alert-actions { margin-top: 10px; }
 
-.bid-overview { margin-top: 20px; }
+.bid-overview { margin-top: 0; }
 
 .bid-overview-head {
   display: flex;

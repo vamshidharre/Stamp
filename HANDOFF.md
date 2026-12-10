@@ -69,14 +69,18 @@ PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding 
 Last verified on 2026-12-10:
 
 - Backend: Ruff lint and formatting, ty, Vulture, and **72 pytest cases** pass.
-- Frontend: Oxlint, Knip, and the production build pass. **Six Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
+- Frontend: Oxlint, Knip, and the production build pass. **Seven Chromium end-to-end tests** cover the demo, guided three-step review, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
 The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
 
 The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
 
+The case view splits the clerk's workflow into three guided steps (`Compare`, `Check warnings`, `Send letter`) with a next-action button in the case summary (#38, #39).
+
 ## 4. Open items
+
+- [x] Show a clear next action at the top of a case and split the review into three steps (#38, #39).
 
 - [x] The bid review spells out item numbers and units (#45).
 
@@ -140,3 +144,4 @@ The price table, findings and upload errors show plain item-number labels. Units
 - 2026-12-10: English note on the bid review page shortened to "Source texts stay in German." (the rule that the English UI says so stays).
 - 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
+- 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
