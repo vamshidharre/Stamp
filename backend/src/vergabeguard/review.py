@@ -10,14 +10,18 @@ from vergabeguard.gaeb_io import Tender
 from vergabeguard.law import load_law
 from vergabeguard.scoring import Analysis, Flag, FlagKind
 
+MISSING_ASBESTOS = "Keine Position für Schadstofferkundung und Arbeiten nach TRGS 519 im LV"
+MISSING_SURVEY = "Keine Position für Schadstofferkundung und Schadstoffsanierung im LV"
 RISK_TERMS = {
-    "faserzement": "Faserzement kann bei Baujahr vor 1993 Asbest enthalten",
-    "floor-flex": "Floor-Flex-Platten enthalten bei Baujahr vor 1993 häufig Asbest",
-    "asbest": "Asbest im Leistungstext genannt",
-    "teer": "Teerhaltige Stoffe (PAK) möglich",
-    "kmf": "Künstliche Mineralfasern (KMF) möglich",
-    "pcb": "PCB-haltige Fugenmassen möglich",
+    "faserzement": ("Faserzement kann bei Baujahr vor 1993 Asbest enthalten", MISSING_ASBESTOS),
+    "floor-flex": ("Floor-Flex-Platten enthalten bei Baujahr vor 1993 häufig Asbest", MISSING_ASBESTOS),
+    "asbest": ("Asbest im Leistungstext genannt", MISSING_ASBESTOS),
+    "teer": ("Teerhaltige Stoffe (PAK) möglich", MISSING_SURVEY),
+    "kmf": ("Künstliche Mineralfasern (KMF) möglich", MISSING_SURVEY),
+    "mineralfaser": ("Alte Mineralfaserplatten können künstliche Mineralfasern (KMF) enthalten", MISSING_SURVEY),
+    "pcb": ("PCB-haltige Fugenmassen möglich", MISSING_SURVEY),
 }
+RISK_ALLOWED_NUMBERS = "Baujahr 1972, TRGS 519"
 SAFETY_TERMS = ("trgs 519", "asbestsanierung", "schadstoffsanierung")
 ANSWER_DAYS = 7
 MAX_RISKS = 4
@@ -106,7 +110,7 @@ def _tender_has_safety_item(tender: Tender) -> bool:
 def _fallback_risks(tender: Tender) -> list[Risk]:
     risks: list[Risk] = []
     for item in tender.items:
-        for term, finding in RISK_TERMS.items():
+        for term, (finding, missing) in RISK_TERMS.items():
             quote = next((t for t in (item.long_text, item.short_text) if term in t.lower()), None)
             if quote is None:
                 continue
@@ -114,7 +118,7 @@ def _fallback_risks(tender: Tender) -> list[Risk]:
                 Risk(
                     oz=item.oz,
                     finding=finding,
-                    missing="Keine Position für Schadstofferkundung und Arbeiten nach TRGS 519 im LV",
+                    missing=missing,
                     source=Source("lv", f"OZ {item.oz}", quote, ""),
                     by_claude=False,
                 )
@@ -134,7 +138,8 @@ def tender_risks(tender: Tender) -> list[Risk]:
         "Nenne nur Positionen, in deren Text ein Material ausdrücklich genannt ist, das bei diesem Baujahr "
         "typischerweise Asbest oder andere Schadstoffe enthält, obwohl das LV keine Schadstoffsanierung nach "
         "TRGS 519 enthält. Keine Vermutungen über nicht genannte Materialien. Höchstens 4 Positionen, die "
-        "wichtigste zuerst. Feld finding: ein Satz. Feld missing: ein Satz, was im LV fehlt.",
+        "wichtigste zuerst. Feld finding: ein Satz. Feld missing: ein Satz, was im LV fehlt. Außer Baujahr 1972 und "
+        "TRGS 519 keine Zahlen, keine Abfallschlüssel und keine weiteren Regelwerke nennen.",
         RisksOut,
     )
     if result is None:
@@ -143,7 +148,10 @@ def tender_risks(tender: Tender) -> list[Risk]:
     checked = [
         Risk(r.oz, r.finding, r.missing, Source("lv", f"OZ {r.oz}", r.quote, ""), True)
         for r in result.risks
-        if r.oz in by_oz and r.quote and r.quote in by_oz[r.oz]
+        if r.oz in by_oz
+        and r.quote
+        and r.quote in by_oz[r.oz]
+        and only_known_numbers([r.finding, r.missing], numbers_in(f"{by_oz[r.oz]} {RISK_ALLOWED_NUMBERS}"))
     ][:MAX_RISKS]
     return checked or _fallback_risks(tender)
 
@@ -205,16 +213,21 @@ def explain_flags(analysis: Analysis) -> list[Explanation]:
     result = ask(
         "Du unterstützt eine Vergabestelle. Erkläre jeden Preis-Hinweis in zwei Sätzen auf Deutsch, für "
         "Sachbearbeiter ohne Kalkulationswissen. Verwende nur Zahlen, die in den Fakten stehen. "
-        "Keine eigenen Berechnungen, keine rechtliche Bewertung. Wenn Gegenpositionen genannt sind, weise darauf "
+        "Keine eigenen Berechnungen, keine Zahlwörter oder Vielfache wie doppelt oder dreimal, "
+        "keine rechtliche Bewertung. Wenn Gegenpositionen genannt sind, weise darauf "
         "hin, dass die Kosten dorthin verschoben sein könnten und der Bieter das erklären soll; das ist eine "
         "Frage, kein Befund.",
         "Fakten (aus Code berechnet):\n" + facts + "\n\nGib für jede flag_id genau eine Erklärung zurück.",
         ExplanationsOut,
     )
-    allowed = numbers_in(facts)
+    allowed = {f.flag_id: numbers_in(_flag_facts(analysis, f)) for f in flags}
     by_claude = {}
     if result is not None:
-        by_claude = {e.flag_id: e.text for e in result.items if only_known_numbers([e.text], allowed)}
+        by_claude = {
+            e.flag_id: e.text
+            for e in result.items
+            if e.flag_id in allowed and only_known_numbers([e.text], allowed[e.flag_id])
+        }
     return [
         Explanation(f.flag_id, by_claude[f.flag_id], True)
         if f.flag_id in by_claude

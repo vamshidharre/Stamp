@@ -51,13 +51,16 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
 | #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
 | #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
+| #8 | UI translated DE/EN with a typed dictionary and language switch |
+| #10 | Outside reference (cost estimate), cost-shift reasoning, confidential letter (§ 14 Abs. 8 VOB/A) |
+| #9 | Stricter checks on Claude's answers: risk texts number-checked, number words rejected, per-flag check, 3 risks in both modes |
 | `feat/bid-breakdown-chart` | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
 
 Verified on 2026-12-10:
 
-- Backend: ruff, ty, vulture clean; **38 tests pass**.
+- Backend: ruff, ty, vulture clean; **43 tests pass**.
 - Frontend: oxlint, knip, build clean.
-- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 2 hazardous-material risks with quotes; letter drafted in about 7 s.
+- Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
 
 ## 5. Run and check
 
@@ -94,4 +97,5 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: PRD moved to `docs/prd/`, Arc42 and ADR 0001 added.
 - 2026-12-10: Friedrich's review: letter no longer reveals the median or other bids (§ 14 Abs. 8 VOB/A); outside reference via the authority's cost estimate (item and total); cost-shift box and letter question; "Median" explained as "mittleres Angebot".
 - 2026-12-10: UI translated DE/EN with a typed dictionary per language and a language switch (branch `feat/i18n-de-en`).
+- 2026-12-10: Stricter checks on Claude's answers (Part D): risk texts number-checked, number words rejected, each explanation checked against its own flag; keyword rule finds Mineralfaser so both modes show the same 3 risks.
 - 2026-12-10: Added stacked bid breakdown bar chart with estimate/median lines and `?` flag markers, interactive bidder/category selection, and fixed summary card text overflow (`feat/bid-breakdown-chart`).
