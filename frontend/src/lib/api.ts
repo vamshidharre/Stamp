@@ -189,13 +189,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => request<Health>("/api/health"),
   demo: () => request<CaseView>("/api/cases/demo"),
-  upload: (tender: File, bids: File[], estimate: File | null) => {
-    const form = new FormData();
-    form.append("tender", tender);
-    bids.forEach((bid) => form.append("bids", bid));
-    if (estimate) form.append("estimate", estimate);
-    return request<CaseView>("/api/cases", { method: "POST", body: form });
-  },
   risks: (caseId: string) => request<Risk[]>(`/api/cases/${caseId}/risks`),
   explanations: (caseId: string) => request<Explanation[]>(`/api/cases/${caseId}/explanations`),
   letter: (caseId: string, bidderId: string, flagIds: string[]) =>

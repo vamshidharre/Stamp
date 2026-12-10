@@ -7,9 +7,10 @@ interface NumberTickerProps {
   value: number;
   format: (n: number) => string;
   className?: string;
+  duration?: number;
 }
 
-export function NumberTicker({ value, format, className }: NumberTickerProps) {
+export function NumberTicker({ value, format, className, duration = 0.42 }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const previous = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
@@ -30,7 +31,7 @@ export function NumberTicker({ value, format, className }: NumberTickerProps) {
       return;
     }
     const controls = animate(from, value, {
-      duration: 0.42,
+      duration,
       ease: [0.23, 1, 0.32, 1],
       onUpdate: (latest) => {
         if (ref.current) ref.current.textContent = format(latest);
@@ -40,7 +41,7 @@ export function NumberTicker({ value, format, className }: NumberTickerProps) {
       },
     });
     return () => controls.stop();
-  }, [value, format, reduceMotion]);
+  }, [value, format, reduceMotion, duration]);
 
   return (
     <span ref={ref} className={className ? `num-ticker ${className}` : "num-ticker"}>

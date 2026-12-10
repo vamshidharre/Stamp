@@ -31,7 +31,7 @@ interface Segment {
   markupCount: number;
 }
 
-const SEGMENT_COLORS = ["#dce3eb", "#c0ccd9", "#9fb0c3", "#7b91a8", "#566f89", "#94a3b8"];
+const SEGMENT_COLORS = ["#dce1d8", "#c3cbbf", "#a7b1a3", "#8a9587", "#6b776a", "#b4bcb0"];
 const MAX_GROUPS = 5;
 
 function ozPrefix(oz: string): string {
@@ -283,7 +283,7 @@ export function BidBreakdownChart({
               const y = yFor(tick);
               return (
                 <g key={tick}>
-                  <line x1={chartLeft} y1={y} x2={chartRight} y2={y} stroke="#e7e3da" strokeWidth={1} />
+                  <line x1={chartLeft} y1={y} x2={chartRight} y2={y} stroke="#e3e6df" strokeWidth={1} />
                   <text x={chartLeft - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
                     {fmt.compactMoney(tick)}
                   </text>
@@ -319,7 +319,7 @@ export function BidBreakdownChart({
                       height={Math.max(chartBottom - yTop + 8, 12)}
                       rx={5}
                       fill="none"
-                      stroke="#1f3a5f"
+                      stroke="#3a3a8f"
                       strokeWidth={2}
                     />
                   ) : null}
@@ -334,17 +334,17 @@ export function BidBreakdownChart({
                     const isGroupDimmed =
                       categoryFilter !== null && !seg.group.isOther && categoryFilter !== seg.group.key;
                     const fill = hasDumping
-                      ? "#f5c6c2"
+                      ? "#f6d3d8"
                       : hasMarkup
-                        ? "#f7dcb4"
+                        ? "#f6e7a1"
                         : seg.group.color;
                     const stroke = hasDumping
-                      ? "#b3261e"
+                      ? "#c0142c"
                       : hasMarkup
-                        ? "#a15c00"
+                        ? "#7a5c00"
                         : "#ffffff";
                     const strokeWidth = hasFlags || isHovered ? 1.75 : 1;
-                    const badgeColor = hasDumping ? "#b3261e" : "#a15c00";
+                    const badgeColor = hasDumping ? "#c0142c" : "#7a5c00";
                     const renderedHeight = Math.max(segHeight, hasFlags ? 3 : 1);
                     const renderedY = hasFlags && segHeight < 3 ? yStart - (3 - segHeight) : yStart;
 
@@ -474,7 +474,7 @@ export function BidBreakdownChart({
                   y1={yEstimate}
                   x2={chartRight}
                   y2={yEstimate}
-                  stroke="#1f3a5f"
+                  stroke="#3a3a8f"
                   strokeWidth={2}
                 />
                 <line
@@ -482,7 +482,7 @@ export function BidBreakdownChart({
                   y1={yEstimate}
                   x2={chartRight + 10}
                   y2={yEstimateLabel}
-                  stroke="#1f3a5f"
+                  stroke="#3a3a8f"
                   strokeWidth={1.5}
                 />
                 <rect
@@ -491,7 +491,7 @@ export function BidBreakdownChart({
                   width={234}
                   height={22}
                   rx={4}
-                  fill="#1f3a5f"
+                  fill="#3a3a8f"
                 />
                 <text
                   x={chartRight + 18}
@@ -510,7 +510,7 @@ export function BidBreakdownChart({
                   y1={yMedian}
                   x2={chartRight}
                   y2={yMedian}
-                  stroke="#0f766e"
+                  stroke="#22272b"
                   strokeWidth={2}
                   strokeDasharray="6 4"
                 />
@@ -519,7 +519,7 @@ export function BidBreakdownChart({
                   y1={yMedian}
                   x2={chartRight + 10}
                   y2={yMedianLabel}
-                  stroke="#0f766e"
+                  stroke="#22272b"
                   strokeWidth={1.5}
                 />
                 <rect
@@ -528,7 +528,7 @@ export function BidBreakdownChart({
                   width={234}
                   height={22}
                   rx={4}
-                  fill="#0f766e"
+                  fill="#22272b"
                 />
                 <text
                   x={chartRight + 18}

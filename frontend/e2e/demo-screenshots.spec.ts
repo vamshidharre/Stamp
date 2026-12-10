@@ -5,7 +5,7 @@ const hideDevOverlay = "nextjs-portal { display: none !important; }";
 
 test("demo case loads and is captured", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Demo laden: Rückbau Grundschule (1972)" }).click();
+  await page.getByRole("button", { name: /Rückbau Grundschule Musterstadt/ }).click();
 
   await expect(page.getByRole("heading", { name: "Preisspiegel" })).toBeVisible();
   await expect(page.getByText("Claude liest das Leistungsverzeichnis")).toBeHidden();

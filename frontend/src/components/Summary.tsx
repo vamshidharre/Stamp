@@ -1,13 +1,9 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
-import { useCallback } from "react";
 
-import { NumberTicker } from "@/components/NumberTicker";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, BidderHistory } from "@/lib/api";
-import { bidderLetter } from "@/lib/format";
 
 interface SummaryProps {
   analysis: Analysis;
@@ -18,47 +14,12 @@ interface SummaryProps {
 
 export function Summary({ analysis, activeBidderId, histories, onSelectBidder }: SummaryProps) {
   const { t, fmt } = useI18n();
-  const lowest = analysis.bids.find((bid) => bid.bidder_id === analysis.lowest_bidder_id);
-  const lowestFlags = analysis.flags.filter((flag) => flag.bidder_id === analysis.lowest_bidder_id).length;
-
-  const formatMoneyTick = useCallback((n: number) => fmt.money(n.toFixed(2)), [fmt]);
-  const formatPctTick = useCallback((n: number) => fmt.pct(n.toFixed(1)), [fmt]);
-
-  const AlertIcon = analysis.alert === "red" ? AlertTriangle : analysis.alert === "amber" ? Info : CheckCircle2;
 
   return (
-    <section className="summary">
-      <motion.div
-        className={`alert alert-${analysis.alert}`}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-      >
-        <p className="alert-kicker">
-          <AlertIcon size={14} aria-hidden="true" />
-          <span>{t.summary.headline[analysis.alert]}</span>
-        </p>
-        <p className="alert-main">
-          {t.summary.lowestBefore(t.common.bidder(lowest ? bidderLetter(lowest.bidder_id) : "?"))}
-          <strong className="num-strong">
-            <NumberTicker value={Number(analysis.gap_lowest_to_second_pct)} format={formatPctTick} />
-          </strong>
-          {t.summary.lowestAfter}
-        </p>
-        <p className="alert-sub">
-          {t.summary.belowMedian(fmt.pct(analysis.gap_lowest_to_median_pct))} · {t.summary.flaggedPrices(lowestFlags)}{" "}
-          · {t.summary.thresholds}
-        </p>
-        {analysis.estimate_total ? (
-          <p className="alert-sub">
-            {t.summary.estimate(fmt.money(analysis.estimate_total))} · {t.summary.estimateRule}
-          </p>
-        ) : null}
-      </motion.div>
-
+    <div className="summary">
       <LayoutGroup id="summary-bids">
         <ol className="bids">
-          {analysis.bids.map((bid, idx) => {
+          {analysis.bids.map((bid) => {
             const isLowest = bid.bidder_id === analysis.lowest_bidder_id;
             const isActive = bid.bidder_id === activeBidderId;
             const flagCount = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id).length;
@@ -66,15 +27,8 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
             const cardClasses = ["bid", isLowest ? "bid-lowest" : "", isActive ? "bid-active" : ""]
               .filter(Boolean)
               .join(" ");
-            const delay = Math.min(idx * 0.045, 0.16);
             return (
-              <motion.li
-                key={bid.bidder_id}
-                className={cardClasses}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay, ease: [0.23, 1, 0.32, 1] }}
-              >
+              <li key={bid.bidder_id} className={cardClasses}>
                 {isActive ? (
                   <motion.span
                     layoutId="active-bidder-ring"
@@ -94,7 +48,7 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
                   <span className="bid-rank">{bid.rank}</span>
                   <span className="bid-name">{bid.bidder_name}</span>
                   <span className="bid-total">
-                    <NumberTicker value={Number(bid.total)} format={formatMoneyTick} />
+                    {fmt.money(bid.total)}
                   </span>
                   <span className="bid-dev">
                     <span>
@@ -124,11 +78,11 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
                     ) : null}
                   </span>
                 </motion.button>
-              </motion.li>
+              </li>
             );
           })}
         </ol>
       </LayoutGroup>
-    </section>
+    </div>
   );
 }
