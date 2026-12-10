@@ -78,7 +78,7 @@ All merged on `main`:
 | #69 | Trade grouping of items (Claude with fallback) with clerk feedback, synced chart and price table; ADR 0002 and 0003 |
 | #70 | Case review in three guided steps (Vergleichen, Hinweise prüfen, Schreiben senden) with a next-action button in the summary (#38, #39) |
 
-Open pull request: #84 (rename to Vergabekompass, new logo, closes #73).
+The tool was renamed to Vergabekompass with a new logo in #84.
 
 Last verified on 2026-12-10:
 
