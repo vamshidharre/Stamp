@@ -148,3 +148,4 @@ Last verified on 2026-12-10:
 - 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
 - 2026-12-10: README reordered for investors and judges (`worktree-docs-readme-pitch`): one-minute summary table, "Why it matters", "Why a town can trust it", accountability of the clerk, fit with GAEB/VOB/A, and a roadmap with sharing across towns, EU hosting and an audit trail.
 - 2026-12-10: Docs synced with `main` after #70 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-19, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).
+- 2026-12-10: Preisspiegel column headers show the fictional company names instead of "Bieter A–J" (#74); long names wrap in the header.
