@@ -144,4 +144,5 @@ The case view splits the clerk's workflow into three guided steps (`Compare`, `C
 - 2026-12-10: English note on the bid review page shortened to "Source texts stay in German." (the rule that the English UI says so stays).
 - 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
+- 2026-12-10: Flag cards arranged in a two-column desktop grid with a left severity stripe, clear header hierarchy, and three framed key-number boxes (offered price, middle bid, cost estimate) so key figures stand out (#42).
 - 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).

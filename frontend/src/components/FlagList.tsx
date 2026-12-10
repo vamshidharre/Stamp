@@ -119,33 +119,43 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
                   transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                   className={`flag flag-card-${flag.kind} ${selected === flag.flag_id ? "is-selected" : ""} ${decision ? `is-${decision}` : ""}`}
                 >
-                  <header>
-                    <span className={`tag tag-${flag.kind}`}>
-                      <KindIcon size={13} aria-hidden="true" />
-                      <span>{t.flags.kind[flag.kind]}</span>
-                    </span>
-                    <span className="flag-title">
-                      {t.common.bidder(bidderLetter(flag.bidder_id))} · {t.common.item(flag.oz)}{" "}
-                      <span lang="de">{flag.short_text}</span>
-                    </span>
+                  <header className="flag-header">
+                    <div className="flag-meta">
+                      <span className={`tag tag-${flag.kind}`}>
+                        <KindIcon size={13} aria-hidden="true" />
+                        <span>{t.flags.kind[flag.kind]}</span>
+                      </span>
+                      <span className="flag-oz">{t.common.item(flag.oz)}</span>
+                      <span className="flag-bidder">{t.common.bidder(bidderLetter(flag.bidder_id))}</span>
+                    </div>
+                    <p className="flag-item" lang="de">{flag.short_text}</p>
                   </header>
                   <div className="flag-stats">
+                    <div className="flag-stat flag-stat-offered">
+                      <span className="flag-stat-label">{t.flags.offeredLabel}</span>
+                      <span className="flag-stat-value num">
+                        {fmt.money(flag.unit_price)}
+                        <span className="flag-stat-unit">/{t.common.unit(flag.unit)}</span>
+                      </span>
+                      <span className="flag-stat-ref num">
+                        {fmt.qty(flag.qty)} {t.common.unit(flag.unit)}
+                      </span>
+                    </div>
                     {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
-                      <p className={flag.basis.includes("bids") ? "flag-stat is-fired" : "flag-stat"}>
+                      <div className={flag.basis.includes("bids") ? "flag-stat is-fired" : "flag-stat"}>
+                        <span className="flag-stat-label">{t.flags.medianLabel}</span>
                         <span className="flag-stat-value num">{fmt.signedPct(flag.deviation_pct)}</span>
-                        <span className="flag-stat-label">{t.flags.vsMedian(fmt.money(flag.median_unit_price))}</span>
-                      </p>
+                        <span className="flag-stat-ref num">{t.flags.medianRef(fmt.money(flag.median_unit_price))}</span>
+                      </div>
                     ) : null}
                     {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
-                      <p className={flag.basis.includes("estimate") ? "flag-stat is-fired" : "flag-stat"}>
+                      <div className={flag.basis.includes("estimate") ? "flag-stat is-fired" : "flag-stat"}>
+                        <span className="flag-stat-label">{t.flags.estimateLabel}</span>
                         <span className="flag-stat-value num">{fmt.signedPct(flag.estimate_deviation_pct)}</span>
-                        <span className="flag-stat-label">{t.flags.vsEstimate(fmt.money(flag.estimate_unit_price))}</span>
-                      </p>
+                        <span className="flag-stat-ref num">{fmt.money(flag.estimate_unit_price)}</span>
+                      </div>
                     ) : null}
                   </div>
-                  <p className="flag-numbers num">
-                    {t.flags.offered(fmt.money(flag.unit_price), t.common.unit(flag.unit))} · {fmt.qty(flag.qty)} {t.common.unit(flag.unit)}
-                  </p>
                   {explanations === null ? (
                     <p className="flag-text muted flag-loading">
                       <Loader2 size={13} className="spin" aria-hidden="true" />
