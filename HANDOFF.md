@@ -86,6 +86,11 @@ Last verified on 2026-12-10:
 - Frontend: Oxlint, Knip, and the production build pass. **Seven Chromium end-to-end tests** cover the demo, guided three-step review, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
+The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
+
+The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
+
+The case view splits the clerk's workflow into four left-navigated pages (`Bieterübersicht`, `Preisspiegel`, `Issue-Tracker`, `Brief an Bieter`) with a floating `Amtsstempel` review assistant available on every page (#38, #39, #71).
 ## 4. Open items
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
@@ -150,3 +155,4 @@ Last verified on 2026-12-10:
 - 2026-12-10: Docs synced with `main` after #70 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-19, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).
 - 2026-12-10: Preisspiegel column headers show the fictional company names instead of "Bieter A–J" (#74); long names wrap in the header.
 - 2026-12-10: README reordered for investors and judges (`worktree-docs-readme-pitch`): one-minute summary table, "Why it matters", "Why a town can trust it", accountability of the clerk, fit with GAEB/VOB/A, and a roadmap with sharing across towns, EU hosting and an audit trail.
+- 2026-12-10: Restructured case UI into four left-navigated pages (`Bieterübersicht` compact mini-list with informal estimate and dynamic bidder-specific LV/risk details, `Preisspiegel` with groupings and chart, `Issue-Tracker` with required `"Kein Problem"` justification textbox, and `Brief an Bieter` clickable/editable for any bidder including free-text), plus a floating `Amtsstempel` review assistant widget across all pages (#71).

@@ -8,9 +8,9 @@ test("failed case evidence is shown in context in both languages", async ({ page
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: /Claude (ohne|aktiv)/ })).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
-  await page.getByRole("button", { name: "9 Hinweise prüfen" }).click();
-
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Schadstoffprüfung konnte nicht geladen werden.");
+
+  await page.getByRole("button", { name: "9 Hinweise prüfen" }).click();
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Erklärungen konnten nicht geladen werden.");
   await expect(page.getByText("Erklärung wird geladen …").first()).toHaveCount(0);
 
@@ -20,8 +20,9 @@ test("failed case evidence is shown in context in both languages", async ({ page
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.locator(".history-sheet").getByRole("alert")).toHaveText("Project history could not be loaded.");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Bid review" }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Bidder overview" }).click();
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Hazardous-material review could not be loaded.");
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Issue tracker" }).click();
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Explanations could not be loaded.");
   const finding = page.locator("#findings .flag").first();
   await finding.getByText("Explanation and rule", { exact: true }).click();
@@ -48,13 +49,13 @@ test("a draft stays available when clipboard access fails", async ({ page }) => 
   await page.locator("#findings").getByRole("button", { name: "Ins Schreiben aufnehmen", exact: true }).first().click();
   await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
-  const draft = page.locator("#letter article");
-  await expect(draft).toBeFocused();
+  const draft = page.locator("#letter > article");
+  await expect(draft).toBeFocused({ timeout: 25_000 });
   await expect(draft).toBeInViewport();
   await draft.getByRole("button", { name: "Text kopieren" }).click();
 
   await expect(draft.getByRole("alert")).toHaveText("Kopieren fehlgeschlagen. Markieren und kopieren Sie den Entwurf manuell.");
-  await expect(draft.locator(".letter-body")).toContainText("ENTWURF");
+  await expect(draft.locator("textarea")).toHaveValue(/ENTWURF/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 
