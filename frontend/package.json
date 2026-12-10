@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint --type-aware --type-check",
-    "knip": "knip"
+    "knip": "knip",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -15,6 +16,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
