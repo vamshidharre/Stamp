@@ -236,8 +236,6 @@ h2 {
   margin-bottom: 10px;
 }
 
-.estimate-reference { margin: 0; font-size: 13px; color: var(--muted); }
-.estimate-reference strong { margin-left: 6px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .bids {
   display: grid;
@@ -305,6 +303,35 @@ h2 {
 .bid-flag-count { padding: 1px 5px; font-weight: 600; }
 .bid-flag-count.has-flags { background: var(--red-bg); color: var(--red); border-radius: 4px; }
 .bid-rule { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.bid-estimate-card { border-style: dashed; background: var(--well); cursor: default; }
+@media (hover: hover) {
+  .bid-estimate-card:hover { border-color: var(--line); background: var(--well); }
+}
+.estimate-basis-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cobalt);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.estimate-basis {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.estimate-basis-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.estimate-basis h3 { margin: 0; font-size: 14px; }
+.estimate-basis p { margin: 6px 0 10px; max-width: 80ch; }
+.estimate-sources { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.estimate-sources li { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 6px; }
+.estimate-source-name { font-weight: 600; }
+.estimate-source-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--muted); font-size: 12px; }
 
 .legend {
   display: flex;
@@ -739,4 +766,37 @@ blockquote {
 @media (max-width: 620px) {
   .flag header, .flag footer, .letter-actions { flex-wrap: wrap; }
   .letter { padding: 16px; }
+}
+
+.chat-section { padding: 16px; margin-top: 24px; }
+.chat-section h2 { display: flex; align-items: center; gap: 8px; }
+
+.chat-log {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.chat-msg {
+  max-width: 75ch;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.chat-msg p { margin: 0 0 8px; }
+.chat-user { justify-self: end; background: var(--cobalt-bg); }
+.chat-assistant { justify-self: start; background: var(--card); }
+
+.chat-form { display: flex; gap: 8px; }
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
 }

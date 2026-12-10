@@ -12,6 +12,14 @@ export interface ExplanationFacts {
   partners: string;
 }
 
+const units = new Map<string, string>([
+  ["psch", "pauschal"],
+  ["St", "Stück"],
+  ["h", "Std."],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const de = {
   meta: {
     tagline: "Angebotsprüfung nach VOB/A",
@@ -77,6 +85,7 @@ export const de = {
   common: {
     bidder: (letter: string) => `Bieter ${letter}`,
     item: (oz: string) => `OZ ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -94,6 +103,18 @@ export const de = {
     flagsCount: (count: number) => (count === 0 ? "0 Hinweise" : count === 1 ? "1 Hinweis" : `${count} Hinweise`),
     historyReview: (pct: string) => `? Historie: Ø ${pct} Nachträge`,
     historyOk: (pct: string) => `Historie: Ø ${pct}`,
+    estimateCard: "Kostenschätzung",
+    estimateCardNote: "Referenz, kein Angebot",
+    estimateRank: "KS",
+    basisShow: "Herkunft der Schätzung",
+    basisHide: "Herkunft ausblenden",
+    basisTitle: "Herkunft der Kostenschätzung (Referenzklasse)",
+    basisSynthetic: "Beispieldaten (fiktiv)",
+    basisKind: { past_tender: "Abgerechnetes Los der Stadt", price_database: "Baupreis-Datenbank", price_list: "Preisliste" },
+    basisYear: (year: string) => `Stand ${year}`,
+    basisItems: (count: string) => `${count} Positionen`,
+    basisIndex: (pct: string) => `Baupreisindex ${pct}`,
+    basisCategories: "Leistungsbereiche",
   },
   chart: {
     title: "Angebote nach Leistungsbereichen",
@@ -101,7 +122,7 @@ export const de = {
       "Balkenhöhe = Gesamtpreis. Gestapelte Segmente zeigen die Kostenverteilung je OZ-Gruppe; ?-Marker kennzeichnen auffällige Positionen.",
     estimateLine: "Kostenschätzung",
     medianLine: "Mittleres Angebot (Median)",
-    meanLabel: "Mittelwert",
+    meanLabel: "Durchschnittliches Angebot",
     otherGroup: "Sonstige",
     groupLabel: (prefix: string) => `OZ ${prefix}.*`,
     positions: (count: number) => `${count} Pos.`,
@@ -188,6 +209,20 @@ export const de = {
     sources: "Belege",
     sourceLink: "Quelle",
     germanOnlyNotice: "",
+  },
+  chat: {
+    title: "Fragen an den Prüfassistenten",
+    intro:
+      "Claude kennt die Arbeitsschritte dieses Vorgangs: Preisspiegel, Preis-Hinweise, Schadstoffrisiken und die Rechtsgrundlagen. Bieter werden nur als ID übermittelt. Antworten mit Zahlen, die nicht aus dem Code stammen, werden zurückgehalten.",
+    label: "Frage zum Vorgang",
+    placeholder: "z. B. Warum ist das günstigste Angebot auffällig?",
+    send: "Fragen",
+    thinking: "Claude prüft die Fakten …",
+    offline: "Der Chat braucht Claude. Ohne API-Schlüssel steht er nicht zur Verfügung; alle anderen Ergebnisse auf dieser Seite gelten weiter.",
+    unverified: "Die Antwort ließ sich nicht gegen die berechneten Fakten prüfen und wird deshalb nicht angezeigt. Bitte die Frage anders stellen.",
+    failed: "Die Frage konnte nicht gesendet werden. Läuft das Backend?",
+    byClaude: "Antwort von Claude; Zahlen und Belege vom Code geprüft",
+    sourceLink: "Quelle",
   },
   history: {
     invalidRequest: "Prüfen Sie die Eingaben und speichern Sie den Abschluss erneut.",

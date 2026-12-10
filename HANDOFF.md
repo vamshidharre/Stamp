@@ -72,7 +72,11 @@ Last verified on 2026-12-10 for #29:
 - Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
+The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
+
 ## 4. Open items
+
+- [x] The bid chart shows reference values next to their lines (#53).
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
@@ -81,6 +85,7 @@ Last verified on 2026-12-10 for #29:
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
+- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -93,6 +98,8 @@ Last verified on 2026-12-10 for #29:
 - Send anything to a bidder automatically.
 
 ## 6. Change log
+
+- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
@@ -117,4 +124,8 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Start screen: the "GAEB-Dateien importieren" dropdown is now a "Neues Projekt" tile next to the sample case; its button opens the upload form (#31).
 - 2026-12-10: After "Entwurf erstellen", the page scrolls to the draft and focuses it (#43).
 - 2026-12-10: Decision buttons renamed to "Ins Schreiben aufnehmen" / "Kein Problem" (EN "Add to letter" / "Not a problem"); the chosen one shows a check mark (#40).
+- 2026-12-10: Case chat (#21): "Fragen an den Prüfassistenten" under the letter. `POST /api/cases/{id}/chat` sends Claude the computed facts, the work log, the tender risks and the law excerpts (bidders as IDs only). Answers with a number not in the facts, or a source that does not exist, are withheld; without a key the panel says so.
+- 2026-12-10: Demo has 10 fictional bids instead of 4 (#19); the cost estimate is a dashed reference card among the bids (#35) with a mocked "Herkunft der Schätzung" sources panel (#23); the bid chart uses short labels when bars get narrow.
+- 2026-12-10: "Change files" panel in the case view closes on a click outside it and on Escape (focus returns to the button), not only on its own button (#51).
+- 2026-12-10: Unit abbreviations shown in plain words on screen (psch → pauschal / lump sum, St → Stück / pcs, h → Std. / hrs, m2/m3 → m²/m³); the letter keeps the tender units (part of #45).
 - 2026-12-10: In English, flag explanations show an English text block built from the computed numbers; the German original (Claude or Textbaustein) stays one click away (#41).

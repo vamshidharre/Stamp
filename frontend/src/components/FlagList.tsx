@@ -35,7 +35,7 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
     t.flags.translatedExplanation({
       item: t.common.item(flag.oz),
       price: fmt.money(flag.unit_price),
-      unit: flag.unit,
+      unit: t.common.unit(flag.unit),
       median: withDeviation(flag.median_unit_price, flag.deviation_pct),
       estimate: withDeviation(flag.estimate_unit_price, flag.estimate_deviation_pct),
       low: flag.kind === "dumping",
@@ -104,6 +104,7 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
           <AnimatePresence mode="popLayout" initial={false}>
             {visibleFlags.map((flag) => {
               const explanation = byId.get(flag.flag_id);
+              const englishExplanation = explanation ? translated(flag) : "";
               const decision = decisions[flag.flag_id];
               const KindIcon = flag.kind === "dumping" ? TrendingDown : TrendingUp;
               return (
@@ -143,7 +144,7 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
                     ) : null}
                   </div>
                   <p className="flag-numbers num">
-                    {t.flags.offered(fmt.money(flag.unit_price), flag.unit)} · {fmt.qty(flag.qty)} {flag.unit}
+                    {t.flags.offered(fmt.money(flag.unit_price), t.common.unit(flag.unit))} · {fmt.qty(flag.qty)} {t.common.unit(flag.unit)}
                   </p>
                   {explanations === null ? (
                     <p className="flag-text muted flag-loading">
@@ -153,9 +154,9 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
                   ) : null}
                   <details className="flag-details">
                     <summary>{t.flags.details}</summary>
-                    {explanation && translated(flag) ? (
+                    {explanation && englishExplanation ? (
                       <>
-                        <p className="flag-text">{translated(flag)}</p>
+                        <p className="flag-text">{englishExplanation}</p>
                         <details className="flag-original">
                           <summary>
                             {t.flags.germanOriginal}
@@ -171,13 +172,13 @@ export function FlagList({ flags, explanations, costShifts, decisions, selected,
                       <span>{t.flags.rule(flag.kind, flag.basis)}</span>
                       {explanation ? (
                         <span className="flag-author-chip">
-                          {explanation.by_claude && !translated(flag) ? (
+                          {explanation.by_claude && !englishExplanation ? (
                             <Sparkles size={12} aria-hidden="true" />
                           ) : (
                             <FileText size={12} aria-hidden="true" />
                           )}
                           <span>
-                            {explanation.by_claude && !translated(flag) ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
+                            {explanation.by_claude && !englishExplanation ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
                           </span>
                         </span>
                       ) : null}

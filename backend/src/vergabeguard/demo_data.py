@@ -270,7 +270,14 @@ BIDDERS: tuple[Bidder, ...] = (
     Bidder("bieter_B_mittelstand", "Mittelstand Rückbau Muster KG (fiktiv)", 1.04, 1.10),
     Bidder("bieter_C_premium", "Premium Demontage Muster AG (fiktiv)", 1.22, 1.28),
     Bidder("bieter_D_schnellabriss", "Schnellabriss Muster GmbH (fiktiv)", 0.0, 0.0),
+    Bidder("bieter_E_regional", "Regionalbau Muster GmbH (fiktiv)", 0.98, 1.08),
+    Bidder("bieter_F_kreisbau", "Kreisbau Rückbau Muster GmbH (fiktiv)", 1.00, 1.12),
+    Bidder("bieter_G_umwelt", "Umwelttechnik Abbruch Muster GmbH (fiktiv)", 1.06, 1.16),
+    Bidder("bieter_H_handwerk", "Handwerk & Abbruch Muster OHG (fiktiv)", 1.02, 1.14),
+    Bidder("bieter_I_nordbau", "Nordbau Demontage Muster GmbH (fiktiv)", 1.10, 1.20),
+    Bidder("bieter_J_kommunal", "Kommunal Rückbau Muster AG (fiktiv)", 1.12, 1.24),
 )
+TRAP_BIDDER = BIDDERS[3]
 
 CENT = Decimal("0.01")
 
@@ -308,8 +315,10 @@ def bidder_prices(seed: int = 1972) -> dict[str, dict[str, Decimal]]:
     prices: dict[str, dict[str, Decimal]] = {}
     for bidder in BIDDERS[:3]:
         prices[bidder.file_stem] = _noisy_prices(bidder, rng)
-    prices[BIDDERS[3].file_stem] = _trap_prices(prices[BIDDERS[0].file_stem], Decimal("0.77"))
-    return prices
+    prices[TRAP_BIDDER.file_stem] = _trap_prices(prices[BIDDERS[0].file_stem], Decimal("0.77"))
+    for bidder in BIDDERS[4:]:
+        prices[bidder.file_stem] = _noisy_prices(bidder, rng)
+    return {b.file_stem: prices[b.file_stem] for b in BIDDERS}
 
 
 def _builder(phase: str, prices: dict[str, Decimal] | None) -> BoQBuilder:

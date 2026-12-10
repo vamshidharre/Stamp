@@ -4,6 +4,14 @@ import type { ExplanationFacts, Messages } from "./de";
 
 type ErrorParams = Record<string, string>;
 
+const units = new Map<string, string>([
+  ["psch", "lump sum"],
+  ["St", "pcs"],
+  ["h", "hrs"],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const en: Messages = {
   meta: {
     tagline: "Bid review under VOB/A",
@@ -70,6 +78,7 @@ export const en: Messages = {
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
     item: (oz: string) => `Item ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -87,6 +96,18 @@ export const en: Messages = {
     flagsCount: (count: number) => (count === 0 ? "0 flags" : count === 1 ? "1 flag" : `${count} flags`),
     historyReview: (pct: string) => `? History: avg ${pct} overrun`,
     historyOk: (pct: string) => `History: avg ${pct}`,
+    estimateCard: "Cost estimate",
+    estimateCardNote: "Reference, not a bid",
+    estimateRank: "CE",
+    basisShow: "Where the estimate comes from",
+    basisHide: "Hide sources",
+    basisTitle: "Sources of the cost estimate (reference class)",
+    basisSynthetic: "Sample data (fictional)",
+    basisKind: { past_tender: "Settled town contract", price_database: "Construction price database", price_list: "Price list" },
+    basisYear: (year: string) => `As of ${year}`,
+    basisItems: (count: string) => `${count} items`,
+    basisIndex: (pct: string) => `Price index ${pct}`,
+    basisCategories: "Categories",
   },
   chart: {
     title: "Bids by category",
@@ -94,7 +115,7 @@ export const en: Messages = {
       "Bar height = total bid. Stacked segments show cost distribution per item group; ? markers highlight flagged positions.",
     estimateLine: "Cost estimate",
     medianLine: "Middle bid (median)",
-    meanLabel: "Mean",
+    meanLabel: "Average bid",
     otherGroup: "Other",
     groupLabel: (prefix: string) => `Item ${prefix}.*`,
     positions: (count: number) => `${count} items`,
@@ -193,6 +214,20 @@ export const en: Messages = {
     sources: "Sources",
     sourceLink: "Source",
     germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
+  },
+  chat: {
+    title: "Ask the review assistant",
+    intro:
+      "Claude knows the steps already done for this case: price comparison, price flags, hazardous-material risks and the legal sources. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
+    label: "Question about this case",
+    placeholder: "e.g. Why is the cheapest bid suspicious?",
+    send: "Ask",
+    thinking: "Claude is checking the facts …",
+    offline: "The chat needs Claude. Without an API key it is not available; everything else on this page still applies.",
+    unverified: "The answer could not be checked against the computed facts, so it is not shown. Please ask differently.",
+    failed: "The question could not be sent. Is the backend running?",
+    byClaude: "Answer by Claude; numbers and sources checked by the code",
+    sourceLink: "Source",
   },
   history: {
     invalidRequest: "Check the form entries and try saving the outcome again.",

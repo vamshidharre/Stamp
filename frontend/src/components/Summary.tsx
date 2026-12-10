@@ -1,14 +1,15 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import type { Analysis, BidderHistory } from "@/lib/api";
+import type { Analysis, BidderHistory, EstimateBasis } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 interface SummaryProps {
   analysis: Analysis;
+  estimateBasis: EstimateBasis | null;
   activeBidderId: string;
   histories: Record<string, BidderHistory>;
   onSelectBidder: (bidderId: string) => void;
@@ -16,14 +17,43 @@ interface SummaryProps {
   headingRef: Ref<HTMLHeadingElement>;
 }
 
-export function Summary({ analysis, activeBidderId, histories, onSelectBidder, demo, headingRef }: SummaryProps) {
+export function Summary({ analysis, estimateBasis, activeBidderId, histories, onSelectBidder, demo, headingRef }: SummaryProps) {
   const { t, fmt } = useI18n();
+  const [showBasis, setShowBasis] = useState(false);
+  const estimateTotal = analysis.estimate_total;
+  const estimateSlot =
+    estimateTotal === null ? -1 : analysis.bids.filter((bid) => Number(bid.total) <= Number(estimateTotal)).length;
   const lowest = analysis.bids.find((bid) => bid.bidder_id === analysis.lowest_bidder_id);
   const lowestLabel = analysis.lowest_bidder_id.startsWith("bieter_")
     ? t.common.bidder(bidderLetter(analysis.lowest_bidder_id))
     : lowest?.bidder_name ?? analysis.lowest_bidder_id;
   const lowestFlags = analysis.flags.filter((flag) => flag.bidder_id === analysis.lowest_bidder_id).length;
   const AlertIcon = analysis.alert === "red" ? AlertTriangle : analysis.alert === "amber" ? Info : CheckCircle2;
+
+  const estimateCard =
+    estimateTotal === null ? null : (
+      <li key="estimate" className="bid bid-estimate">
+        <div className="bid-button bid-estimate-card">
+          <span className="bid-rank">{t.summary.estimateRank}</span>
+          <span className="bid-label">{t.summary.estimateCard}</span>
+          <span className="bid-total">{fmt.money(estimateTotal)}</span>
+          <span className="bid-dev">{t.summary.estimateCardNote}</span>
+          {estimateBasis ? (
+            <span className="bid-badges">
+              <button
+                type="button"
+                className="estimate-basis-toggle"
+                aria-expanded={showBasis}
+                aria-controls="estimate-basis"
+                onClick={() => setShowBasis((open) => !open)}
+              >
+                {showBasis ? t.summary.basisHide : t.summary.basisShow}
+              </button>
+            </span>
+          ) : null}
+        </div>
+      </li>
+    );
 
   return (
     <section className="summary" aria-labelledby="case-title">
@@ -50,16 +80,13 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder, d
       <section className="bid-overview" aria-labelledby="bid-overview-title">
         <div className="bid-overview-head">
           <h2 id="bid-overview-title">{t.workspace.bidders}</h2>
-          {analysis.estimate_total !== null ? (
-            <p className="estimate-reference">{t.chart.estimateLine} <strong>{fmt.money(analysis.estimate_total)}</strong></p>
-          ) : null}
         </div>
         <ol className="bids">
-          {analysis.bids.map((bid) => {
+          {analysis.bids.flatMap((bid, index) => {
             const isActive = bid.bidder_id === activeBidderId;
             const flagCount = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id).length;
             const history = histories[bid.bidder_id];
-            return (
+            const card = (
               <li key={bid.bidder_id} className={isActive ? "bid bid-active" : "bid"}>
                 <button
                   type="button"
@@ -96,8 +123,35 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder, d
                 </button>
               </li>
             );
+            return index === estimateSlot ? [estimateCard, card] : [card];
           })}
+          {estimateSlot === analysis.bids.length ? estimateCard : null}
         </ol>
+        {showBasis && estimateBasis ? (
+          <section id="estimate-basis" className="estimate-basis" aria-labelledby="estimate-basis-title">
+            <div className="estimate-basis-head">
+              <h3 id="estimate-basis-title">{t.summary.basisTitle}</h3>
+              {estimateBasis.synthetic ? <span className="chip">{t.summary.basisSynthetic}</span> : null}
+            </div>
+            <p lang="de">{estimateBasis.summary}</p>
+            <ul className="estimate-sources">
+              {estimateBasis.sources.map((source) => (
+                <li key={source.name}>
+                  <span className="estimate-source-name" lang="de">{source.name}</span>
+                  <span className="estimate-source-meta">
+                    <span>{t.summary.basisKind[source.kind]}</span>
+                    <span>{t.summary.basisYear(String(source.year))}</span>
+                    <span>{t.summary.basisItems(fmt.qty(String(source.items_used)))}</span>
+                    {source.index_pct !== null ? <span>{t.summary.basisIndex(fmt.signedPct(source.index_pct))}</span> : null}
+                    <span>
+                      {t.summary.basisCategories}: {source.categories.map((category) => t.chart.groupLabel(category)).join(", ")}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <p className="bid-rule">
           {t.summary.thresholds} {analysis.estimate_total !== null ? t.summary.estimateRule : ""}
         </p>

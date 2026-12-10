@@ -178,7 +178,7 @@ def _shift_partners(analysis: Analysis, flag: Flag) -> list[str]:
     return []
 
 
-def _flag_facts(analysis: Analysis, flag: Flag) -> str:
+def flag_facts(analysis: Analysis, flag: Flag) -> str:
     kind = "auffällig niedrig" if flag.kind is FlagKind.DUMPING else "auffällig hoch"
     partners = _shift_partners(analysis, flag)
     partner_text = f", Gegenpositionen desselben Bieters: OZ {', '.join(partners)}" if partners else ""
@@ -210,7 +210,7 @@ def explain_flags(analysis: Analysis) -> list[Explanation]:
     flags = list(analysis.flags)
     if not flags:
         return []
-    facts = "\n".join(_flag_facts(analysis, f) for f in flags)
+    facts = "\n".join(flag_facts(analysis, f) for f in flags)
     result = ask(
         "Du unterstützt eine Vergabestelle. Erkläre jeden Preis-Hinweis in zwei Sätzen auf Deutsch, für "
         "Sachbearbeiter ohne Kalkulationswissen. Verwende nur Zahlen, die in den Fakten stehen. "
@@ -221,7 +221,7 @@ def explain_flags(analysis: Analysis) -> list[Explanation]:
         "Fakten (aus Code berechnet):\n" + facts + "\n\nGib für jede flag_id genau eine Erklärung zurück.",
         ExplanationsOut,
     )
-    allowed = {f.flag_id: numbers_in(_flag_facts(analysis, f)) for f in flags}
+    allowed = {f.flag_id: numbers_in(flag_facts(analysis, f)) for f in flags}
     by_claude = {}
     if result is not None:
         by_claude = {
