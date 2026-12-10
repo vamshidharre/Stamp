@@ -2,6 +2,24 @@ import type { Basis, FlagKind } from "@/lib/api";
 
 type ErrorParams = Record<string, string>;
 
+export interface ExplanationFacts {
+  item: string;
+  price: string;
+  unit: string;
+  median: string | null;
+  estimate: string | null;
+  low: boolean;
+  partners: string;
+}
+
+const units = new Map<string, string>([
+  ["psch", "pauschal"],
+  ["St", "Stück"],
+  ["h", "Std."],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const de = {
   meta: {
     tagline: "Angebotsprüfung nach VOB/A",
@@ -66,7 +84,8 @@ export const de = {
   },
   common: {
     bidder: (letter: string) => `Bieter ${letter}`,
-    item: (oz: string) => `OZ ${oz}`,
+    item: (oz: string) => `Position ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -84,17 +103,29 @@ export const de = {
     flagsCount: (count: number) => (count === 0 ? "0 Hinweise" : count === 1 ? "1 Hinweis" : `${count} Hinweise`),
     historyReview: (pct: string) => `? Historie: Ø ${pct} Nachträge`,
     historyOk: (pct: string) => `Historie: Ø ${pct}`,
+    estimateCard: "Kostenschätzung",
+    estimateCardNote: "Referenz, kein Angebot",
+    estimateRank: "KS",
+    basisShow: "Herkunft der Schätzung",
+    basisHide: "Herkunft ausblenden",
+    basisTitle: "Herkunft der Kostenschätzung (Referenzklasse)",
+    basisSynthetic: "Beispieldaten (fiktiv)",
+    basisKind: { past_tender: "Abgerechnetes Los der Stadt", price_database: "Baupreis-Datenbank", price_list: "Preisliste" },
+    basisYear: (year: string) => `Stand ${year}`,
+    basisItems: (count: string) => `${count} Positionen`,
+    basisIndex: (pct: string) => `Baupreisindex ${pct}`,
+    basisCategories: "Leistungsbereiche",
   },
   chart: {
     title: "Angebote nach Leistungsbereichen",
     subtitle:
-      "Balkenhöhe = Gesamtpreis. Gestapelte Segmente zeigen die Kostenverteilung je Gruppe; ?-Marker kennzeichnen auffällige Positionen.",
-    ungroupedSubtitle: "Balkenhöhe = Gesamtpreis je Bieter (Gruppierung ausgeblendet).",
+      "Die Balkenhöhe zeigt den Gesamtpreis. Die Abschnitte zeigen die Kosten je Leistungsgruppe. Ein Fragezeichen markiert auffällige Positionen.",
+    ungroupedSubtitle: "Die Balkenhöhe zeigt den Gesamtpreis je Bieter (Gruppierung ausgeblendet).",
     estimateLine: "Kostenschätzung",
     medianLine: "Mittleres Angebot (Median)",
-    meanLabel: "Mittelwert",
+    meanLabel: "Durchschnittliches Angebot",
     otherGroup: "Sonstige",
-    groupLabel: (prefix: string) => `OZ ${prefix}.*`,
+    groupLabel: (prefix: string) => `Positionen ${prefix}.*`,
     positions: (count: number) => `${count} Pos.`,
     flagged: (count: number) => `${count} auffällig`,
     noFlags: "Keine Auffälligkeiten",
@@ -102,7 +133,7 @@ export const de = {
     vsEstimate: "zur Schätzung",
     vsMedian: "zum mittleren Angebot",
     clickBarHint: "Balken oder Segment anklicken, um den Bieter zu prüfen oder den Preisspiegel zu filtern.",
-    activeFilter: (label: string) => `Preisspiegel gefiltert: ${label}`,
+    activeFilter: (label: string) => `Im Preisvergleich: ${label}`,
     clearFilter: "Alle Positionen zeigen",
   },
   grouping: {
@@ -123,23 +154,33 @@ export const de = {
     applying: "Speichert …",
     reset: "Zurücksetzen",
     subtotal: "Zwischensumme",
+    presetLabels: {
+      site: "Baustelleneinrichtung & Sicherung",
+      stripout: "Entkernung & Schadstoffe",
+      demolition: "Rohbauabbruch & Erdbau",
+      disposal: "Entsorgung & Verwertung",
+      daywork: "Stundenlohn- & Regiearbeiten",
+      other: "Sonstige Positionen",
+    } as Record<string, string>,
   },
   prices: {
     title: "Preisspiegel",
     low: "auffällig niedrig",
     high: "auffällig hoch",
     clickHint: "Zelle anklicken für Details",
-    item: "OZ",
+    item: "Positionsnummer",
     service: "Leistung",
     quantity: "Menge",
     estimate: "Schätzung",
   },
   risks: {
-    title: "Schadstoffrisiko im LV",
+    title: "Fehlende Leistungen im LV: Schadstoffe",
+    nav: "Fehlende Leistungen",
+    intro: "Für diese Materialien fehlt eine passende Position im Leistungsverzeichnis. Daraus können zusätzliche Arbeiten und Kosten entstehen.",
     loading: "Leistungsverzeichnis wird geprüft …",
     unavailable: "Schadstoffprüfung konnte nicht geladen werden.",
     none: "Keine Schadstoffhinweise ohne passende LV-Position gefunden.",
-    source: (oz: string) => `Quelle: Leistungsverzeichnis, OZ ${oz}`,
+    source: (oz: string) => `Quelle: Leistungsverzeichnis, Position ${oz}`,
     byClaude: "gefunden von Claude",
     byKeyword: "Stichwortregel",
   },
@@ -154,6 +195,8 @@ export const de = {
     vsEstimate: (price: string) => `zur Kostenschätzung (${price})`,
     offered: (price: string, unit: string) => `Angeboten: ${price}/${unit}`,
     details: "Erklärung und Regel",
+    translatedExplanation: (_facts: ExplanationFacts): string => "",
+    germanOriginal: "",
     explanationLoading: "Erklärung wird geladen …",
     explanationUnavailable: "Erklärungen konnten nicht geladen werden.",
     ruleParts: {
@@ -196,6 +239,20 @@ export const de = {
     sources: "Belege",
     sourceLink: "Quelle",
     germanOnlyNotice: "",
+  },
+  chat: {
+    title: "Fragen an den Prüfassistenten",
+    intro:
+      "Claude kennt die Arbeitsschritte dieses Vorgangs: Preisspiegel, Preis-Hinweise, Schadstoffrisiken und die Rechtsgrundlagen. Bieter werden nur als ID übermittelt. Antworten mit Zahlen, die nicht aus dem Code stammen, werden zurückgehalten.",
+    label: "Frage zum Vorgang",
+    placeholder: "z. B. Warum ist das günstigste Angebot auffällig?",
+    send: "Fragen",
+    thinking: "Claude prüft die Fakten …",
+    offline: "Der Chat braucht Claude. Ohne API-Schlüssel steht er nicht zur Verfügung; alle anderen Ergebnisse auf dieser Seite gelten weiter.",
+    unverified: "Die Antwort ließ sich nicht gegen die berechneten Fakten prüfen und wird deshalb nicht angezeigt. Bitte die Frage anders stellen.",
+    failed: "Die Frage konnte nicht gesendet werden. Läuft das Backend?",
+    byClaude: "Antwort von Claude; Zahlen und Belege vom Code geprüft",
+    sourceLink: "Quelle",
   },
   history: {
     invalidRequest: "Prüfen Sie die Eingaben und speichern Sie den Abschluss erneut.",
@@ -244,10 +301,10 @@ export const de = {
       unreadable_gaeb: (p: ErrorParams) => `Keine lesbare GAEB-Datei: ${p.file}`,
       no_items: (p: ErrorParams) => `Keine Positionen gefunden: ${p.file}`,
       no_unit_prices: (p: ErrorParams) => `Keine Einheitspreise gefunden: ${p.file}`,
-      duplicate_item: (p: ErrorParams) => `${p.file}: OZ ${p.items} ist mehrfach vorhanden.`,
-      unexpected_items: (p: ErrorParams) => `${p.file}: OZ ${p.items} fehlt im Leistungsverzeichnis.`,
-      incomplete_bid: (p: ErrorParams) => `Angebot ${p.file} unvollständig: kein Einheitspreis für OZ ${p.items}`,
-      incomplete_estimate: (p: ErrorParams) => `Kostenschätzung unvollständig: kein Einheitspreis für OZ ${p.items}`,
+      duplicate_item: (p: ErrorParams) => `${p.file}: Position ${p.items} ist mehrfach vorhanden.`,
+      unexpected_items: (p: ErrorParams) => `${p.file}: Position ${p.items} fehlt im Leistungsverzeichnis.`,
+      incomplete_bid: (p: ErrorParams) => `Angebot ${p.file} unvollständig: kein Einheitspreis für Position ${p.items}`,
+      incomplete_estimate: (p: ErrorParams) => `Kostenschätzung unvollständig: kein Einheitspreis für Position ${p.items}`,
       too_few_bids: "Mindestens zwei Angebote erforderlich.",
       unknown_bidder: "Unbekannter Bieter.",
       no_confirmed_flags: "Keine bestätigten Hinweise für diesen Bieter.",

@@ -67,7 +67,7 @@ uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, no output from vulture, and "52 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "62 passed" from pytest.
 
 Frontend:
 
@@ -112,11 +112,11 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 1 | Look at the top right | "Claude aktiv (claude-opus-5-5)" |
 | 2 | Click **Beispielfall öffnen** (open sample case) on the start screen | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
 | 3 | Read the bid-gap panel | Bieter D (bidder D) is 23,0 % below the second-cheapest bid, past both internal review thresholds (10 % and 20 %). A red review label marks the result. |
-| 4 | Read the four bid cards | Each card is labelled with the company name, not "Bieter A–D": Schnellabriss Muster GmbH (fiktiv) (D) 456.546,40 €, Muster-Abbruch Solide GmbH (fiktiv) (A) 592.978,11 €, Mittelstand Rückbau Muster KG (fiktiv) (B) 648.558,74 €, Premium Demontage Muster AG (fiktiv) (C) 759.268,72 €. Above the bid cards: "Kostenschätzung 607.947,00 €" (the town's own cost estimate). D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
+| 4 | Read the ten bid cards | Each card is labelled with the company name: cheapest Schnellabriss Muster GmbH (fiktiv) (D) 456.546,40 €, then Muster-Abbruch Solide GmbH (fiktiv) (A) 592.978,11 €, …, most expensive Premium Demontage Muster AG (fiktiv) (C) 759.268,72 €. Between rank 2 and 3 a grey dashed card "KS · Kostenschätzung 607.947,00 €", "Referenz, kein Angebot" (the town's own cost estimate, not a bid). D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung". **Herkunft der Schätzung** on the estimate card opens the made-up sources of the estimate: three past town contracts, a price database and a price list, marked "Beispieldaten (fiktiv)" |
 | 5 | Look at the Preisspiegel (price table) | A blue "Schätzung" (estimate) column after "Menge" (amount). Red cells (too cheap) in column Bieter D for item numbers (OZ) 01.0010, 01.0020, 01.0040, 01.0050. Orange cells (too expensive) for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
 | 6 | Click a red cell | The page scrolls to the outlined finding and moves keyboard focus to it |
-| 7 | Read "Schadstoffrisiko im LV" (hazardous materials in the tender) | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |
-| 8 | Read the flag cards (one card per marked price) | Each card leads with the deviation in large type, "zum mittleren Angebot (Median …)" and "zur Kostenschätzung (…)", coloured when that comparison fired, then "Angeboten: …". Open "Erklärung und Regel" to see the explanation, the rule, and "Erklärung: Claude" with a key or "Textbaustein" without one |
+| 7 | Read "Fehlende Leistungen im LV: Schadstoffe" (missing work: hazardous materials), the full-width section above the Preisspiegel | Floor-Flex (02.0010), Mineralfaser-Rasterdecken (02.0020) and Faserzement (02.0060), each with a quote from the tender in „…“. Without a key the same three items come from the keyword rule ("Stichwortregel") |
+| 8 | Read the flag cards (one card per marked price) | Each card leads with the deviation in large type, "zum mittleren Angebot (Median …)" and "zur Kostenschätzung (…)", coloured when that comparison fired, then "Angeboten: …". Open "Erklärung und Regel" to see the explanation, the rule, and "Erklärung: Claude" with a key or "Textbaustein" without one. In EN the explanation is an English text block built from the same numbers; "German original" shows the German text (and says "Claude" if Claude wrote it) |
 | 9 | Click **Ins Schreiben aufnehmen** (add to letter) on some cards and **Kein Problem** (not a problem) on one | The chosen button shows a check mark; added findings have a green selected button. The dismissed finding stays visible with muted text. |
 | 10 | Click **Entwurf erstellen** (create draft) | The button says "Claude formuliert den Entwurf …" with a key, or "Entwurf wird erstellt …" without one. The letter appears inline. **Vollansicht** (full view) opens the reading dialog |
 | 11 | Read the letter | Red "ENTWURF" (draft) stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It contains **no** median, no other bidder, no cost estimate: only the bidder's own prices. For low items it asks whether their costs are in other items; for high items what they contain. It cites § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A, plus § 16d Abs. 1 Nr. 2 VOB/A if a confirmed card is "Auffällig niedrig". Changing a decision afterwards removes the letter, so it never shows outdated flags |
@@ -138,7 +138,7 @@ The numbers should match the demo. Tests also verify that the backend rejects un
 ## 8. Things to check on purpose
 
 - **Claude never invents numbers.** Every number in an explanation, a risk or the letter must also appear in the facts code sent (for an explanation: that flag's own card). Numbers written as words ("dreimal", "doppelt") are not allowed either. Code enforces this; if you find one that slips through, that's a bug.
-- **Quotes are real.** Every quote in "Schadstoffrisiko im LV" must be text from that tender item.
+- **Quotes are real.** Every quote in "Fehlende Leistungen im LV" must be text from that tender item.
 - **Only confirmed flags go into the letter.** Confirm 2 flags, create the letter, and check that exactly those 2 are listed.
 - **Without a key**, the app still works and says "Textbaustein" instead of "Claude".
 

@@ -31,7 +31,7 @@ export interface Flag {
   gap_amount: string;
 }
 
-interface CostShift {
+export interface CostShift {
   bidder_id: string;
   low_ozs: string[];
   high_ozs: string[];
@@ -60,10 +60,29 @@ export interface PriceRow {
   estimate: string | null;
 }
 
+type ReferenceSourceKind = "past_tender" | "price_database" | "price_list";
+
+interface ReferenceSource {
+  name: string;
+  kind: ReferenceSourceKind;
+  year: number;
+  items_used: number;
+  index_pct: string | null;
+  categories: string[];
+}
+
+export interface EstimateBasis {
+  synthetic: boolean;
+  estimate_name: string;
+  summary: string;
+  sources: ReferenceSource[];
+}
+
 export interface CaseView {
   case_id: string;
   analysis: Analysis;
   items: PriceRow[];
+  estimate_basis: EstimateBasis | null;
 }
 
 interface Source {
@@ -96,6 +115,17 @@ export interface Letter {
   sources: Source[];
   by_claude: boolean;
   answer_by: string;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ChatAnswer {
+  status: "answered" | "offline" | "unverified";
+  text: string;
+  sources: Source[];
 }
 
 export interface Health {
@@ -225,6 +255,12 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bidder_id: bidderId, flag_ids: flagIds }),
+    }),
+  chat: (caseId: string, question: string, history: ChatTurn[]) =>
+    request<ChatAnswer>(`/api/cases/${caseId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, history }),
     }),
   history: (caseId: string) => request<BidderHistory[]>(`/api/cases/${caseId}/history`),
   addOutcome: (payload: OutcomeInput) =>

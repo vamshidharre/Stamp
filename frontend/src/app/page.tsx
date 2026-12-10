@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Table2 } from "lucide-react";
+import { ArrowLeft, FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
+import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
+import { ChatPanel } from "@/components/ChatPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -233,7 +235,11 @@ export default function Home() {
   const inspectedLabel = inspectedId.startsWith("bieter_")
     ? t.common.bidder(bidderLetter(inspectedId))
     : (inspectedBid?.bidder_name ?? inspectedId);
-  const activeGroups = view ? (grouping?.groups ?? fallbackGroupsFor(view.items, t.chart.groupLabel)) : [];
+  const rawGroups = view ? (grouping?.groups ?? fallbackGroupsFor(view.items, t.chart.groupLabel)) : [];
+  const activeGroups =
+    grouping && !grouping.by_claude
+      ? rawGroups.map((group) => ({ ...group, label: t.grouping.presetLabels[group.group_id] ?? group.label }))
+      : rawGroups;
 
   const saveOutcome = async (payload: OutcomeInput) => {
     const savedCase = currentCase.current;
@@ -327,32 +333,37 @@ export default function Home() {
                   <ArrowLeft size={16} aria-hidden="true" />
                   {t.board.back}
                 </button>
+                <a href="#risks">{t.risks.nav}</a>
                 <a href="#prices">{t.prices.title}</a>
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
+                <a href="#chat">{t.chat.title}</a>
               </nav>
-              <details className="case-import" key={view.case_id}>
-                <summary className="btn">
-                  <Files size={16} aria-hidden="true" />
-                  <span>{t.workspace.changeFiles}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </summary>
-                <div className="case-import-panel">
-                  {uploadDock}
-                  <button type="button" className="btn" onClick={openDemo} disabled={busy}>
-                    {t.start.loadDemo}
-                  </button>
-                </div>
-              </details>
+              <ChangeFilesMenu key={view.case_id} label={t.workspace.changeFiles}>
+                {uploadDock}
+                <button type="button" className="btn" onClick={openDemo} disabled={busy}>
+                  {t.start.loadDemo}
+                </button>
+              </ChangeFilesMenu>
             </div>
             <Summary
               analysis={view.analysis}
+              estimateBasis={view.estimate_basis}
               activeBidderId={inspectedId}
               histories={histories}
               onSelectBidder={selectBidder}
               demo={view.case_id === "demo"}
               headingRef={caseHeading}
             />
+
+            <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
+              <div className="panel-header">
+                <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
+                {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
+              </div>
+              {Array.isArray(risks) && risks.length > 0 ? <p className="muted small risk-intro">{t.risks.intro}</p> : null}
+              <RiskList risks={risks} />
+            </section>
 
             <div className="comparison-grid">
               <section id="prices" className="panel" aria-labelledby="prices-title">
@@ -380,13 +391,6 @@ export default function Home() {
                   onToggleGrouping={toggleGrouping}
                   onGroupFeedback={submitGroupFeedback}
                 />
-              </section>
-              <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
-                <div className="panel-header">
-                  <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
-                  {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
-                </div>
-                <RiskList risks={risks} />
               </section>
             </div>
 
@@ -417,6 +421,7 @@ export default function Home() {
                   key={`${inspectedId}:${selection?.revision ?? 0}`}
                   flags={inspectedFlags}
                   explanations={explanations}
+                  costShifts={view.analysis.cost_shifts}
                   decisions={decisions}
                   selected={selection?.flagId ?? null}
                   onDecide={decide}
@@ -430,6 +435,7 @@ export default function Home() {
                   <FlagList
                     flags={otherFlags}
                     explanations={explanations}
+                    costShifts={view.analysis.cost_shifts}
                     decisions={decisions}
                     selected={selection?.flagId ?? null}
                     onDecide={decide}
@@ -467,6 +473,8 @@ export default function Home() {
               </button>
               {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
             </section>
+
+            <ChatPanel key={view.case_id} caseId={view.case_id} />
           </div>
         ) : null}
       </main>

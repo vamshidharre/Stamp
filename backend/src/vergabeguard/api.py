@@ -13,12 +13,14 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from vergabeguard.chat import ChatRequest, answer_question
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
 from vergabeguard.grouping import GroupingResult, apply_group_feedback, group_items
 from vergabeguard.history import HistoryStore
 from vergabeguard.law import load_law
+from vergabeguard.reference import load_demo_estimate_basis
 from vergabeguard.review import Explanation, Letter, Risk, draft_letter, explain_flags, tender_risks
 from vergabeguard.scenario import load_demo, load_demo_estimate
 from vergabeguard.scoring import Analysis, analyse
@@ -41,6 +43,7 @@ class Case:
     bids: list[Bid]
     estimate: Bid | None
     analysis: Analysis
+    estimate_basis: dict[str, object] | None = None
     risks: list[Risk] | None = None
     explanations: list[Explanation] | None = None
     grouping: GroupingResult | None = None
@@ -115,7 +118,9 @@ def _make_case(tender: Tender, bids: list[Bid], estimate: Bid | None) -> Case:
 def _case(case_id: str) -> Case:
     with cases_lock:
         if case_id == DEMO_CASE and DEMO_CASE not in cases:
-            cases[DEMO_CASE] = _make_case(*load_demo(), load_demo_estimate())
+            demo = _make_case(*load_demo(), load_demo_estimate())
+            demo.estimate_basis = load_demo_estimate_basis()
+            cases[DEMO_CASE] = demo
         if case_id not in cases:
             raise _fail(404, InputError("unknown_case", "Unbekannter Vorgang"))
         return cases[case_id]
@@ -143,7 +148,14 @@ def _case_view(case_id: str, case: Case) -> object:
         }
         for item in case.tender.items
     ]
-    return _jsonable({"case_id": case_id, "analysis": asdict(case.analysis), "items": price_table})
+    return _jsonable(
+        {
+            "case_id": case_id,
+            "analysis": asdict(case.analysis),
+            "items": price_table,
+            "estimate_basis": case.estimate_basis,
+        }
+    )
 
 
 @app.get("/api/health")
@@ -279,6 +291,12 @@ def post_letter(case_id: str, request: LetterRequest) -> object:
         except ValueError as error:
             raise _fail(422, error) from error
     return asdict(case.letters[key])
+
+
+@app.post("/api/cases/{case_id}/chat")
+def post_chat(case_id: str, request: ChatRequest) -> object:
+    case = _case(case_id)
+    return asdict(answer_question(case.analysis, _risks(case), request))
 
 
 @app.get("/api/cases/{case_id}/history")

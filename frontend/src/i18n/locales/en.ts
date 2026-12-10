@@ -1,8 +1,16 @@
 import type { Basis, FlagKind } from "@/lib/api";
 
-import type { Messages } from "./de";
+import type { ExplanationFacts, Messages } from "./de";
 
 type ErrorParams = Record<string, string>;
+
+const units = new Map<string, string>([
+  ["psch", "lump sum"],
+  ["St", "pcs"],
+  ["h", "hrs"],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
 
 export const en: Messages = {
   meta: {
@@ -33,7 +41,7 @@ export const en: Messages = {
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
     sourceLanguageNotice:
-      "Tender texts, hazardous-material findings, explanations and the letter come from the German source documents and stay in German.",
+      "Tender texts, hazardous-material findings and the letter come from the German source documents and stay in German. Flag explanations are shown as an English text block; the German original is one click away.",
   },
   workspace: {
     skip: "Skip to workspace",
@@ -70,6 +78,7 @@ export const en: Messages = {
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
     item: (oz: string) => `Item ${oz}`,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
@@ -87,6 +96,18 @@ export const en: Messages = {
     flagsCount: (count: number) => (count === 0 ? "0 flags" : count === 1 ? "1 flag" : `${count} flags`),
     historyReview: (pct: string) => `? History: avg ${pct} overrun`,
     historyOk: (pct: string) => `History: avg ${pct}`,
+    estimateCard: "Cost estimate",
+    estimateCardNote: "Reference, not a bid",
+    estimateRank: "CE",
+    basisShow: "Where the estimate comes from",
+    basisHide: "Hide sources",
+    basisTitle: "Sources of the cost estimate (reference class)",
+    basisSynthetic: "Sample data (fictional)",
+    basisKind: { past_tender: "Settled town contract", price_database: "Construction price database", price_list: "Price list" },
+    basisYear: (year: string) => `As of ${year}`,
+    basisItems: (count: string) => `${count} items`,
+    basisIndex: (pct: string) => `Price index ${pct}`,
+    basisCategories: "Categories",
   },
   chart: {
     title: "Bids by category",
@@ -95,7 +116,7 @@ export const en: Messages = {
     ungroupedSubtitle: "Bar height = total bid per firm (grouping turned off).",
     estimateLine: "Cost estimate",
     medianLine: "Middle bid (median)",
-    meanLabel: "Mean",
+    meanLabel: "Average bid",
     otherGroup: "Other",
     groupLabel: (prefix: string) => `Item ${prefix}.*`,
     positions: (count: number) => `${count} items`,
@@ -126,19 +147,29 @@ export const en: Messages = {
     applying: "Saving …",
     reset: "Reset",
     subtotal: "Subtotal",
+    presetLabels: {
+      site: "Site setup & safety",
+      stripout: "Interior strip-out & hazmat",
+      demolition: "Structural demolition & earthworks",
+      disposal: "Disposal & recycling",
+      daywork: "Daywork & hourly rates",
+      other: "Other items",
+    } as Record<string, string>,
   },
   prices: {
     title: "Price comparison",
     low: "suspiciously low",
     high: "suspiciously high",
     clickHint: "click a cell for details",
-    item: "Item",
+    item: "Item number",
     service: "Description",
     quantity: "Quantity",
     estimate: "Estimate",
   },
   risks: {
-    title: "Hazardous-material risk in tender",
+    title: "Missing work in the tender: hazardous materials",
+    nav: "Missing work",
+    intro: "The bill of quantities has no matching line item for this work. This could lead to additional work and costs.",
     loading: "Reviewing the bill of quantities …",
     unavailable: "Hazardous-material review could not be loaded.",
     none: "No hazardous-material hints without a matching tender item found.",
@@ -157,6 +188,20 @@ export const en: Messages = {
     vsEstimate: (price: string) => `vs. cost estimate (${price})`,
     offered: (price: string, unit: string) => `Bid: ${price}/${unit}`,
     details: "Explanation and rule",
+    translatedExplanation: (facts: ExplanationFacts): string =>
+      [
+        `${facts.item} is offered at ${facts.price} per ${facts.unit}.`,
+        facts.median ? `Middle bid (median): ${facts.median}.` : "",
+        facts.estimate ? `Cost estimate: ${facts.estimate}.` : "",
+        facts.low
+          ? facts.partners
+            ? `Check whether the costs sit in other items, for example ${facts.partners}, then ask in the letter.`
+            : "A price this low hardly covers the work. Ask the bidder to explain."
+          : facts.partners
+            ? `This may balance the low prices in ${facts.partners}. If the quantity here grows, it gets expensive.`
+            : "If the quantity here grows, it gets expensive: a typical sign of speculating on quantity increases.",
+      ].filter(Boolean).join(" "),
+    germanOriginal: "German original",
     explanationLoading: "Loading explanation …",
     explanationUnavailable: "Explanations could not be loaded.",
     ruleParts: {
@@ -199,6 +244,20 @@ export const en: Messages = {
     sources: "Sources",
     sourceLink: "Source",
     germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
+  },
+  chat: {
+    title: "Ask the review assistant",
+    intro:
+      "Claude knows the steps already done for this case: price comparison, price flags, hazardous-material risks and the legal sources. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
+    label: "Question about this case",
+    placeholder: "e.g. Why is the cheapest bid suspicious?",
+    send: "Ask",
+    thinking: "Claude is checking the facts …",
+    offline: "The chat needs Claude. Without an API key it is not available; everything else on this page still applies.",
+    unverified: "The answer could not be checked against the computed facts, so it is not shown. Please ask differently.",
+    failed: "The question could not be sent. Is the backend running?",
+    byClaude: "Answer by Claude; numbers and sources checked by the code",
+    sourceLink: "Source",
   },
   history: {
     invalidRequest: "Check the form entries and try saving the outcome again.",

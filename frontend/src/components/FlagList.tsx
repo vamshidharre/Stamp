@@ -5,7 +5,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useId, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import type { Explanation, Flag } from "@/lib/api";
+import type { CostShift, Explanation, Flag } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 export type Decision = "confirmed" | "dismissed";
@@ -14,15 +14,33 @@ type FilterKind = "all" | "open" | "confirmed" | "dismissed";
 interface Props {
   flags: Flag[];
   explanations: Explanation[] | "unavailable" | null;
+  costShifts: CostShift[];
   decisions: Record<string, Decision>;
   selected: string | null;
   onDecide: (flagId: string, decision: Decision) => void;
 }
 
-export function FlagList({ flags, explanations, decisions, selected, onDecide }: Props) {
+export function FlagList({ flags, explanations, costShifts, decisions, selected, onDecide }: Props) {
   const { t, fmt } = useI18n();
   const [filter, setFilter] = useState<FilterKind>("all");
   const filterGroupId = useId();
+  const shiftPartners = (flag: Flag) => {
+    const shift = costShifts.find((candidate) => candidate.bidder_id === flag.bidder_id);
+    if (!shift) return "";
+    return (flag.kind === "dumping" ? shift.high_ozs : shift.low_ozs).map((oz) => t.common.item(oz)).join(", ");
+  };
+  const withDeviation = (price: string | null, deviation: string | null) =>
+    price === null || deviation === null ? null : `${fmt.money(price)} (${fmt.signedPct(deviation)})`;
+  const translated = (flag: Flag) =>
+    t.flags.translatedExplanation({
+      item: t.common.item(flag.oz),
+      price: fmt.money(flag.unit_price),
+      unit: t.common.unit(flag.unit),
+      median: withDeviation(flag.median_unit_price, flag.deviation_pct),
+      estimate: withDeviation(flag.estimate_unit_price, flag.estimate_deviation_pct),
+      low: flag.kind === "dumping",
+      partners: shiftPartners(flag),
+    });
   const byId = new Map(Array.isArray(explanations) ? explanations.map((item) => [item.flag_id, item]) : []);
 
   const counts = {
@@ -86,6 +104,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
           <AnimatePresence mode="popLayout" initial={false}>
             {visibleFlags.map((flag) => {
               const explanation = byId.get(flag.flag_id);
+              const englishExplanation = explanation ? translated(flag) : "";
               const decision = decisions[flag.flag_id];
               const KindIcon = flag.kind === "dumping" ? TrendingDown : TrendingUp;
               return (
@@ -125,7 +144,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                     ) : null}
                   </div>
                   <p className="flag-numbers num">
-                    {t.flags.offered(fmt.money(flag.unit_price), flag.unit)} · {fmt.qty(flag.qty)} {flag.unit}
+                    {t.flags.offered(fmt.money(flag.unit_price), t.common.unit(flag.unit))} · {fmt.qty(flag.qty)} {t.common.unit(flag.unit)}
                   </p>
                   {explanations === null ? (
                     <p className="flag-text muted flag-loading">
@@ -135,18 +154,31 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                   ) : null}
                   <details className="flag-details">
                     <summary>{t.flags.details}</summary>
-                    {explanation ? <p className="flag-text" lang="de">{explanation.text}</p> : null}
+                    {explanation && englishExplanation ? (
+                      <>
+                        <p className="flag-text">{englishExplanation}</p>
+                        <details className="flag-original">
+                          <summary>
+                            {t.flags.germanOriginal}
+                            {explanation.by_claude ? ` · ${t.flags.explanationByClaude}` : ""}
+                          </summary>
+                          <p className="flag-text" lang="de">{explanation.text}</p>
+                        </details>
+                      </>
+                    ) : explanation ? (
+                      <p className="flag-text" lang="de">{explanation.text}</p>
+                    ) : null}
                     <p className="muted small flag-source-line">
                       <span>{t.flags.rule(flag.kind, flag.basis)}</span>
                       {explanation ? (
                         <span className="flag-author-chip">
-                          {explanation.by_claude ? (
+                          {explanation.by_claude && !englishExplanation ? (
                             <Sparkles size={12} aria-hidden="true" />
                           ) : (
                             <FileText size={12} aria-hidden="true" />
                           )}
                           <span>
-                            {explanation.by_claude ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
+                            {explanation.by_claude && !englishExplanation ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
                           </span>
                         </span>
                       ) : null}
