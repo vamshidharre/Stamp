@@ -66,7 +66,6 @@ frontend/
     ├── components/
     │   ├── UploadDock.tsx        drag-and-drop GAEB upload
     │   ├── TenderBoard.tsx       demo entry and bid figures
-    │   ├── BidGapRuler.tsx       bid gap against internal thresholds
     │   ├── Summary.tsx           alert box and the bid cards
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
