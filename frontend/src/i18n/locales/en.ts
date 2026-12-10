@@ -189,9 +189,10 @@ export const en: Messages = {
     open: (count: number) => `${count} open`,
     others: (count: number) => `More flags on other bidders (${count})`,
     kind: { dumping: "Suspiciously low", markup: "Suspiciously high" },
-    vsMedian: (price: string) => `vs. middle bid (median ${price})`,
-    vsEstimate: (price: string) => `vs. cost estimate (${price})`,
-    offered: (price: string, unit: string) => `Bid: ${price}/${unit}`,
+    offeredLabel: "Bid",
+    medianLabel: "Middle bid",
+    medianRef: (price: string) => `Median ${price}`,
+    estimateLabel: "Cost estimate",
     details: "Explanation and rule",
     translatedExplanation: (facts: ExplanationFacts): string =>
       [
