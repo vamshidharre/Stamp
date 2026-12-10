@@ -737,3 +737,36 @@ blockquote {
   .flag header, .flag footer, .letter-actions { flex-wrap: wrap; }
   .letter { padding: 16px; }
 }
+
+.chat-section { padding: 16px; margin-top: 24px; }
+.chat-section h2 { display: flex; align-items: center; gap: 8px; }
+
+.chat-log {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.chat-msg {
+  max-width: 75ch;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.chat-msg p { margin: 0 0 8px; }
+.chat-user { justify-self: end; background: var(--cobalt-bg); }
+.chat-assistant { justify-self: start; background: var(--card); }
+
+.chat-form { display: flex; gap: 8px; }
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
