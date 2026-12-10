@@ -1,0 +1,59 @@
+---
+title: "6. Runtime view"
+type: "architecture-concept"
+status: "draft"
+tags: ["arc42", "runtime", "vergabeguard"]
+created: "2026-12-10"
+---
+
+# 6. Runtime view
+
+## Check a case
+
+```mermaid
+sequenceDiagram
+  actor Clerk
+  participant FE as Frontend
+  participant BE as Backend
+  participant C as Claude API
+  Clerk->>FE: Demo laden / upload .X83 + .X84
+  FE->>BE: GET /api/cases/demo or POST /api/cases
+  BE->>BE: parse (gaeb_io), compute (scoring)
+  BE-->>FE: case_id, analysis, items
+  par
+    FE->>BE: GET /risks
+    BE->>C: tender item texts
+    C-->>BE: findings with quotes
+    BE->>BE: keep only quotes found word for word
+    BE-->>FE: risks
+  and
+    FE->>BE: GET /explanations
+    BE->>C: flag facts, bidder IDs
+    C-->>BE: explanations
+    BE->>BE: number guard, else fixed text
+    BE-->>FE: explanations
+  end
+  Clerk->>FE: confirm or reject each flag
+```
+
+Risks and explanations are computed once per case and cached. With a key set, the backend prepares the demo case in a background thread at start-up.
+
+## Draft the letter
+
+1. The clerk confirms at least one flag of the lowest bidder and clicks "Entwurf erstellen".
+2. `POST /api/cases/{id}/letter` with the bidder ID and confirmed flag IDs.
+3. Claude writes the opening, request and closing; the number guard checks it.
+4. Code adds the subject, price list, reply deadline (today + 7 days) and legal citations.
+5. The frontend shows the letter marked ENTWURF. Changing a decision removes the letter.
+
+## Failure and recovery
+
+| Situation | Behaviour |
+|---|---|
+| No API key, network error, API error, refusal | `ask` returns nothing; fixed text block or keyword rule is used; the screen marks the source |
+| Claude quote not in the tender, or unknown number in Claude text | Finding dropped or fixed text used |
+| Wrong file type, broken or empty GAEB, missing unit price, fewer than 2 bids | 422 with a German message |
+| File larger than 5 MB | 413 |
+| Unknown case | 404 |
+| Backend restart | Uploaded cases are lost; the demo case is rebuilt on demand |
+| More than 50 uploaded cases | The oldest is dropped |

@@ -1,3 +1,7 @@
+import type { Basis, FlagKind } from "@/lib/api";
+
+type ErrorParams = Record<string, string>;
+
 export const de = {
   meta: {
     tagline: "Prüfhilfe für Angebote im kommunalen Bauvergabeverfahren (VOB/A)",
@@ -30,8 +34,8 @@ export const de = {
     },
     lowestBefore: (bidder: string) => `${bidder} liegt `,
     lowestAfter: " unter dem zweitgünstigsten Angebot",
-    belowMedian: (gap: string) => `${gap} % unter dem mittleren Angebot (Median)`,
-    estimate: (total: string) => `Kostenschätzung der Vergabestelle: ${total} €`,
+    belowMedian: (gap: string) => `${gap} unter dem mittleren Angebot (Median)`,
+    estimate: (total: string) => `Kostenschätzung der Vergabestelle: ${total}`,
     flaggedPrices: (count: number) => `${count} auffällige Einheitspreise`,
     thresholds: "Prüfschwellen 10 % / 20 % (interne Prüfregel, keine gesetzliche Grenze)",
     toMedian: "zum mittleren Angebot",
@@ -39,15 +43,15 @@ export const de = {
     estimateCheck: { too_low: "deutlich unter Schätzung", too_high: "deutlich über Schätzung" },
     estimateRule: "Gesamtpreis mehr als 20 % von der Kostenschätzung entfernt (interne Prüfregel)",
     flagsCount: (count: number) => (count === 0 ? "0 Hinweise" : count === 1 ? "1 Hinweis" : `${count} Hinweise`),
-    historyReview: (pct: string) => `? Historie: Ø +${pct} % Nachträge`,
-    historyOk: (pct: string) => `Historie: Ø ${pct.startsWith("-") ? "" : "+"}${pct} %`,
+    historyReview: (pct: string) => `? Historie: Ø ${pct} Nachträge`,
+    historyOk: (pct: string) => `Historie: Ø ${pct}`,
   },
   chart: {
     title: "Angebote nach Leistungsbereichen",
     subtitle:
       "Balkenhöhe = Gesamtpreis. Gestapelte Segmente zeigen die Kostenverteilung je OZ-Gruppe; ?-Marker kennzeichnen auffällige Positionen.",
     estimateLine: "Kostenschätzung",
-    medianLine: "Median Angebote",
+    medianLine: "Mittleres Angebot (Median)",
     meanLabel: "Mittelwert",
     otherGroup: "Sonstige",
     groupLabel: (prefix: string) => `OZ ${prefix}.*`,
@@ -56,7 +60,7 @@ export const de = {
     noFlags: "Keine Auffälligkeiten",
     share: "Anteil",
     vsEstimate: "zur Schätzung",
-    vsMedian: "zum Median",
+    vsMedian: "zum mittleren Angebot",
     clickBarHint: "Balken oder Segment anklicken, um den Bieter zu prüfen oder den Preisspiegel zu filtern.",
     activeFilter: (prefix: string) => `Preisspiegel gefiltert: OZ ${prefix}.*`,
     clearFilter: "Alle Positionen zeigen",
@@ -75,7 +79,7 @@ export const de = {
     title: "Schadstoffrisiko im LV",
     loading: "Claude liest das Leistungsverzeichnis …",
     none: "Keine Schadstoffhinweise ohne passende LV-Position gefunden.",
-    source: (ref: string) => `Quelle: Leistungsverzeichnis, ${ref}`,
+    source: (oz: string) => `Quelle: Leistungsverzeichnis, OZ ${oz}`,
     byClaude: "gefunden von Claude",
     byKeyword: "Stichwortregel",
   },
@@ -86,11 +90,16 @@ export const de = {
     open: (count: number) => `${count} offen`,
     others: (count: number) => `Weitere Hinweise bei anderen Bietern (${count})`,
     kind: { dumping: "Auffällig niedrig", markup: "Auffällig hoch" },
-    insteadOfMedian: "mittleres Angebot (Median)",
+    insteadOfMedian: "Mittleres Angebot (Median)",
     estimate: "Kostenschätzung",
     basis: { bids: "Vergleich mit den Angeboten", estimate: "Vergleich mit der Kostenschätzung" },
     explanationLoading: "Erklärung wird geladen …",
-    rule: (rule: string) => `Regel: ${rule}`,
+    ruleParts: {
+      dumping: { bids: "unter 25 % des Medians aller Bieter", estimate: "unter 25 % der Kostenschätzung" },
+      markup: { bids: "über 200 % des Medians aller Bieter", estimate: "über 200 % der Kostenschätzung" },
+    } satisfies Record<FlagKind, Record<Basis, string>>,
+    rule: (kind: FlagKind, basis: readonly Basis[]): string =>
+      `Regel: Einheitspreis ${basis.map((b) => de.flags.ruleParts[kind][b]).join(" und ")}${kind === "dumping" ? " oder höchstens 1,00 €" : ""}`,
     explanationByClaude: "Erklärung: Claude",
     explanationByTemplate: "Erklärung: Textbaustein",
     confirm: "Bestätigt",
@@ -98,8 +107,8 @@ export const de = {
   },
   shift: {
     title: "Mögliche Kostenverschiebung (Mischkalkulation)",
-    low: (items: string, amount: string) => `Zu niedrig: OZ ${items}, zusammen ${amount} € unter dem Vergleichspreis.`,
-    high: (items: string, amount: string) => `Zu hoch: OZ ${items}, zusammen ${amount} € über dem Vergleichspreis.`,
+    low: (items: string, amount: string) => `Zu niedrig: OZ ${items}, zusammen ${amount} unter dem Vergleichspreis.`,
+    high: (items: string, amount: string) => `Zu hoch: OZ ${items}, zusammen ${amount} über dem Vergleichspreis.`,
     question:
       "Die Kosten der niedrigen Positionen können in den hohen stecken. Das ist kein Befund, sondern eine Frage: Das Schreiben fragt den Bieter, in welchen Positionen und mit welchen Beträgen.",
   },
@@ -131,11 +140,11 @@ export const de = {
     statusOk: "Bisher unauffällig",
     statusNone: "Keine bisherigen Projekte erfasst",
     projectsCount: (count: number) => `${count} Vorprojekt(e)`,
-    avgOverrun: (pct: string) => `Ø Nachträge: ${pct.startsWith("-") ? "" : "+"}${pct} %`,
+    avgOverrun: (pct: string) => `Ø Nachträge: ${pct}`,
     delaysSummary: (delayed: number, total: number, avgDays: number) =>
       `${delayed}/${total} mit Verzug (Ø ${avgDays} Tage)`,
     awardedVsFinal: (awarded: string, final: string, overrun: string) =>
-      `Auftrag ${awarded} € → Schlussrechnung ${final} € (${overrun.startsWith("-") ? "" : "+"}${overrun} %)`,
+      `Auftrag ${awarded} → Schlussrechnung ${final} (${overrun})`,
     delayDays: (days: number) => (days > 0 ? `${days} Tage Verzug` : "termingerecht"),
     syntheticTag: "Synthetische Historie",
     recordedTag: "Neu erfasst",
@@ -151,6 +160,25 @@ export const de = {
     fieldNote: "Kurzer Vermerk",
     save: "Abschluss speichern",
     saving: "Speichert …",
+  },
+  errors: {
+    codes: {
+      network: "Backend nicht erreichbar. Läuft es auf Port 8000?",
+      unknown_case: "Vorgang nicht gefunden. Bitte den Fall neu laden.",
+      wrong_file_type: (p: ErrorParams) => `Erwartet wird eine ${p.suffix}-Datei: ${p.file}`,
+      duplicate_file: (p: ErrorParams) => `Dateiname doppelt: ${p.file}`,
+      file_too_large: (p: ErrorParams) => `Datei zu groß: ${p.file}`,
+      duplicate_bid_name: "Zwei Angebote haben denselben Dateinamen.",
+      unreadable_gaeb: (p: ErrorParams) => `Keine lesbare GAEB-Datei: ${p.file}`,
+      no_items: (p: ErrorParams) => `Keine Positionen gefunden: ${p.file}`,
+      no_unit_prices: (p: ErrorParams) => `Keine Einheitspreise gefunden: ${p.file}`,
+      incomplete_bid: (p: ErrorParams) => `Angebot ${p.file} unvollständig: kein Einheitspreis für OZ ${p.items}`,
+      incomplete_estimate: (p: ErrorParams) => `Kostenschätzung unvollständig: kein Einheitspreis für OZ ${p.items}`,
+      too_few_bids: "Mindestens zwei Angebote erforderlich.",
+      unknown_bidder: "Unbekannter Bieter.",
+      no_confirmed_flags: "Keine bestätigten Hinweise für diesen Bieter.",
+    },
+    fallback: (message: string) => `Fehler: ${message}`,
   },
 };
 

@@ -1,4 +1,8 @@
+import type { Basis, FlagKind } from "@/lib/api";
+
 import type { Messages } from "./de";
+
+type ErrorParams = Record<string, string>;
 
 export const en: Messages = {
   meta: {
@@ -19,7 +23,7 @@ export const en: Messages = {
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
     sourceLanguageNotice:
-      "Tender texts, explanations and the letter come from the German source documents and stay in German.",
+      "Tender texts, hazardous-material findings, explanations and the letter come from the German source documents and stay in German.",
   },
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
@@ -33,24 +37,24 @@ export const en: Messages = {
     },
     lowestBefore: (bidder: string) => `${bidder} is `,
     lowestAfter: " below the second-lowest bid",
-    belowMedian: (gap: string) => `${gap} % below the middle bid (median)`,
-    estimate: (total: string) => `Contracting authority's cost estimate: €${total}`,
+    belowMedian: (gap: string) => `${gap} below the middle bid (median)`,
+    estimate: (total: string) => `Contracting authority's cost estimate: ${total}`,
     flaggedPrices: (count: number) => `${count} suspicious unit prices`,
-    thresholds: "Review thresholds 10 % / 20 % (internal review rule, not a legal limit)",
+    thresholds: "Review thresholds 10% / 20% (internal review rule, not a legal limit)",
     toMedian: "vs. middle bid",
     toEstimate: "vs. estimate",
     estimateCheck: { too_low: "far below estimate", too_high: "far above estimate" },
-    estimateRule: "Total more than 20 % away from the cost estimate (internal review rule)",
+    estimateRule: "Total more than 20% away from the cost estimate (internal review rule)",
     flagsCount: (count: number) => (count === 0 ? "0 flags" : count === 1 ? "1 flag" : `${count} flags`),
-    historyReview: (pct: string) => `? History: avg +${pct} % overrun`,
-    historyOk: (pct: string) => `History: avg ${pct.startsWith("-") ? "" : "+"}${pct} %`,
+    historyReview: (pct: string) => `? History: avg ${pct} overrun`,
+    historyOk: (pct: string) => `History: avg ${pct}`,
   },
   chart: {
     title: "Bids by category",
     subtitle:
       "Bar height = total bid. Stacked segments show cost distribution per item group; ? markers highlight flagged positions.",
     estimateLine: "Cost estimate",
-    medianLine: "Bid median",
+    medianLine: "Middle bid (median)",
     meanLabel: "Mean",
     otherGroup: "Other",
     groupLabel: (prefix: string) => `Item ${prefix}.*`,
@@ -59,7 +63,7 @@ export const en: Messages = {
     noFlags: "No flags",
     share: "Share",
     vsEstimate: "vs. estimate",
-    vsMedian: "vs. median",
+    vsMedian: "vs. middle bid",
     clickBarHint: "Click any bar or segment to inspect that bidder or filter the price table.",
     activeFilter: (prefix: string) => `Table filtered: Item ${prefix}.*`,
     clearFilter: "Show all items",
@@ -78,7 +82,7 @@ export const en: Messages = {
     title: "Hazardous-material risk in tender",
     loading: "Claude is reading the bill of quantities …",
     none: "No hazardous-material hints without a matching tender item found.",
-    source: (ref: string) => `Source: bill of quantities, ${ref}`,
+    source: (oz: string) => `Source: bill of quantities, item ${oz}`,
     byClaude: "found by Claude",
     byKeyword: "keyword rule",
   },
@@ -89,11 +93,16 @@ export const en: Messages = {
     open: (count: number) => `${count} open`,
     others: (count: number) => `More flags on other bidders (${count})`,
     kind: { dumping: "Suspiciously low", markup: "Suspiciously high" },
-    insteadOfMedian: "middle bid (median)",
+    insteadOfMedian: "Middle bid (median)",
     estimate: "Cost estimate",
-    basis: { bids: "compared with the bids", estimate: "compared with the cost estimate" },
+    basis: { bids: "Compared with the bids", estimate: "Compared with the cost estimate" },
     explanationLoading: "Loading explanation …",
-    rule: (rule: string) => `Rule: ${rule}`,
+    ruleParts: {
+      dumping: { bids: "below 25% of the median of all bids", estimate: "below 25% of the cost estimate" },
+      markup: { bids: "above 200% of the median of all bids", estimate: "above 200% of the cost estimate" },
+    },
+    rule: (kind: FlagKind, basis: readonly Basis[]) =>
+      `Rule: unit price ${basis.map((b) => en.flags.ruleParts[kind][b]).join(" and ")}${kind === "dumping" ? ", or at most €1.00" : ""}`,
     explanationByClaude: "Explanation: Claude",
     explanationByTemplate: "Explanation: text block",
     confirm: "Confirmed",
@@ -101,8 +110,8 @@ export const en: Messages = {
   },
   shift: {
     title: "Possible cost shift (unbalanced bid)",
-    low: (items: string, amount: string) => `Too low: items ${items}, together €${amount} below the reference price.`,
-    high: (items: string, amount: string) => `Too high: items ${items}, together €${amount} above the reference price.`,
+    low: (items: string, amount: string) => `Too low: items ${items}, together ${amount} below the reference price.`,
+    high: (items: string, amount: string) => `Too high: items ${items}, together ${amount} above the reference price.`,
     question:
       "The costs of the low items may sit in the high ones. This is a question, not a finding: the letter asks the bidder which items and how much.",
   },
@@ -134,11 +143,11 @@ export const en: Messages = {
     statusOk: "No past issues",
     statusNone: "No prior projects recorded",
     projectsCount: (count: number) => `${count} prior project(s)`,
-    avgOverrun: (pct: string) => `Avg. overrun: ${pct.startsWith("-") ? "" : "+"}${pct} %`,
+    avgOverrun: (pct: string) => `Avg. overrun: ${pct}`,
     delaysSummary: (delayed: number, total: number, avgDays: number) =>
       `${delayed}/${total} delayed (avg ${avgDays} days)`,
     awardedVsFinal: (awarded: string, final: string, overrun: string) =>
-      `Awarded €${awarded} → Final €${final} (${overrun.startsWith("-") ? "" : "+"}${overrun} %)`,
+      `Awarded ${awarded} → Final ${final} (${overrun})`,
     delayDays: (days: number) => (days > 0 ? `${days} days late` : "on schedule"),
     syntheticTag: "Synthetic history",
     recordedTag: "Recorded",
@@ -154,5 +163,24 @@ export const en: Messages = {
     fieldNote: "Short note",
     save: "Save outcome",
     saving: "Saving …",
+  },
+  errors: {
+    codes: {
+      network: "Backend unreachable. Is it running on port 8000?",
+      unknown_case: "Case not found. Please load it again.",
+      wrong_file_type: (p: ErrorParams) => `Expected a ${p.suffix} file: ${p.file}`,
+      duplicate_file: (p: ErrorParams) => `Duplicate file name: ${p.file}`,
+      file_too_large: (p: ErrorParams) => `File too large: ${p.file}`,
+      duplicate_bid_name: "Two bids have the same file name.",
+      unreadable_gaeb: (p: ErrorParams) => `Not a readable GAEB file: ${p.file}`,
+      no_items: (p: ErrorParams) => `No items found: ${p.file}`,
+      no_unit_prices: (p: ErrorParams) => `No unit prices found: ${p.file}`,
+      incomplete_bid: (p: ErrorParams) => `Bid ${p.file} is incomplete: no unit price for item ${p.items}`,
+      incomplete_estimate: (p: ErrorParams) => `Cost estimate is incomplete: no unit price for item ${p.items}`,
+      too_few_bids: "At least two bids are required.",
+      unknown_bidder: "Unknown bidder.",
+      no_confirmed_flags: "No confirmed flags for this bidder.",
+    },
+    fallback: (message: string) => `Error (details from the server, in German): ${message}`,
   },
 };

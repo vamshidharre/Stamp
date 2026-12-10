@@ -37,5 +37,5 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   ]);
   await bidInputs.nth(1).setInputFiles(resolve(demoDir, "kostenschaetzung_hochbauamt.X84"));
   await page.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(page.getByText("23.0 %")).toBeVisible();
+  await expect(page.getByText("23.0%")).toBeVisible();
 });

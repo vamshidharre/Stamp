@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from vergabeguard.claude_ai import is_configured, model_name
+from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
 from vergabeguard.history import HistoryStore
 from vergabeguard.law import load_law
@@ -26,6 +27,11 @@ MAX_CASES = 50
 DEMO_CASE = "demo"
 TENDER_SUFFIXES = {".X83", ".P83", ".D83"}
 BID_SUFFIXES = {".X84", ".P84", ".D84"}
+
+
+def _fail(status: int, error: ValueError) -> HTTPException:
+    coded = error if isinstance(error, InputError) else InputError("invalid_input", str(error))
+    return HTTPException(status_code=status, detail=coded.detail())
 
 
 @dataclass
@@ -100,7 +106,7 @@ def _case(case_id: str) -> Case:
         if case_id == DEMO_CASE and DEMO_CASE not in cases:
             cases[DEMO_CASE] = _make_case(*load_demo(), load_demo_estimate())
         if case_id not in cases:
-            raise HTTPException(status_code=404, detail="Unbekannter Vorgang")
+            raise _fail(404, InputError("unknown_case", "Unbekannter Vorgang"))
         return cases[case_id]
 
 
@@ -148,13 +154,21 @@ def get_case(case_id: str) -> object:
 async def _save(upload: UploadFile, folder: Path, suffixes: set[str], expected_label: str) -> Path:
     name = Path(upload.filename or "").name
     if Path(name).suffix.upper() not in suffixes:
-        raise HTTPException(status_code=422, detail=f"Erwartet wird eine {expected_label}-Datei: {name}")
+        raise _fail(
+            422,
+            InputError(
+                "wrong_file_type",
+                f"Erwartet wird eine {expected_label}-Datei: {name}",
+                file=name,
+                suffix=expected_label,
+            ),
+        )
     path = folder / name
     if path.exists():
-        raise HTTPException(status_code=422, detail=f"Dateiname doppelt: {name}")
+        raise _fail(422, InputError("duplicate_file", f"Dateiname doppelt: {name}", file=name))
     data = await upload.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"Datei zu groß: {name}")
+        raise _fail(413, InputError("file_too_large", f"Datei zu groß: {name}", file=name))
     path.write_bytes(data)
     return path
 
@@ -172,7 +186,7 @@ async def create_case(
         estimate_path = await _save(estimate, folder, BID_SUFFIXES, ".X84") if estimate is not None else None
         stems = [p.stem.lower() for p in bid_paths]
         if len(set(stems)) != len(stems):
-            raise HTTPException(status_code=422, detail="Zwei Angebote haben denselben Dateinamen")
+            raise _fail(422, InputError("duplicate_bid_name", "Zwei Angebote haben denselben Dateinamen"))
         try:
             parsed = _make_case(
                 read_tender(tender_path),
@@ -180,7 +194,7 @@ async def create_case(
                 read_bid(estimate_path, "Kostenschätzung") if estimate_path is not None else None,
             )
         except ValueError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
+            raise _fail(422, error) from error
     case_id = _store(parsed)
     return _case_view(case_id, parsed)
 
@@ -213,13 +227,13 @@ def get_explanations(case_id: str) -> object:
 def post_letter(case_id: str, request: LetterRequest) -> object:
     case = _case(case_id)
     if request.bidder_id not in {b.bidder_id for b in case.bids}:
-        raise HTTPException(status_code=422, detail="Unbekannter Bieter")
+        raise _fail(422, InputError("unknown_bidder", "Unbekannter Bieter"))
     key = (request.bidder_id, tuple(sorted(set(request.flag_ids))))
     if key not in case.letters:
         try:
             case.letters[key] = draft_letter(case.analysis, request.bidder_id, list(key[1]), date.today())
         except ValueError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
+            raise _fail(422, error) from error
     return asdict(case.letters[key])
 
 

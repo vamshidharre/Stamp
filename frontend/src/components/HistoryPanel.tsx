@@ -155,7 +155,7 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
           <div className="history-metrics small">
             <span className="chip">{t.history.projectsCount(history.project_count)}</span>
             {history.avg_overrun_pct !== null ? (
-              <span className="chip">{t.history.avgOverrun(fmt.pct(history.avg_overrun_pct))}</span>
+              <span className="chip">{t.history.avgOverrun(fmt.signedPct(history.avg_overrun_pct))}</span>
             ) : null}
             <span className="chip">
               {t.history.delaysSummary(history.delayed_count, history.project_count, history.avg_delay_days)}
@@ -174,9 +174,9 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
                 </div>
                 <p className="history-item-numbers small">
                   {t.history.awardedVsFinal(
-                    fmt.eur(record.awarded_total),
-                    fmt.eur(record.final_total),
-                    fmt.pct(record.overrun_pct),
+                    fmt.money(record.awarded_total),
+                    fmt.money(record.final_total),
+                    fmt.signedPct(record.overrun_pct),
                   )}{" "}
                   · {t.history.delayDays(record.delay_days)}
                 </p>

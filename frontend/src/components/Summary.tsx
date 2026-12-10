@@ -19,7 +19,7 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
         <p className="alert-kicker">{t.summary.headline[analysis.alert]}</p>
         <p className="alert-main">
           {t.summary.lowestBefore(t.common.bidder(lowest ? bidderLetter(lowest.bidder_id) : "?"))}
-          <strong>{fmt.pct(analysis.gap_lowest_to_second_pct)} %</strong>
+          <strong>{fmt.pct(analysis.gap_lowest_to_second_pct)}</strong>
           {t.summary.lowestAfter}
         </p>
         <p className="alert-sub">
@@ -28,7 +28,7 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
         </p>
         {analysis.estimate_total ? (
           <p className="alert-sub">
-            {t.summary.estimate(fmt.eur(analysis.estimate_total))} · {t.summary.estimateRule}
+            {t.summary.estimate(fmt.money(analysis.estimate_total))} · {t.summary.estimateRule}
           </p>
         ) : null}
       </div>
@@ -55,16 +55,14 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
               >
                 <span className="bid-rank">{bid.rank}</span>
                 <span className="bid-name">{bid.bidder_name}</span>
-                <span className="bid-total">{fmt.eur(bid.total)} €</span>
+                <span className="bid-total">{fmt.money(bid.total)}</span>
                 <span className="bid-dev">
                   <span>
-                    {bid.deviation_from_median_pct.startsWith("-") ? "" : "+"}
-                    {fmt.pct(bid.deviation_from_median_pct)} % {t.summary.toMedian}
+                    {fmt.signedPct(bid.deviation_from_median_pct)} {t.summary.toMedian}
                   </span>
                   {bid.deviation_from_estimate_pct !== null ? (
                     <span>
-                      {bid.deviation_from_estimate_pct.startsWith("-") ? "" : "+"}
-                      {fmt.pct(bid.deviation_from_estimate_pct)} % {t.summary.toEstimate}
+                      {fmt.signedPct(bid.deviation_from_estimate_pct)} {t.summary.toEstimate}
                     </span>
                   ) : null}
                 </span>
@@ -80,8 +78,8 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
                   {history && history.project_count > 0 && history.avg_overrun_pct !== null ? (
                     <span className={history.status === "review" ? "bid-history is-review" : "bid-history"}>
                       {history.status === "review"
-                        ? t.summary.historyReview(fmt.pct(history.avg_overrun_pct))
-                        : t.summary.historyOk(fmt.pct(history.avg_overrun_pct))}
+                        ? t.summary.historyReview(fmt.signedPct(history.avg_overrun_pct))
+                        : t.summary.historyOk(fmt.signedPct(history.avg_overrun_pct))}
                     </span>
                   ) : null}
                 </span>

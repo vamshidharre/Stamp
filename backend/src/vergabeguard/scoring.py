@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from statistics import median
 
+from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, TenderItem
 
 REVIEW_GAP_AMBER = Decimal("10")
@@ -206,20 +207,25 @@ def _estimate_check(deviation_pct: Decimal | None) -> TotalCheck | None:
     return None
 
 
-def _check_complete(tender: Tender, bid: Bid, label: str) -> None:
+def _check_complete(tender: Tender, bid: Bid, label: str, code: str) -> None:
     missing = [item.oz for item in tender.items if item.qty > 0 and item.oz not in bid.unit_prices]
     if missing:
         shown = ", ".join(missing[:MISSING_SHOWN]) + (" …" if len(missing) > MISSING_SHOWN else "")
-        raise ValueError(f"{label} {bid.bidder_id} unvollständig: kein Einheitspreis für OZ {shown}")
+        raise InputError(
+            code,
+            f"{label} {bid.bidder_id} unvollständig: kein Einheitspreis für OZ {shown}",
+            file=bid.bidder_id,
+            items=shown,
+        )
 
 
 def analyse(tender: Tender, bids: list[Bid], estimate: Bid | None = None) -> Analysis:
     if len(bids) < 2:
-        raise ValueError("Mindestens zwei Angebote erforderlich")
+        raise InputError("too_few_bids", "Mindestens zwei Angebote erforderlich")
     for bid in bids:
-        _check_complete(tender, bid, "Angebot")
+        _check_complete(tender, bid, "Angebot", "incomplete_bid")
     if estimate is not None:
-        _check_complete(tender, estimate, "Kostenschätzung")
+        _check_complete(tender, estimate, "Kostenschätzung", "incomplete_estimate")
     estimate_total = bid_total(tender, estimate) if estimate is not None else None
     totals = sorted(((bid_total(tender, b), b) for b in bids), key=lambda pair: pair[0])
     median_total = Decimal(median(t for t, _ in totals))

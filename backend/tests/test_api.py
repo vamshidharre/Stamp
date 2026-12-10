@@ -89,7 +89,7 @@ def test_upload_of_unreadable_bid_is_422(client: TestClient, content: bytes) -> 
     files = [("tender", ("t.X83", tender)), ("bids", ("a.X84", good)), ("bids", ("b.X84", content))]
     response = client.post("/api/cases", files=files)
     assert response.status_code == 422
-    assert "b.X84" in response.json()["detail"]
+    assert response.json()["detail"]["params"]["file"] == "b.X84"
 
 
 def test_upload_of_tender_without_prices_as_bid_is_422(client: TestClient) -> None:
@@ -99,7 +99,9 @@ def test_upload_of_tender_without_prices_as_bid_is_422(client: TestClient) -> No
 
 
 def test_unknown_case_is_404(client: TestClient) -> None:
-    assert client.get("/api/cases/nope").status_code == 404
+    response = client.get("/api/cases/nope")
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "unknown_case"
 
 
 def test_number_guard() -> None:
@@ -130,14 +132,17 @@ def test_bid_file_in_tender_field_is_422(client: TestClient) -> None:
     files = [("tender", ("a.X84", bid)), ("bids", ("b.X84", bid)), ("bids", ("c.X84", bid))]
     response = client.post("/api/cases", files=files)
     assert response.status_code == 422
-    assert ".X83" in response.json()["detail"]
+    assert response.json()["detail"]["code"] == "wrong_file_type"
+    assert response.json()["detail"]["params"]["suffix"] == ".X83"
 
 
 def test_duplicate_bid_names_are_422(client: TestClient) -> None:
     tender = (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()
     bid = (DEMO_DIR / "bieter_A_solide.X84").read_bytes()
     files = [("tender", ("t.X83", tender)), ("bids", ("a.X84", bid)), ("bids", ("a.X84", bid))]
-    assert client.post("/api/cases", files=files).status_code == 422
+    response = client.post("/api/cases", files=files)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "duplicate_file"
 
 
 def test_markup_only_letter_does_not_cite_low_price_rule(client: TestClient) -> None:
