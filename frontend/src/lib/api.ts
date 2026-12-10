@@ -98,6 +98,17 @@ export interface Letter {
   answer_by: string;
 }
 
+export interface ChatTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ChatAnswer {
+  status: "answered" | "offline" | "unverified";
+  text: string;
+  sources: Source[];
+}
+
 export interface Health {
   ok: boolean;
   claude: boolean;
@@ -203,6 +214,12 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bidder_id: bidderId, flag_ids: flagIds }),
+    }),
+  chat: (caseId: string, question: string, history: ChatTurn[]) =>
+    request<ChatAnswer>(`/api/cases/${caseId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, history }),
     }),
   history: (caseId: string) => request<BidderHistory[]>(`/api/cases/${caseId}/history`),
   addOutcome: (payload: OutcomeInput) =>
