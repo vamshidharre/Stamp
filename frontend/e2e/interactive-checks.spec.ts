@@ -10,6 +10,11 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter D")).toBeVisible();
   await expect(page.getByText("? Tiefere Prüfung empfohlen")).toBeVisible();
 
+  const flaggedPrice = page.getByRole("button", { name: /Bieter D, OZ 01\.0010/ });
+  await flaggedPrice.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".flag.is-selected")).toBeFocused();
+
   await page.getByRole("button", { name: /Muster-Abbruch Solide GmbH/ }).click();
   await expect(page.getByText("Erfahrungsregister (§ 16b VOB/A) · Bieter A")).toBeVisible();
   await expect(page.getByText("Bisher unauffällig")).toBeVisible();
@@ -26,6 +31,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
 
+  await page.getByText("Change files", { exact: true }).click();
   const tenderInput = page.locator('input[accept*=".X83"]');
   const bidInputs = page.locator('input[accept*=".X84"]');
   await tenderInput.setInputFiles(resolve(demoDir, "ausschreibung_schule_1972.X83"));

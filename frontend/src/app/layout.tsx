@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 import "./globals.css";
+import "./chart.css";
 import "./history.css";
 import "./workspace.css";
 

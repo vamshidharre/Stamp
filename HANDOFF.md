@@ -58,11 +58,14 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | `feat/past-history-and-real-upload` | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
 | `feat/kinetic-audit-ui` | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
 
+On branch `feat/procurement-workspace`, the redesigned interface puts the case, bid ranking and Preisspiegel first. The loaded case keeps the GAEB upload form under “Dateien wechseln”. Flagged prices move keyboard focus to the finding, and the full letter view uses a native dialog.
+
 Verified on 2026-12-10:
 
 - Backend: ruff, ty, vulture clean; **43 tests pass**.
 - Frontend: oxlint, knip, build clean.
 - Live with Claude: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
+- Redesigned workspace: verified demo, keyboard selection and triage, fallback letter and clipboard, dialog focus, bidder history and outcome entry, DE/EN, GAEB upload and 390 px layout in Chromium.
 
 ## 5. Run and check
 
@@ -81,7 +84,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in `docs/arc42/11_risks_and_technical_debt.md`, R1).
-- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. Frontend e2e covers only the demo load so far.
+- [ ] Not built: PDF tenders, persistent cases (cases live in memory, max 50), login. Frontend e2e covers demo load, bidder history, language switching, GAEB upload and keyboard navigation from a flagged price to its finding.
 
 ## 7. Never do
 
@@ -105,3 +108,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.
 - 2026-12-10: Added municipal project history (`Erfahrungsregister`, § 16b VOB/A) with outcome recording form, plus real-GAEB upload fixes (`feat/past-history-and-real-upload`).
 - 2026-12-10: Upgraded frontend into a kinetic audit workspace (`feat/kinetic-audit-ui`): Geist/Geist Mono typography, live 5-step audit pipeline, drag-and-drop GAEB upload dock, animated number tickers, spring `layoutId` switcher/cards/filters, flag triage tabs, slide-over letter drawer with copy feedback, and full `prefers-reduced-motion` support.
+- 2026-12-10: Redesigned intake and case review around the price table and supporting evidence. Removed the animated progress strip and bid counters, added case navigation, and improved keyboard access to findings and the letter (`feat/procurement-workspace`).

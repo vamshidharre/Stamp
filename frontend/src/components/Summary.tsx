@@ -1,10 +1,8 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
-import { useCallback } from "react";
+import type { Ref } from "react";
 
-import { NumberTicker } from "@/components/NumberTicker";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, BidderHistory } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
@@ -14,101 +12,74 @@ interface SummaryProps {
   activeBidderId: string;
   histories: Record<string, BidderHistory>;
   onSelectBidder: (bidderId: string) => void;
+  demo: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
 }
 
-export function Summary({ analysis, activeBidderId, histories, onSelectBidder }: SummaryProps) {
+export function Summary({ analysis, activeBidderId, histories, onSelectBidder, demo, headingRef }: SummaryProps) {
   const { t, fmt } = useI18n();
   const lowest = analysis.bids.find((bid) => bid.bidder_id === analysis.lowest_bidder_id);
+  const lowestLabel = analysis.lowest_bidder_id.startsWith("bieter_")
+    ? t.common.bidder(bidderLetter(analysis.lowest_bidder_id))
+    : lowest?.bidder_name ?? analysis.lowest_bidder_id;
   const lowestFlags = analysis.flags.filter((flag) => flag.bidder_id === analysis.lowest_bidder_id).length;
-
-  const formatMoneyTick = useCallback((n: number) => fmt.money(n.toFixed(2)), [fmt]);
-  const formatPctTick = useCallback((n: number) => fmt.pct(n.toFixed(1)), [fmt]);
-
   const AlertIcon = analysis.alert === "red" ? AlertTriangle : analysis.alert === "amber" ? Info : CheckCircle2;
 
   return (
-    <section className="summary">
-      <motion.div
-        className={`alert alert-${analysis.alert}`}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-      >
-        <p className="alert-kicker">
-          <AlertIcon size={14} aria-hidden="true" />
-          <span>{t.summary.headline[analysis.alert]}</span>
-        </p>
-        <p className="alert-main">
-          {t.summary.lowestBefore(t.common.bidder(lowest ? bidderLetter(lowest.bidder_id) : "?"))}
-          <strong className="num-strong">
-            <NumberTicker value={Number(analysis.gap_lowest_to_second_pct)} format={formatPctTick} />
-          </strong>
-          {t.summary.lowestAfter}
-        </p>
-        <p className="alert-sub">
-          {t.summary.belowMedian(fmt.pct(analysis.gap_lowest_to_median_pct))} · {t.summary.flaggedPrices(lowestFlags)}{" "}
-          · {t.summary.thresholds}
-        </p>
-        {analysis.estimate_total ? (
-          <p className="alert-sub">
-            {t.summary.estimate(fmt.money(analysis.estimate_total))} · {t.summary.estimateRule}
+    <section className="summary" aria-labelledby="case-title">
+      <div className="case-overview">
+        <div className="case-title">
+          <p className="case-kicker">{demo ? t.workspace.demo : t.workspace.case}</p>
+          <h1 className="project" id="case-title" lang="de" tabIndex={-1} ref={headingRef}>
+            {analysis.project_name}
+          </h1>
+          {demo ? <p>{t.start.demoNotice}</p> : null}
+          {t.start.sourceLanguageNotice ? <p>{t.start.sourceLanguageNotice}</p> : null}
+        </div>
+        <div className={"alert alert-" + analysis.alert}>
+          <p className="alert-kicker">
+            <AlertIcon size={16} aria-hidden="true" />
+            {t.summary.headline[analysis.alert]}
           </p>
-        ) : null}
-      </motion.div>
+          <p className="alert-value">{fmt.pct(analysis.gap_lowest_to_second_pct)}</p>
+          <p className="alert-main">{t.summary.gapContext(lowestLabel)}</p>
+          <p className="alert-sub">{t.summary.flaggedPrices(lowestFlags)}</p>
+        </div>
+      </div>
 
-      <LayoutGroup id="summary-bids">
+      <section className="bid-overview" aria-labelledby="bid-overview-title">
+        <div className="bid-overview-head">
+          <h2 id="bid-overview-title">{t.workspace.bidders}</h2>
+          {analysis.estimate_total !== null ? (
+            <p className="estimate-reference">{t.chart.estimateLine} <strong>{fmt.money(analysis.estimate_total)}</strong></p>
+          ) : null}
+        </div>
         <ol className="bids">
-          {analysis.bids.map((bid, idx) => {
-            const isLowest = bid.bidder_id === analysis.lowest_bidder_id;
+          {analysis.bids.map((bid) => {
             const isActive = bid.bidder_id === activeBidderId;
             const flagCount = analysis.flags.filter((flag) => flag.bidder_id === bid.bidder_id).length;
             const history = histories[bid.bidder_id];
-            const cardClasses = ["bid", isLowest ? "bid-lowest" : "", isActive ? "bid-active" : ""]
-              .filter(Boolean)
-              .join(" ");
-            const delay = Math.min(idx * 0.045, 0.16);
             return (
-              <motion.li
-                key={bid.bidder_id}
-                className={cardClasses}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay, ease: [0.23, 1, 0.32, 1] }}
-              >
-                {isActive ? (
-                  <motion.span
-                    layoutId="active-bidder-ring"
-                    className="bid-active-bar"
-                    transition={{ type: "spring", duration: 0.35, bounce: 0 }}
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <motion.button
+              <li key={bid.bidder_id} className={isActive ? "bid bid-active" : "bid"}>
+                <button
                   type="button"
                   className="bid-button"
                   aria-pressed={isActive}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
                   onClick={() => onSelectBidder(bid.bidder_id)}
                 >
-                  <span className="bid-rank">{bid.rank}</span>
+                  <span className="bid-rank">{fmt.qty(String(bid.rank))}</span>
+                  <span className="bid-label">{t.common.bidder(bidderLetter(bid.bidder_id))}</span>
                   <span className="bid-name">{bid.bidder_name}</span>
-                  <span className="bid-total">
-                    <NumberTicker value={Number(bid.total)} format={formatMoneyTick} />
-                  </span>
+                  <span className="bid-total">{fmt.money(bid.total)}</span>
                   <span className="bid-dev">
-                    <span>
-                      {fmt.signedPct(bid.deviation_from_median_pct)} {t.summary.toMedian}
-                    </span>
+                    <span>{fmt.signedPct(bid.deviation_from_median_pct)} {t.summary.toMedian}</span>
                     {bid.deviation_from_estimate_pct !== null ? (
-                      <span>
-                        {fmt.signedPct(bid.deviation_from_estimate_pct)} {t.summary.toEstimate}
-                      </span>
+                      <span>{fmt.signedPct(bid.deviation_from_estimate_pct)} {t.summary.toEstimate}</span>
                     ) : null}
                   </span>
                   <span className="bid-badges">
                     {bid.estimate_check ? (
-                      <span className={`bid-check bid-check-${bid.estimate_check}`}>
+                      <span className={"bid-check bid-check-" + bid.estimate_check}>
                         {t.summary.estimateCheck[bid.estimate_check]}
                       </span>
                     ) : null}
@@ -123,12 +94,15 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder }:
                       </span>
                     ) : null}
                   </span>
-                </motion.button>
-              </motion.li>
+                </button>
+              </li>
             );
           })}
         </ol>
-      </LayoutGroup>
+        <p className="bid-rule">
+          {t.summary.thresholds} {analysis.estimate_total !== null ? t.summary.estimateRule : ""}
+        </p>
+      </section>
     </section>
   );
 }

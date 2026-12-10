@@ -1,10 +1,8 @@
 "use client";
 
-import { FileSignature, Loader2, ShieldCheck } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Table2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { AuditPipeline } from "@/components/AuditPipeline";
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { EmptyWorkspace } from "@/components/EmptyWorkspace";
@@ -33,28 +31,35 @@ import {
 import { bidderLetter } from "@/lib/format";
 
 export default function Home() {
-  const { t } = useI18n();
+  const { t, fmt } = useI18n();
   const [health, setHealth] = useState<Health | null>(null);
+  const [healthPending, setHealthPending] = useState(true);
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | null>(null);
   const [histories, setHistories] = useState<Record<string, BidderHistory>>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{ flagId: string; revision: number } | null>(null);
   const [activeBidderId, setActiveBidderId] = useState<string>("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [letter, setLetter] = useState<Letter | null>(null);
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
   const currentCase = useRef<string | null>(null);
+  const letterRevision = useRef(0);
+  const caseHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
   const [estimateFile, setEstimateFile] = useState<File | null>(null);
 
   useEffect(() => {
-    api.health().then(setHealth, () => setHealth(null));
+    api.health().then(setHealth, () => setHealth(null)).finally(() => setHealthPending(false));
   }, []);
+
+  useEffect(() => {
+    if (view) caseHeading.current?.focus();
+  }, [view]);
 
   const open = async (load: () => Promise<CaseView>) => {
     setBusy(true);
@@ -64,7 +69,7 @@ export default function Home() {
     setExplanations(null);
     setHistories({});
     setDecisions({});
-    setSelected(null);
+    setSelection(null);
     setActiveBidderId("");
     setCategoryFilter(null);
     setLetter(null);
@@ -96,8 +101,11 @@ export default function Home() {
 
   const selectBidder = (bidderId: string) => {
     setActiveBidderId(bidderId);
-    setSelected(null);
-    if (letter && letter.bidder_id !== bidderId) setLetter(null);
+    setSelection(null);
+    if (bidderId !== activeBidderId) {
+      letterRevision.current += 1;
+      setLetter(null);
+    }
   };
 
   const toggleCategory = (groupKey: string) => {
@@ -106,15 +114,22 @@ export default function Home() {
 
   const decide = (flagId: string, decision: Decision) => {
     setDecisions((current) => ({ ...current, [flagId]: decision }));
+    letterRevision.current += 1;
     setLetter(null);
   };
 
   const select = (flagId: string) => {
     const clickedFlag = view?.analysis.flags.find((flag) => flag.flag_id === flagId);
-    if (clickedFlag) setActiveBidderId(clickedFlag.bidder_id);
-    setSelected(flagId);
+    if (clickedFlag && clickedFlag.bidder_id !== activeBidderId) {
+      setActiveBidderId(clickedFlag.bidder_id);
+      letterRevision.current += 1;
+      setLetter(null);
+    }
+    setSelection((previous) => ({ flagId, revision: (previous?.revision ?? 0) + 1 }));
     requestAnimationFrame(() => {
-      document.getElementById(`flag-${flagId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const target = document.getElementById(`flag-${flagId}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
     });
   };
 
@@ -139,13 +154,15 @@ export default function Home() {
 
   const writeLetter = async () => {
     if (!view || !inspectedId) return;
+    const revision = letterRevision.current;
     setBusy(true);
     setWriting(true);
     setError(null);
     try {
-      setLetter(await api.letter(view.case_id, inspectedId, confirmed));
+      const drafted = await api.letter(view.case_id, inspectedId, confirmed);
+      if (revision === letterRevision.current) setLetter(drafted);
     } catch (e) {
-      setError(toApiError(e));
+      if (revision === letterRevision.current) setError(toApiError(e));
     } finally {
       setBusy(false);
       setWriting(false);
@@ -153,188 +170,190 @@ export default function Home() {
   };
 
   const loadingCase = busy && !view;
+  const uploadDock = (
+    <UploadDock
+      busy={busy}
+      tenderFile={tenderFile}
+      bidFiles={bidFiles}
+      estimateFile={estimateFile}
+      onTenderChange={setTenderFile}
+      onBidsChange={setBidFiles}
+      onEstimateChange={setEstimateFile}
+      onSubmitFiles={() => tenderFile && open(() => api.upload(tenderFile, bidFiles, estimateFile))}
+    />
+  );
 
   return (
-    <main className="page">
-      <header className="masthead">
-        <div className="brand-block">
+    <>
+      <a className="skip-link" href="#workspace">{t.workspace.skip}</a>
+      <header className="topbar">
+        <div className="masthead">
           <div className="brand-row">
             <span className="brand-emblem" aria-hidden="true">
-              <ShieldCheck size={20} strokeWidth={2.2} />
+              <Table2 size={19} />
             </span>
             <p className="brand">VergabeGuard</p>
+            <p className="tagline">{t.meta.tagline}</p>
           </div>
-          <p className="tagline">{t.meta.tagline}</p>
-        </div>
-        <div className="masthead-side">
-          <LanguageSwitcher />
-          <p className={`status small ${health === null ? "is-offline" : health.claude ? "is-live" : "is-fallback"}`}>
-            <span className={health?.claude ? "pulse-dot is-active" : "pulse-dot"} aria-hidden="true" />
-            <span>
-              {health === null
-                ? t.status.offline
-                : health.claude
-                  ? t.status.claudeActive(health.model)
-                  : t.status.noKey}
-            </span>
-          </p>
+          <div className="masthead-side">
+            <p
+              className={`status ${health?.claude ? "is-live" : health || healthPending ? "" : "is-offline"}`}
+              role="status"
+              title={health?.claude ? health.model : undefined}
+            >
+              <span className="status-dot" aria-hidden="true" />
+              <span>{healthPending ? t.status.connecting : !health ? t.status.offline : health.claude ? t.status.claudeActive : t.status.noKey}</span>
+              {health?.claude ? <span className="status-model">({health.model})</span> : null}
+            </p>
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
-      <UploadDock
-        busy={busy}
-        tenderFile={tenderFile}
-        bidFiles={bidFiles}
-        estimateFile={estimateFile}
-        onLoadDemo={() => open(api.demo)}
-        onTenderChange={setTenderFile}
-        onBidsChange={setBidFiles}
-        onEstimateChange={setEstimateFile}
-        onSubmitFiles={() => tenderFile && open(() => api.upload(tenderFile, bidFiles, estimateFile))}
-      />
+      <main className="page" id="workspace" tabIndex={-1}>
+        {error ? <p className="error" role="alert">{errorText(error, t)}</p> : null}
 
-      {loadingCase || view ? (
-        <AuditPipeline
-          loadingCase={loadingCase}
-          hasView={view !== null}
-          risksReady={risks !== null}
-          explanationsReady={explanations !== null}
-          hasConfirmed={confirmed.length > 0}
-          writingLetter={writing}
-          hasLetter={letter !== null}
-        />
-      ) : null}
-
-      <AnimatePresence>
-        {error ? (
-          <motion.p
-            key="error-banner"
-            className="error"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          >
-            {errorText(error, t)}
-          </motion.p>
+        {!view ? (
+          <div className="intake">
+            <EmptyWorkspace loading={loadingCase} onLoadDemo={() => open(api.demo)} />
+            {uploadDock}
+          </div>
         ) : null}
-      </AnimatePresence>
 
-      {!view ? <EmptyWorkspace loading={busy} /> : null}
+        {view ? (
+          <div className="case-content">
+            <div className="case-toolbar">
+              <nav className="case-links" aria-label={t.workspace.sections}>
+                <a href="#prices">{t.prices.title}</a>
+                <a href="#findings">{t.workspace.findings}</a>
+                <a href="#letter">{t.letter.title}</a>
+              </nav>
+              <details className="case-import">
+                <summary className="btn">
+                  <Files size={16} aria-hidden="true" />
+                  <span>{t.workspace.changeFiles}</span>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </summary>
+                <div className="case-import-panel">
+                  {uploadDock}
+                  <button type="button" className="btn" onClick={() => open(api.demo)} disabled={busy}>
+                    {t.start.loadDemo}
+                  </button>
+                </div>
+              </details>
+            </div>
+            <Summary
+              analysis={view.analysis}
+              activeBidderId={inspectedId}
+              histories={histories}
+              onSelectBidder={selectBidder}
+              demo={view.case_id === "demo"}
+              headingRef={caseHeading}
+            />
 
-      {view ? (
-        <motion.div
-          key={view.case_id}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        >
-          <h1 className="project" lang="de">
-            {view.analysis.project_name}
-          </h1>
-          {view.case_id === "demo" ? <p className="muted small">{t.start.demoNotice}</p> : null}
-          {t.start.sourceLanguageNotice ? <p className="muted small">{t.start.sourceLanguageNotice}</p> : null}
-          <Summary
-            analysis={view.analysis}
-            activeBidderId={inspectedId}
-            histories={histories}
-            onSelectBidder={selectBidder}
-          />
+            <div className="comparison-grid">
+              <section id="prices" className="panel" aria-labelledby="prices-title">
+                <div className="panel-header">
+                  <h2 id="prices-title">{t.prices.title}</h2>
+                  <span className="muted small">{t.workspace.positions(fmt.qty(String(view.items.length)))}</span>
+                </div>
+                <p className="muted small legend">
+                  <span><span className="swatch swatch-dumping" /> {t.prices.low}</span>
+                  <span><span className="swatch swatch-markup" /> {t.prices.high}</span>
+                  <a href="#breakdown">{t.workspace.breakdown}</a>
+                </p>
+                <PriceTable
+                  analysis={view.analysis}
+                  items={view.items}
+                  selected={selection?.flagId ?? null}
+                  activeBidderId={inspectedId}
+                  categoryFilter={categoryFilter}
+                  onSelect={select}
+                  onClearFilter={() => setCategoryFilter(null)}
+                />
+              </section>
+              <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
+                <div className="panel-header">
+                  <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
+                  {risks ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
+                </div>
+                <RiskList risks={risks} />
+              </section>
+            </div>
 
-          <BidBreakdownChart
-            analysis={view.analysis}
-            items={view.items}
-            activeBidderId={inspectedId}
-            categoryFilter={categoryFilter}
-            onSelectBidder={selectBidder}
-            onToggleCategory={toggleCategory}
-          />
-
-          <section className="grid">
-            <div>
-              <h2>{t.prices.title}</h2>
-              <p className="muted small legend">
-                <span className="swatch swatch-dumping" /> {t.prices.low} <span className="swatch swatch-markup" />{" "}
-                {t.prices.high} · {t.prices.clickHint}
-              </p>
-              <PriceTable
+            <div id="breakdown">
+              <BidBreakdownChart
                 analysis={view.analysis}
                 items={view.items}
-                selected={selected}
                 activeBidderId={inspectedId}
                 categoryFilter={categoryFilter}
-                onSelect={select}
-                onClearFilter={() => setCategoryFilter(null)}
+                onSelectBidder={selectBidder}
+                onToggleCategory={toggleCategory}
               />
             </div>
-            <aside>
-              <h2>{t.risks.title}</h2>
-              <RiskList risks={risks} />
-            </aside>
-          </section>
 
-          <section>
-            <h2>
-              <span>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</span>
-              <span className="count">{t.flags.open(openCount)}</span>
-            </h2>
-            {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
-            {inspectedFlags.length > 0 ? (
-              <FlagList
-                flags={inspectedFlags}
-                explanations={explanations}
-                decisions={decisions}
-                selected={selected}
-                onDecide={decide}
-              />
-            ) : (
-              <p className="muted">{t.flags.noneForBidder(inspectedLabel)}</p>
-            )}
-            {otherFlags.length > 0 ? (
-              <details className="others">
-                <summary>{t.flags.others(otherFlags.length)}</summary>
+            <section id="findings">
+              <div className="section-heading">
+                <h2>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</h2>
+                <span className="count">{t.flags.open(openCount)}</span>
+              </div>
+              {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
+              {inspectedFlags.length > 0 ? (
                 <FlagList
-                  flags={otherFlags}
+                  key={`${inspectedId}:${selection?.revision ?? 0}`}
+                  flags={inspectedFlags}
                   explanations={explanations}
                   decisions={decisions}
-                  selected={selected}
+                  selected={selection?.flagId ?? null}
                   onDecide={decide}
                 />
-              </details>
-            ) : null}
-          </section>
+              ) : (
+                <p className="muted">{t.flags.noneForBidder(inspectedLabel)}</p>
+              )}
+              {otherFlags.length > 0 ? (
+                <details className="others">
+                  <summary>{t.flags.others(otherFlags.length)}</summary>
+                  <FlagList
+                    flags={otherFlags}
+                    explanations={explanations}
+                    decisions={decisions}
+                    selected={selection?.flagId ?? null}
+                    onDecide={decide}
+                  />
+                </details>
+              ) : null}
+            </section>
 
-          <HistoryPanel
-            bidderId={inspectedId}
-            bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
-            history={histories[inspectedId] ?? null}
-            onSaveOutcome={saveOutcome}
-          />
+            <HistoryPanel
+              bidderId={inspectedId}
+              bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
+              history={histories[inspectedId] ?? null}
+              onSaveOutcome={saveOutcome}
+            />
 
-          <section className="letter-section">
-            <h2>
-              <FileSignature size={18} aria-hidden="true" />
-              <span>{t.letter.title}</span>
-            </h2>
-            <p className="muted">
-              {t.letter.onlyConfirmed(confirmed.length)} {t.letter.legalBasis(includesLowPrice)}
-            </p>
-            <p className="muted small">{t.letter.confidential}</p>
-            <motion.button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy || confirmed.length === 0}
-              whileTap={busy || confirmed.length === 0 ? undefined : { scale: 0.97 }}
-              transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
-              onClick={writeLetter}
-            >
-              {writing ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null}
-              <span>{writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}</span>
-            </motion.button>
-            <AnimatePresence>{letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}</AnimatePresence>
-          </section>
-        </motion.div>
-      ) : null}
-    </main>
+            <section id="letter" className="letter-section panel">
+              <h2>
+                <FileSignature size={18} aria-hidden="true" />
+                <span>{t.letter.title}</span>
+              </h2>
+              <p className="muted">
+                {t.letter.onlyConfirmed(confirmed.length)} {t.letter.legalBasis(includesLowPrice)}
+              </p>
+              <p className="muted small">{t.letter.confidential}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy || confirmed.length === 0}
+                onClick={writeLetter}
+              >
+                {writing ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null}
+                <span>{writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}</span>
+              </button>
+              {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
+            </section>
+          </div>
+        ) : null}
+      </main>
+    </>
   );
 }

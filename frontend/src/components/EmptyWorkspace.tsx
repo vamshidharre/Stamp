@@ -1,68 +1,41 @@
 "use client";
 
-import { Calculator, FileCheck2, ScanSearch } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowRight, FileSpreadsheet, Loader2 } from "lucide-react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 
-export function EmptyWorkspace({ loading }: { loading: boolean }) {
+export function EmptyWorkspace({ loading, onLoadDemo }: { loading: boolean; onLoadDemo: () => void }) {
   const { t } = useI18n();
 
-  if (loading) {
-    return (
-      <motion.section
-        className="scan-skeleton"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-      >
-        <div className="scan-skeleton-bar" />
-        <p className="scan-skeleton-label">{t.start.scanning}</p>
-        <div className="scan-skeleton-grid">
-          <div className="scan-skeleton-card" />
-          <div className="scan-skeleton-card" />
-          <div className="scan-skeleton-card" />
-          <div className="scan-skeleton-card" />
-        </div>
-      </motion.section>
-    );
-  }
-
   return (
-    <motion.section
-      className="empty-workspace"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-    >
-      <div className="empty-hero">
-        <p className="empty-kicker">{t.empty.kicker}</p>
-        <h1 className="empty-title">{t.empty.title}</h1>
-        <p className="empty-subtitle">{t.empty.subtitle}</p>
+    <section className="intake-intro" aria-labelledby="intake-title">
+      <div>
+        <p className="intake-kicker">{t.empty.kicker}</p>
+        <h1 id="intake-title">{t.empty.title}</h1>
+        <p className="intake-description">{t.empty.subtitle}</p>
       </div>
-      <div className="empty-pillars">
-        <article className="empty-pillar">
-          <span className="empty-pillar-icon">
-            <Calculator size={18} />
-          </span>
-          <h2>{t.empty.step1Title}</h2>
-          <p>{t.empty.step1Body}</p>
-        </article>
-        <article className="empty-pillar">
-          <span className="empty-pillar-icon">
-            <ScanSearch size={18} />
-          </span>
-          <h2>{t.empty.step2Title}</h2>
-          <p>{t.empty.step2Body}</p>
-        </article>
-        <article className="empty-pillar">
-          <span className="empty-pillar-icon">
-            <FileCheck2 size={18} />
-          </span>
-          <h2>{t.empty.step3Title}</h2>
-          <p>{t.empty.step3Body}</p>
-        </article>
+      <div className="sample-case">
+        <FileSpreadsheet size={22} aria-hidden="true" />
+        <div>
+          <p className="sample-title">{t.empty.sampleTitle}</p>
+          <p className="sample-detail">{t.empty.sampleDetail}</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-sample"
+          onClick={onLoadDemo}
+          disabled={loading}
+          aria-label={t.start.loadDemo}
+        >
+          {t.empty.demoAction}<ArrowRight size={17} aria-hidden="true" />
+        </button>
       </div>
-    </motion.section>
+      {loading ? (
+        <p className="intake-progress" role="status">
+          <Loader2 className="spin" size={16} aria-hidden="true" />
+          {t.start.scanning}
+        </p>
+      ) : null}
+    </section>
   );
 }
