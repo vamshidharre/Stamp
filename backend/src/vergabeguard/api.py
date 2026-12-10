@@ -13,6 +13,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from vergabeguard.chat import ChatRequest, answer_question
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
@@ -246,6 +247,12 @@ def post_letter(case_id: str, request: LetterRequest) -> object:
         except ValueError as error:
             raise _fail(422, error) from error
     return asdict(case.letters[key])
+
+
+@app.post("/api/cases/{case_id}/chat")
+def post_chat(case_id: str, request: ChatRequest) -> object:
+    case = _case(case_id)
+    return asdict(answer_question(case.analysis, _risks(case), request))
 
 
 @app.get("/api/cases/{case_id}/history")

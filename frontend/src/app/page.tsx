@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Tab
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
+import { ChatPanel } from "@/components/ChatPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -275,6 +276,7 @@ export default function Home() {
                 <a href="#prices">{t.prices.title}</a>
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
+                <a href="#chat">{t.chat.title}</a>
               </nav>
               <details className="case-import" key={view.case_id}>
                 <summary className="btn">
@@ -403,6 +405,8 @@ export default function Home() {
               </button>
               {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
             </section>
+
+            <ChatPanel key={view.case_id} caseId={view.case_id} />
           </div>
         ) : null}
       </main>

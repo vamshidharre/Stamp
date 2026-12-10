@@ -192,6 +192,20 @@ export const en: Messages = {
     sourceLink: "Source",
     germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
   },
+  chat: {
+    title: "Ask the review assistant",
+    intro:
+      "Claude knows the steps already done for this case: price comparison, price flags, hazardous-material risks and the legal sources. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
+    label: "Question about this case",
+    placeholder: "e.g. Why is the cheapest bid suspicious?",
+    send: "Ask",
+    thinking: "Claude is checking the facts …",
+    offline: "The chat needs Claude. Without an API key it is not available; everything else on this page still applies.",
+    unverified: "The answer could not be checked against the computed facts, so it is not shown. Please ask differently.",
+    failed: "The question could not be sent. Is the backend running?",
+    byClaude: "Answer by Claude; numbers and sources checked by the code",
+    sourceLink: "Source",
+  },
   history: {
     invalidRequest: "Check the form entries and try saving the outcome again.",
     title: (bidder: string) => `Municipal project history (§ 16b VOB/A) · ${bidder}`,
