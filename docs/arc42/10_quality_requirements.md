@@ -22,7 +22,7 @@ Keeping the deterministic checks strong has priority over everything else.
 
 | Scenario | Expected |
 |---|---|
-| Demo loaded | The values in [CHECKING.md](../../CHECKING.md#6-click-through-the-demo): Bieter D cheapest, alert red, 9 flags, 3 risks |
+| Demo loaded | The values in [CHECKING.md](../../CHECKING.md#6-click-through-the-demo): Bieter D cheapest, alert red, 9 flags on Bieter D (16 in all), 3 risks |
 | Claude returns a number not in the facts | Fixed text block is shown, labelled "Textbaustein" |
 | Claude quotes text not in the tender | The finding is not shown |
 | Backend runs without a key | Every view loads; header says "Claude ohne API-Schlüssel: Textbausteine" |

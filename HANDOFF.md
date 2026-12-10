@@ -76,14 +76,21 @@ All merged on `main`:
 | #66 | Left side menu, Go to top button, project history screen |
 | #68 | Flag cards in a two-column grid with a severity stripe and three key-number boxes (#42) |
 | #69 | Trade grouping of items (Claude with fallback) with clerk feedback, synced chart and price table; ADR 0002 and 0003 |
-| #70 | Case review in three guided steps (Vergleichen, Hinweise prüfen, Schreiben senden) with a next-action button in the summary (#38, #39) |
-
-The tool was renamed to Vergabekompass with a new logo in #84.
+| #70 | Case review in guided steps with a next-action button in the summary (#38, #39); now four pages, see #82 |
+| #72 | Docs synced with `main` after #70 |
+| #77 | Preisspiegel column headers show company names (#74) |
+| #78 | Bid chart full width and taller (#76) |
+| #80 | README pitch for investors and judges |
+| #82 | Case view in four pages (`Bieterübersicht`, `Preisspiegel`, `Issue-Tracker`, `Brief an Bieter`), required reason for "Kein Problem", free-text letter for any bidder, floating `Amtsstempel` review assistant (#71) |
+| #83 | Preisspiegel group rows aligned left (#75) |
+| #84 | Renamed to Vergabekompass with the stamp logo (#73) |
+| #88 | "Trades: Rule" label removed from bids by category (#86) |
+| #89 | README redesign for hackathon judges |
 
 Last verified on 2026-12-10:
 
 - Backend: Ruff lint and formatting, ty, Vulture, and **72 pytest cases** pass.
-- Frontend: Oxlint, Knip, and the production build pass. **Seven Chromium end-to-end tests** cover the demo, guided three-step review, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
+- Frontend: Oxlint, Knip, and the production build pass. **Seven Chromium end-to-end tests** cover the demo, four-page case review, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
 The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
@@ -91,16 +98,17 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
 
 The case view splits the clerk's workflow into four left-navigated pages (`Bieterübersicht`, `Preisspiegel`, `Issue-Tracker`, `Brief an Bieter`) with a floating `Amtsstempel` review assistant available on every page (#38, #39, #71).
+
 ## 4. Open items
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
-- [ ] Repeat the live Claude check on the three-step case review.
+- [ ] Repeat the live Claude check on the four-page case review.
 - [ ] Complete the five check parts in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
-- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
+- [ ] Chat (#21): repeat the live check in the browser in the floating `Prüfassistent` (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -161,3 +169,4 @@ The case view splits the clerk's workflow into four left-navigated pages (`Biete
 - 2026-12-10: Restructured case UI into four left-navigated pages (`Bieterübersicht` compact mini-list with informal estimate and dynamic bidder-specific LV/risk details, `Preisspiegel` with groupings and chart, `Issue-Tracker` with required `"Kein Problem"` justification textbox, and `Brief an Bieter` clickable/editable for any bidder including free-text), plus a floating `Amtsstempel` review assistant widget across all pages (#71).
 - 2026-12-10: Preisspiegel group rows start at the same left edge (#75); the group label cell was centered by the browser default for `th`.
 - 2026-12-10: README redesign (`docs/readme-redesign`): badges and a one-line key-numbers strip, a Mermaid architecture diagram, a "What Claude does" section (jobs and guards), repeated trust/problem content merged, developer links, roadmap and legal basis collapsed, English number format in English text.
+- 2026-12-10: Docs checked against `main` after #89 (`docs/readme-remove-graph`): Mermaid diagram removed from the README; README demo, CHECKING, PRD (FR-4, FR-6, FR-10, FR-13, FR-16, FR-17, FR-19), Arc42 §5, §6, §8, §11 and the glossary updated to the four-page review, the floating `Prüfassistent`, the dismissal reason and the free-text letter; demo flag counts made precise after #87 (9 on Bieter D, 16 in all); HANDOFF state table filled in up to #89.

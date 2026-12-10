@@ -91,7 +91,7 @@ backend/
 1. **Read.** `gaeb_io.read_tender` reads the tender (items, quantities, units, texts). `gaeb_io.read_bid` reads each bid's unit prices.
 2. **Compute.** `scoring.analyse` adds up each bid (quantity × unit price, rounded to the cent), ranks the bids, and computes the gap between the lowest and the second-lowest bid, the gap to the median, and the flags.
 3. **Review with Claude.** `review.tender_risks` looks for hazardous materials named in the tender that have no matching removal item. `review.explain_flags` explains each flag in plain German.
-4. **Human decision.** In the frontend a clerk marks each flag as confirmed or false alarm.
+4. **Human decision.** In the frontend a clerk adds each flag to the letter or marks it "Kein Problem" (no problem) with a short reason.
 5. **Draft.** `review.draft_letter` builds the request for explanation from the confirmed flags only. It is always a draft.
 
 ## Price rules
@@ -195,7 +195,7 @@ Everything is synthetic and every company name ends in "(fiktiv)". No real tende
 | `bieter_E_regional.X84` … `bieter_J_kommunal.X84` | six more firms (fiktiv) | normal prices, 0 to 24 % above the estimate |
 | `kostenschaetzung_hochbauamt.X84` | Kostenschätzung Hochbauamt Musterstadt (fiktiv) | the authority's own estimate, total 607.947,00 € |
 
-Bidder D prices site setup items 01.0010 at 1,00 € and 01.0020, 01.0040, 01.0050 at 0,01 €, and puts very high prices on items whose quantities often grow (04.0020, 04.0030, 05.0010, 05.0020, 05.0030). Expected result: D is lowest at 456.546,40 €, 23,0 % below the next bid, alert red, 9 flags.
+Bidder D prices site setup items 01.0010 at 1,00 € and 01.0020, 01.0040, 01.0050 at 0,01 €, and puts very high prices on items whose quantities often grow (04.0020, 04.0030, 05.0010, 05.0020, 05.0030). Expected result: D is lowest at 456.546,40 €, 23,0 % below the next bid, alert red, 9 flags on D (16 in all, since #87 gives four other bidders one or two odd prices).
 
 The files in `data/demo/` are generated from `demo_data.py` (fixed random seed, so the output is the same every time). If the tender file is missing, all files are rebuilt automatically when the demo loads. To rebuild them by hand:
 
