@@ -48,11 +48,13 @@ A "flag" is a unit price the tool marks as suspicious. The thresholds below are 
 | FR-6 | Draft the letter from confirmed flags only. Always cite § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A; cite § 16d Abs. 1 Nr. 2 VOB/A only when a confirmed flag is a too-low price. Reply deadline: today plus 7 days. The letter is marked ENTWURF (draft). |
 | FR-7 | Work fully without an API key: fixed text blocks and a keyword rule replace Claude, and the screen says which source wrote each text. |
 | FR-8 | When one bidder has both too-low and too-high prices, treat them as a possible cost shift (*Mischkalkulation*): each flag's explanation names the opposite items, and the letter asks about them. It is a question, never an accusation. No separate summary box on screen (#37). |
-| FR-9 | Show a stacked chart per bidder with the cost estimate and median as lines, markers for flagged jobs, and a category filter shared with the price table. |
+| FR-9 | Show a stacked chart per bidder with the cost estimate and median as lines, markers for flagged jobs, and a trade-group filter shared with the price table. |
 | FR-10 | Filter flags by status: all, open, confirmed, false alarm. |
 | FR-11 | Show each bidder's project history with the town (*Erfahrungsregister*, § 16b VOB/A): number of projects, projects finished on time, delayed projects and the longest delay, recorded credit-standing issues (*Bonität*), average cost overrun. Mark the bidder for review at an average overrun of 15 % or more, 2 or more delayed projects, an average delay of 30 days or more, or any recorded credit-standing issue; the screen shows which rule fired. The clerk can record a finished project's outcome (awarded and final sum, days of delay, note, optional credit-standing note). History lives in memory with made-up starting data. |
 | FR-12 | Screen in German and English, switchable at the top right, choice remembered in the browser. |
 | FR-13 | Show the cost estimate as its own card among the bids, in sorted order, marked as a reference and not a bid (#35). Show where the estimate comes from: its sources (past town contracts, price database, price list), the year, the items used, the price-index adjustment and a short reasoning. **Mocked for the MVP** with made-up sources (#23). |
+| FR-14 | Group tender items by construction trade via Claude (with deterministic keyword/prefix fallback and 1-to-1 OZ coverage check), toggle grouping on/off consistently across the chart and price table (with subtotals), and let clerks correct item assignments via feedback (#22). |
+| FR-15 | Entry board shows a dedicated `New project` tile next to the sample tile to open the GAEB upload dock (#31). |
 
 ## 5. Product rules
 
