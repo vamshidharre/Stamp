@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { type Decision, FlagList } from "@/components/FlagList";
 import { LetterView } from "@/components/LetterView";
@@ -19,6 +19,8 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null);
   const [letter, setLetter] = useState<Letter | null>(null);
   const [busy, setBusy] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const currentCase = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
@@ -36,11 +38,20 @@ export default function Home() {
     setDecisions({});
     setLetter(null);
     setSelected(null);
+    currentCase.current = null;
     try {
       const loaded = await load();
+      const caseId = loaded.case_id;
+      currentCase.current = caseId;
       setView(loaded);
-      api.risks(loaded.case_id).then(setRisks, (e: Error) => setError(e.message));
-      api.explanations(loaded.case_id).then(setExplanations, (e: Error) => setError(e.message));
+      const forThisCase =
+        <T,>(apply: (value: T) => void) =>
+        (value: T) => {
+          if (currentCase.current === caseId) apply(value);
+        };
+      const showError = forThisCase((e: Error) => setError(e.message));
+      api.risks(caseId).then(forThisCase(setRisks), showError);
+      api.explanations(caseId).then(forThisCase(setExplanations), showError);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -48,8 +59,10 @@ export default function Home() {
     }
   };
 
-  const decide = (flagId: string, decision: Decision) =>
+  const decide = (flagId: string, decision: Decision) => {
     setDecisions((current) => ({ ...current, [flagId]: decision }));
+    setLetter(null);
+  };
 
   const select = (flagId: string) => {
     setSelected(flagId);
@@ -59,12 +72,17 @@ export default function Home() {
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const lowestFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === lowestId) ?? [];
   const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== lowestId) ?? [];
-  const confirmed = lowestFlags.filter((flag) => decisions[flag.flag_id] === "confirmed").map((f) => f.flag_id);
+  const confirmedFlags = lowestFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
+  const confirmed = confirmedFlags.map((flag) => flag.flag_id);
+  const legalBasis = confirmedFlags.some((flag) => flag.kind === "dumping")
+    ? "§ 15 Abs. 1 Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A"
+    : "§ 15 Abs. 1 Nr. 1 VOB/A";
   const open_count = lowestFlags.filter((flag) => !decisions[flag.flag_id]).length;
 
   const writeLetter = async () => {
     if (!view) return;
     setBusy(true);
+    setWriting(true);
     setError(null);
     try {
       setLetter(await api.letter(view.case_id, lowestId, confirmed));
@@ -72,6 +90,7 @@ export default function Home() {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
+      setWriting(false);
     }
   };
 
@@ -124,7 +143,9 @@ export default function Home() {
       {view ? (
         <>
           <h1 className="project">{view.analysis.project_name}</h1>
-          <p className="muted small">Synthetische Demodaten. Alle Bieter sind fiktiv.</p>
+          {view.case_id === "demo" ? (
+            <p className="muted small">Synthetische Demodaten. Alle Bieter sind fiktiv.</p>
+          ) : null}
           <Summary analysis={view.analysis} />
 
           <section className="grid">
@@ -171,8 +192,7 @@ export default function Home() {
           <section className="letter-section">
             <h2>Aufklärungsschreiben</h2>
             <p className="muted">
-              Nur bestätigte Hinweise gehen in das Schreiben ({confirmed.length} bestätigt). Rechtsgrundlage: § 15 Abs. 1
-              Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A.
+              Nur bestätigte Hinweise gehen in das Schreiben ({confirmed.length} bestätigt). Rechtsgrundlage: {legalBasis}.
             </p>
             <button
               type="button"
@@ -180,7 +200,7 @@ export default function Home() {
               disabled={busy || confirmed.length === 0}
               onClick={writeLetter}
             >
-              {busy ? "Claude formuliert den Entwurf …" : "Entwurf erstellen"}
+              {writing ? (health?.claude ? "Claude formuliert den Entwurf …" : "Entwurf wird erstellt …") : "Entwurf erstellen"}
             </button>
             {letter ? <LetterView letter={letter} /> : null}
           </section>

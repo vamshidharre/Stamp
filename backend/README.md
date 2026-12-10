@@ -150,9 +150,9 @@ A flag ID is `<bidder_id>:<OZ>`. Only flags of that bidder count. Letters are ca
 |---|---|
 | 404 | Unknown case ID |
 | 413 | Uploaded file larger than 5 MB |
-| 422 | Wrong file type, a file that is not GAEB, a tender without items or a bid without unit prices, fewer than 2 bids, unknown bidder, or no confirmed flag for the letter |
+| 422 | Not a `.X83` in `tender` or not a `.X84` in `bids`, two files with the same name, a file that is not GAEB, a tender without items, a bid without a unit price for every tender item, fewer than 2 bids, unknown bidder, or no confirmed flag for the letter |
 
-Cases are kept in memory only. Restarting the server clears uploaded cases; the demo case is rebuilt on demand.
+Cases are kept in memory only, at most 50 uploaded cases (the oldest is dropped first). Restarting the server clears uploaded cases; the demo case is rebuilt on demand.
 
 ## Demo data
 
@@ -192,7 +192,7 @@ uv run python -c "from vergabeguard.demo_data import write_demo; write_demo()"
 | `by_kommunal_1_1_1` | Nr. 1.1.1 Bek. Vergabe im kommunalen Bereich (Bayern) |
 | `by_kommunal_1_2_1` | Nr. 1.2.1 Bek. Vergabe im kommunalen Bereich (Bayern) |
 
-The letter cites `vob_a_15_1`, `vob_a_16d_1_2` and `vob_a_15_2`.
+The letter always cites `vob_a_15_1` and `vob_a_15_2`. It adds `vob_a_16d_1_2` (and names it in the subject) only when a confirmed flag is a suspiciously low price, because that rule is about prices that look too low.
 
 To update a rule: edit `quote`, `version` and `url`, set `checked` to today's date, then run the tests. Keep quotes short and always keep the link to the source.
 
@@ -204,7 +204,8 @@ Run all of these before you push:
 uv run ruff check                    # lint
 uv run ruff format --check           # formatting (run without --check to fix)
 uv run ty check --error-on-warning   # type check
-uv run pytest                        # 21 tests
+uv run vulture                       # dead code
+uv run pytest                        # 28 tests
 ```
 
 The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files), the number guard, German money formatting and the law store.

@@ -12,6 +12,7 @@ DUMPING_RATIO = Decimal("0.25")
 MARKUP_RATIO = Decimal("2.0")
 CENT = Decimal("0.01")
 TENTH = Decimal("0.1")
+MISSING_SHOWN = 5
 
 
 class AlertLevel(StrEnum):
@@ -127,6 +128,11 @@ def _flags(tender: Tender, bids: list[Bid]) -> list[Flag]:
 def analyse(tender: Tender, bids: list[Bid]) -> Analysis:
     if len(bids) < 2:
         raise ValueError("Mindestens zwei Angebote erforderlich")
+    for bid in bids:
+        missing = [item.oz for item in tender.items if item.oz not in bid.unit_prices]
+        if missing:
+            shown = ", ".join(missing[:MISSING_SHOWN]) + (" …" if len(missing) > MISSING_SHOWN else "")
+            raise ValueError(f"Angebot {bid.bidder_id} unvollständig: kein Einheitspreis für OZ {shown}")
     totals = sorted(((bid_total(tender, b), b) for b in bids), key=lambda pair: pair[0])
     median_total = Decimal(median(t for t, _ in totals))
     summaries = tuple(
