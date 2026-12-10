@@ -77,6 +77,8 @@ frontend/
     │   ├── GoToTop.tsx           floating Go to top button after scrolling
     │   ├── HistoryView.tsx       project history: review questions, finished projects, credit-standing notes
     │   ├── HistoryForm.tsx       form to record a finished project
+    │   ├── ChatPanel.tsx         "Fragen an den Prüfassistenten": suggested and free questions
+    │   ├── ChangeFilesMenu.tsx   "Dateien wechseln" panel inside a case
     │   ├── LanguageSwitcher.tsx  DE/EN switch
     │   └── LetterView.tsx        draft letter, reading dialog, copy button, sources
     ├── i18n/

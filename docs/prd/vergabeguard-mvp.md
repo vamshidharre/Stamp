@@ -30,9 +30,10 @@ Clerks check bids by hand, under deadline pressure. In addition, tenders for old
 2. See the bids ranked, how far the cheapest is below the second-cheapest and below the middle bid (median), how far each bid is from the cost estimate, and an alert (green, amber, red).
 3. See the price table (*Preisspiegel*) and a chart that breaks each bid down, with too-low and too-high unit prices marked, and a possible cost shift between them.
 4. See hazardous materials named in the tender that have no matching removal job, each with a word-for-word quote from the tender.
-5. Read a plain German explanation for each marked price, mark it as confirmed or false alarm, and filter the marks by status.
+5. Read a plain German explanation for each marked price, add it to the letter or mark it as no problem, and filter the marks by status.
 6. See each bidder's past projects with the town and record the outcome of a finished project.
 7. Create a draft letter asking the selected bidder to explain its prices (*Aufklärungsschreiben*), from the confirmed marks only, with the price list, a reply deadline and legal sources. A person copies and sends it.
+8. Ask the review assistant questions about the open case.
 
 ## 4. Functional requirements (built)
 
@@ -43,7 +44,7 @@ A "flag" is a unit price the tool marks as suspicious. The thresholds below are 
 | FR-1 | Read GAEB tenders (`.X83`, `.D83`, `.P83`) and priced bids and cost estimates (`.X84`, `.D84`, `.P84`); match jobs by item number (*Ordnungszahl*, OZ). Jobs with amount 0 are read but not price-checked. Reject broken, empty or incomplete files with an error code; the screen shows the message in the chosen language. |
 | FR-2 | Compute totals, ranking, and the gap from the cheapest bid to the second-cheapest and to the median. Alert amber at a gap of 10 % or more, red above 20 %. With a cost estimate, also show each bid's distance from it and mark totals more than 20 % below or above it. |
 | FR-3 | Flag a unit price as too low if it is 1,00 € or less, or below 25 % of a reference price; as too high if it is above 200 % of a reference price. Two reference prices: the median of all bids for that job (needs at least 3 prices) and the cost estimate's price for that job (when uploaded). Each flag says which reference triggered it. |
-| FR-4 | Find hazardous-material risks in the tender text (asbestos and similar), only when the tender has no TRGS 519 or hazardous-material removal job. Each finding quotes the tender job word for word. |
+| FR-4 | Find hazardous-material risks in the tender text (asbestos and similar), only when the tender has no TRGS 519 or hazardous-material removal job. Each finding quotes the tender job word for word. Findings have their own section, *Fehlende Leistungen im LV*, above the price table (#44). |
 | FR-5 | Explain each flag in two plain German sentences. |
 | FR-6 | Draft the letter from confirmed flags only. Always cite § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A; cite § 16d Abs. 1 Nr. 2 VOB/A only when a confirmed flag is a too-low price. Reply deadline: today plus 7 days. The letter is marked ENTWURF (draft). |
 | FR-7 | Work fully without an API key: fixed text blocks and a keyword rule replace Claude, and the screen says which source wrote each text. |
@@ -51,10 +52,13 @@ A "flag" is a unit price the tool marks as suspicious. The thresholds below are 
 | FR-9 | Show a stacked chart per bidder with the cost estimate and median as lines, markers for flagged jobs, and a trade-group filter shared with the price table. |
 | FR-10 | Filter flags by status: all, open, confirmed, false alarm. |
 | FR-11 | Show each bidder's project history with the town (*Erfahrungsregister*, § 16b VOB/A): number of projects, projects finished on time, delayed projects and the longest delay, recorded credit-standing issues (*Bonität*), average cost overrun. Mark the bidder for review at an average overrun of 15 % or more, 2 or more delayed projects, an average delay of 30 days or more, or any recorded credit-standing issue; the screen shows which rule fired. The clerk can record a finished project's outcome (awarded and final sum, days of delay, note, optional credit-standing note). History lives in memory with made-up starting data. |
-| FR-12 | Screen in German and English, switchable at the top right, choice remembered in the browser. |
+| FR-12 | Screen in German and English, switchable at the top right, choice remembered in the browser. In English, flag explanations are English text blocks built from the computed numbers; the German original stays one click away (#41). |
 | FR-13 | Show the cost estimate as its own card among the bids, in sorted order, marked as a reference and not a bid (#35). Show where the estimate comes from: its sources (past town contracts, price database, price list), the year, the items used, the price-index adjustment and a short reasoning. **Mocked for the MVP** with made-up sources (#23). |
 | FR-14 | Group tender items by construction trade via Claude (with deterministic keyword/prefix fallback and 1-to-1 OZ coverage check), toggle grouping on/off consistently across the chart and price table (with subtotals), and let clerks correct item assignments via feedback (#22). |
 | FR-15 | Entry board shows a dedicated `New project` tile next to the sample tile to open the GAEB upload dock (#31). |
+| FR-16 | Case chat "Fragen an den Prüfassistenten" (#21): suggested questions are answered by code and work without a key; free questions go to Claude with the computed facts, review rules, project history and work log of this case (bidders as IDs). Answers with a number not in the facts, or an unknown source, are withheld. |
+| FR-17 | Left side menu with three screens: tenders, bid review (with links to its sections) and project history; icons only on narrow screens; a floating "Nach oben" button (#52). |
+| FR-18 | Item numbers and units are shown in plain words on screen (#45, #58); the letter keeps the tender units. |
 
 ## 5. Product rules
 

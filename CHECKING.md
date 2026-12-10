@@ -67,7 +67,7 @@ uv run vulture
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, no output from vulture, and "62 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, no output from vulture, and "72 passed" from pytest.
 
 Frontend:
 
@@ -121,6 +121,10 @@ With a key, wait about one minute after starting the backend. It prepares the de
 | 10 | Click **Entwurf erstellen** (create draft) | The button says "Claude formuliert den Entwurf …" with a key, or "Entwurf wird erstellt …" without one. The letter appears inline. **Vollansicht** (full view) opens the reading dialog |
 | 11 | Read the letter | Red "ENTWURF" (draft) stamp. The price list contains only the cards you confirmed. The deadline is 7 days from today and appears once. It contains **no** median, no other bidder, no cost estimate: only the bidder's own prices. For low items it asks whether their costs are in other items; for high items what they contain. It cites § 15 Abs. 1 Nr. 1 and § 15 Abs. 2 VOB/A, plus § 16d Abs. 1 Nr. 2 VOB/A if a confirmed card is "Auffällig niedrig". Changing a decision afterwards removes the letter, so it never shows outdated flags |
 | 12 | Scroll to "Belege" (sources) | Each law citation has a "Quelle" (source) link that opens the source page |
+| 13 | Click **Gruppierung: Ein** (grouping on) above the chart, then **Gruppierung: Aus** | Chart and Preisspiegel switch together between trade groups with subtotals and the flat list. The label "Gewerke: Claude" or "Gewerke: Regel" says who grouped the items. **Gruppierung anpassen** moves an item to another group |
+| 14 | Scroll to "Fragen an den Prüfassistenten" (ask the review assistant) under the letter | Click a suggested question ("Vorgeschlagene Fragen"): the code answers it, with or without a key. A free question needs a key; without one the panel says so. Item sources in an answer jump to the flag card |
+| 15 | Click **Projekthistorie** (project history) in the left menu | Its own screen per bidder: earlier projects, on time, delays with the longest one, Bonität (credit-standing) issues, final invoice vs contract sum, and which review rule fired. Bieter D has one credit note. The form records a finished project |
+| 16 | Scroll down, then click **Nach oben** (to top) | The page scrolls back to the top. Under 1100 px the side menu shows icons only |
 
 Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to run, which is fine.
 
@@ -129,7 +133,7 @@ Numbers in steps 3 to 5 must match exactly. Claude's wording changes from run to
 GAEB is the German file format for tenders and bids: `.X83` is the tender, `.X84` a priced bid. Click **Neues Projekt** (new project) on the start screen's second tile, or **Dateien wechseln** (change files) inside a case.
 
 1. In "Leistungsverzeichnis" (the tender's job list) choose `backend/data/demo/ausschreibung_schule_1972.X83`.
-2. In "Angebote" (bids) choose the four `bieter_*.X84` files from the same folder.
+2. In "Angebote" (bids) choose the ten `bieter_*.X84` files (A to J) from the same folder.
 3. Optional: in "Kostenschätzung" (cost estimate) choose `kostenschaetzung_hochbauamt.X84`. Without it, the app compares the bids only with each other.
 4. Click **Prüfen** (check).
 

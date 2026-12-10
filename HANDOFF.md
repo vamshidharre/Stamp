@@ -62,9 +62,21 @@ All merged on `main`:
 | #14 | Bidder project history (`Erfahrungsregister`, § 16b VOB/A) with outcome form; more GAEB file types accepted |
 | #15 | Animated audit workspace, drag-and-drop upload, flag filters, letter drawer |
 | #17 | Docs aligned with the build after #15 |
+| #29 | Checks for duplicate and unmatched GAEB item codes, clearer finding actions, recovery messages for failed evidence loading and denied clipboard access |
 | #30 | Tender board start screen and bid-gap ruler combined with the review workspace; keyboard-accessible letter dialog; five-part team checklist in CHECKING.md |
+| #32 | Docs rewritten for readers new to procurement |
+| #47, #48, #49, #50 | Bid-gap ruler removed (headline box kept), company names on bid cards, yellow cost-shift box removed, flag cards lead with the deviation |
+| #51, #54, #55, #56 | "Dateien wechseln" panel closes on outside click/Escape, "Neues Projekt" tile, jump to the letter draft, "Ins Schreiben aufnehmen" / "Kein Problem" buttons |
+| #58, #64 | Plain words for units and item numbers |
+| #59, #65 | Case chat "Fragen an den Prüfassistenten"; suggested questions answered offline; review rules, history and work log in Claude's facts |
+| #60 | Ten demo bids, cost estimate as reference card, mocked estimate sources |
+| #61 | English flag explanations in the English UI |
+| #62 | Bid chart labels its reference lines in place |
+| #63 | Missing tender work in its own section above the Preisspiegel |
+| #66 | Left side menu, Go to top button, project history screen |
+| #69 | Trade grouping of items (Claude with fallback) with clerk feedback, synced chart and price table; ADR 0002 and 0003 |
 
-PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
+Open pull requests: #67 (next review step in the case summary, issue #38) and #68 (simpler warning cards, issue #42) wait for review. #6, #16 and #27 are superseded by #30 and can be closed.
 
 Last verified on 2026-12-10:
 
@@ -72,15 +84,7 @@ Last verified on 2026-12-10:
 - Frontend: Oxlint, Knip, and the production build pass. **Six Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, chart reference labels, plain item-number/unit formatting, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
-The bid chart labels the town’s estimate, middle bid, and average directly on their lines (#53).
-
-The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
-
 ## 4. Open items
-
-- [x] The bid review spells out item numbers and units (#45).
-
-- [x] The bid chart shows reference values next to their lines (#53).
 
 - [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
@@ -90,6 +94,7 @@ The price table, findings and upload errors show plain item-number labels. Units
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
 - [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
+- [ ] Issue #39: split the long case page into steps (no PR yet). Issues #38 and #42 have open PRs (#67, #68).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -102,10 +107,6 @@ The price table, findings and upload errors show plain item-number labels. Units
 - Send anything to a bidder automatically.
 
 ## 6. Change log
-
-- 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
-
-- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
@@ -140,3 +141,6 @@ The price table, findings and upload errors show plain item-number labels. Units
 - 2026-12-10: English note on the bid review page shortened to "Source texts stay in German." (the rule that the English UI says so stays).
 - 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
+- 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
+- 2026-12-10: Moved the bid chart’s estimate, middle bid, and average labels into the chart (#53).
+- 2026-12-10: Docs synced with `main` after #69 (`docs/sync-main-after-69`): HANDOFF state table and open PRs, CHECKING test count, ten-bid upload and new screens, PRD FR-16 to FR-18, Arc42 building blocks, runtime and testing, backend/frontend READMEs (endpoints, modules, components).

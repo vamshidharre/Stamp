@@ -45,7 +45,7 @@ Backend errors return `detail` as `{"code", "message", "params"}` (`errors.py`) 
 
 | Level | Tool | Covers |
 |---|---|---|
-| Backend unit and API | `pytest` (no key needed; count in [CHECKING.md](../../CHECKING.md)) | Demo result, planted flags, price rules, cost estimate and cost shift, project history, endpoints, upload checks, number guard, formatting, law store |
-| Frontend end-to-end | Playwright (`frontend/e2e/`, `corepack pnpm e2e`) | Demo loads; two screenshots |
+| Backend unit and API | `pytest` (no key needed; count in [CHECKING.md](../../CHECKING.md)) | Demo result, planted flags, price rules, cost estimate and cost shift, project history, trade grouping and feedback, case chat, endpoints, upload checks, number guard, formatting, law store |
+| Frontend end-to-end | Playwright (`frontend/e2e/`, `corepack pnpm e2e`), six tests | Demo with screenshots, GAEB upload, bidder history and outcome form, EN switch, chart reference labels, plain item numbers and units, failed evidence in both languages, denied clipboard access |
 | Static checks | `ruff`, `ty`, `vulture`, `oxlint`, `knip` | Lint, types, dead code |
 | Manual | [CHECKING.md](../../CHECKING.md) | Full click-through |

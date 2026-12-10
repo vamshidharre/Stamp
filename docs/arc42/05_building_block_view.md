@@ -32,6 +32,8 @@ flowchart LR
 | `scoring.py` | Totals, ranking, gaps, medians, alert level, price flags (`Decimal`) |
 | `grouping.py` | Construction-trade item grouping (Claude + deterministic fallback), exact OZ partition guard, clerk feedback |
 | `review.py` | Tender risks, flag explanations, letter draft; fallbacks and quote check |
+| `chat.py` | Case chat: suggested questions answered by code, free questions to Claude with facts, rules, history and work log; number and source guard |
+| `reference.py` | Loads the mocked sources of the demo cost estimate (`data/reference/estimate_basis.json`) |
 | `claude_ai.py` | The single Claude call (`ask`), model setting, number guard |
 | `history.py` | Project history store (*Erfahrungsregister*): synthetic seed outcomes, per-bidder summary with review reasons, new outcomes with optional credit-standing note (memory) |
 | `errors.py` | `InputError` with a code, message and parameters for the frontend to translate |
@@ -46,10 +48,11 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Area | Parts | Responsibility |
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css`, `SideNav`, `GoToTop` | Side menu with three screens (tenders, bid review, project history), loading, letter button, Go to top; plain CSS |
-| Intake | `TenderBoard`, `NewProjectTile`, `UploadDock` | Sample case tile, `New project` tile, and drag-and-drop GAEB upload |
+| Intake | `TenderBoard`, `NewProjectTile`, `UploadDock`, `ChangeFilesMenu` | Sample case tile, `New project` tile, drag-and-drop GAEB upload, and the change-files panel inside a case |
 | Overview | `Summary` | Alert with the bid gap and ranked bid cards |
 | Prices | `PriceTable`, `BidBreakdownChart` | Synced trade-grouped/flat Preisspiegel with subtotals, grouping feedback form, and stacked bid chart with estimate and median lines |
 | Review | `FlagList`, `RiskList`, `HistoryView`, `HistoryForm` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history as review questions (earlier projects, on time, delays, credit standing, cost) and outcome form |
 | Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
+| Chat | `ChatPanel` | "Fragen an den Prüfassistenten": suggested and free questions about the case |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |
 | Shared | `lib/api.ts`, `lib/format.ts` | Backend calls and response types; number and money formatting per language |
