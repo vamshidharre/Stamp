@@ -40,12 +40,10 @@ export const en: Messages = {
     scanning: "Reviewing bids …",
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
-    sourceLanguageNotice:
-      "Tender texts, hazardous-material findings and the letter come from the German source documents and stay in German. Flag explanations are shown as an English text block; the German original is one click away.",
+    sourceLanguageNotice: "Source texts stay in German.",
   },
   workspace: {
     skip: "Skip to workspace",
-    sections: "Review sections",
     changeFiles: "Change files",
     findings: "Price findings",
     breakdown: "Cost breakdown",
@@ -67,13 +65,20 @@ export const en: Messages = {
     gap: "Gap to second place",
     open: "Open sample case",
     resume: "Resume review",
-    back: "All tenders",
     newProject: "New project",
     newProjectLabel: "Your own tender",
     newProjectTitle: "Create a new project",
     newProjectText: "Upload the tender, at least two bids and optionally the cost estimate as GAEB files.",
     loading: "Loading bid figures …",
     unavailable: "Bid figures are currently unavailable.",
+  },
+  nav: {
+    label: "Main menu",
+    board: "Tenders",
+    review: "Bid review",
+    history: "Project history",
+    needsCase: "Open a tender first",
+    toTop: "Go to top",
   },
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
@@ -248,7 +253,7 @@ export const en: Messages = {
   chat: {
     title: "Ask the review assistant",
     intro:
-      "Claude knows the steps already done for this case: price comparison, price flags, hazardous-material risks and the legal sources. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
+      "The review assistant knows this case's review rules and steps: price comparison, price flags, hazardous-material risks, project history and the legal sources. The code answers the suggested questions; Claude answers your own. Bidders are sent as IDs only. Answers with numbers that did not come from the code are withheld. Quoted sources stay in German.",
     label: "Question about this case",
     placeholder: "e.g. Why is the cheapest bid suspicious?",
     send: "Ask",
@@ -257,6 +262,32 @@ export const en: Messages = {
     unverified: "The answer could not be checked against the computed facts, so it is not shown. Please ask differently.",
     failed: "The question could not be sent. Is the backend running?",
     byClaude: "Answer by Claude; numbers and sources checked by the code",
+    sources: "Sources",
+    suggested: "Suggested questions",
+    byCode: "Answer computed by code from the review results",
+    noKey: "Your own questions need a Claude API key. The suggested questions work without one.",
+    questions: {
+      alert: "Why this alert level?",
+      flags: "Which prices look suspicious?",
+      shift: "Is there a cost shift?",
+      risks: "Which hazardous-material jobs are missing?",
+      history: "What does the project history show?",
+    },
+    fixed: {
+      alert: (bidder: string, gap: string, headline: string) =>
+        `${bidder} is ${gap} below the second-cheapest bid: ${headline}. Amber from 10 %, red above 20 % gap. These are our own review triggers, not legal limits; for unusually low bids the VOB/A requires an explanation.`,
+      flags: (bidder: string, low: number, high: number) =>
+        `${bidder}: ${low} prices too low, ${high} too high. Too low means 1.00 € or less, or below 25 % of the reference price; too high means above 200 %. The reference is the middle bid and, if uploaded, the cost estimate.`,
+      shift: (bidder: string, lowItems: string, shortfall: string, highItems: string, surplus: string) =>
+        `${bidder} is too low on item ${lowItems} (${shortfall} missing) and too high on item ${highItems} (${surplus} extra). The costs may have been shifted. This is a question to the bidder, not an accusation.`,
+      noShift: (bidder: string) => `No cost shift was found for ${bidder}.`,
+      risks: (count: number, items: string) =>
+        `${count} items name material that may contain hazardous substances (item ${items}), and the tender has no removal job under TRGS 519. That usually comes back as a costly extra order.`,
+      noRisks: "No uncovered hazardous-material risks were found in the tender.",
+      history: (bidders: string) =>
+        `Closer review suggested for: ${bidders}. Triggered at an average 15 % cost overrun, 2 delayed projects or an average 30 days of delay (§ 16b VOB/A, no automatic exclusion).`,
+      noHistory: "No bidder in this case stands out in the project history.",
+    },
     sourceLink: "Source",
   },
   history: {
@@ -269,10 +300,6 @@ export const en: Messages = {
     statusNone: "No prior projects recorded",
     loading: "Loading project history …",
     unavailable: "Project history could not be loaded.",
-    projectsCount: (count: number) => `${count} prior project(s)`,
-    avgOverrun: (pct: string) => `Avg. overrun: ${pct}`,
-    delaysSummary: (delayed: number, total: number, avgDays: number) =>
-      `${delayed}/${total} delayed (avg ${avgDays} days)`,
     awardedVsFinal: (awarded: string, final: string, overrun: string) =>
       `Awarded ${awarded} → Final ${final} (${overrun})`,
     delayDays: (days: number) => (days > 0 ? `${days} days late` : "on schedule"),
@@ -288,6 +315,30 @@ export const en: Messages = {
     fieldFinal: "Final invoice (€)",
     fieldDelay: "Delay (days)",
     fieldNote: "Short note",
+    fieldCredit: "Credit-standing issue (optional)",
+    bidderPicker: "Bidder",
+    questionsLabel: "Review questions about the bidder",
+    questions: {
+      projects: "Earlier contracts with the municipality?",
+      onTime: "Finished on time?",
+      delays: "Deadlines missed?",
+      credit: "Credit-standing issues recorded?",
+      costs: "Final invoice within the contract sum?",
+    },
+    answers: {
+      projects: (count: number, years: string) => `Yes, ${count} ${count === 1 ? "project" : "projects"} (${years})`,
+      noProjects: "No, no finished projects in the register",
+      onTime: (onTime: number, total: number) => `${onTime} of ${total}`,
+      noDelays: "No",
+      delays: (delayed: number, total: number) => `Yes, on ${delayed} of ${total}`,
+      longestDelay: (days: number) => `Longest delay ${days} days`,
+      noCredit: "None recorded",
+      credit: (count: number) => `Yes, ${count} ${count === 1 ? "entry" : "entries"}`,
+      costs: (pct: string) => `Avg ${pct} against the contract sum`,
+      noData: "No data",
+    },
+    projectsHeading: "Finished projects",
+    creditNote: (note: string) => `Credit standing: ${note}`,
     save: "Save outcome",
     saving: "Saving …",
   },

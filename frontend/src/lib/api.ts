@@ -3,7 +3,7 @@ export type FlagKind = "dumping" | "markup";
 export type Basis = "bids" | "estimate";
 type TotalCheck = "too_low" | "too_high";
 
-interface BidSummary {
+export interface BidSummary {
   bidder_id: string;
   bidder_name: string;
   total: string;
@@ -146,6 +146,7 @@ interface ProjectOutcome {
   delay_days: number;
   note: string;
   synthetic: boolean;
+  credit_note: string;
 }
 
 export interface BidderHistory {
@@ -155,6 +156,8 @@ export interface BidderHistory {
   avg_overrun_pct: string | null;
   delayed_count: number;
   avg_delay_days: number;
+  credit_issue_count: number;
+  review_reasons: ("overrun" | "delays" | "credit")[];
   status: "review" | "ok" | "none";
   records: ProjectOutcome[];
 }
@@ -168,6 +171,7 @@ export interface OutcomeInput {
   final_total: string;
   delay_days: number;
   note: string;
+  credit_note: string;
 }
 
 export interface ItemGroup {

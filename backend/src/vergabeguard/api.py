@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from vergabeguard.chat import ChatRequest, answer_question
+from vergabeguard.chat import ChatRequest, ReviewTrail, answer_question
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
@@ -73,6 +73,7 @@ class OutcomeRequest(BaseModel):
     final_total: Decimal
     delay_days: int = 0
     note: str = ""
+    credit_note: str = ""
 
 
 def _warm_demo() -> None:
@@ -296,7 +297,11 @@ def post_letter(case_id: str, request: LetterRequest) -> object:
 @app.post("/api/cases/{case_id}/chat")
 def post_chat(case_id: str, request: ChatRequest) -> object:
     case = _case(case_id)
-    return asdict(answer_question(case.analysis, _risks(case), request))
+    trail = ReviewTrail(
+        explanations=_explanations(case),
+        histories=[history_store.summary(b.bidder_id, b.bidder_name) for b in case.bids],
+    )
+    return asdict(answer_question(case.analysis, _risks(case), request, trail))
 
 
 @app.get("/api/cases/{case_id}/history")
@@ -317,6 +322,7 @@ def add_history(request: OutcomeRequest) -> object:
             final_total=request.final_total,
             delay_days=request.delay_days,
             note=request.note,
+            credit_note=request.credit_note,
         )
     except ValueError as error:
         raise _fail(422, error) from error
