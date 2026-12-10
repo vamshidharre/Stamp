@@ -76,7 +76,11 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 
 The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
 
+The case summary shows the next review action for open flags, a clarification letter, or another bidder (#38).
+
 ## 4. Open items
+
+- [x] Show a clear next action at the top of a case (#38).
 
 - [x] The bid review spells out item numbers and units (#45).
 
@@ -102,6 +106,8 @@ The price table, findings and upload errors show plain item-number labels. Units
 - Send anything to a bidder automatically.
 
 ## 6. Change log
+
+- 2026-12-10: Added a bilingual action in the case summary that focuses the next open flag or the clarification letter (#38).
 
 - 2026-12-10: Replaced the remaining item-number abbreviations in the review and checked the labels in both languages (#45).
 

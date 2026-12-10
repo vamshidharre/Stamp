@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { AlertTriangle, ArrowDown, CheckCircle2, Info } from "lucide-react";
 import { type Ref, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -15,9 +15,12 @@ interface SummaryProps {
   onSelectBidder: (bidderId: string) => void;
   demo: boolean;
   headingRef: Ref<HTMLHeadingElement>;
+  nextStep?: { label: string; onClick: () => void };
 }
 
-export function Summary({ analysis, estimateBasis, activeBidderId, histories, onSelectBidder, demo, headingRef }: SummaryProps) {
+export function Summary({
+  analysis, estimateBasis, activeBidderId, histories, onSelectBidder, demo, headingRef, nextStep,
+}: SummaryProps) {
   const { t, fmt } = useI18n();
   const [showBasis, setShowBasis] = useState(false);
   const estimateTotal = analysis.estimate_total;
@@ -74,6 +77,12 @@ export function Summary({ analysis, estimateBasis, activeBidderId, histories, on
           <p className="alert-value">{fmt.pct(analysis.gap_lowest_to_second_pct)}</p>
           <p className="alert-main">{t.summary.gapContext(lowestLabel)}</p>
           <p className="alert-sub">{t.summary.flaggedPrices(lowestFlags)}</p>
+          {nextStep ? (
+            <button type="button" className="btn btn-primary alert-next-step" onClick={nextStep.onClick}>
+              {nextStep.label}
+              <ArrowDown size={16} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       </div>
 

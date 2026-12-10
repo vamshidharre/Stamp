@@ -57,6 +57,7 @@ export default function Home() {
   const restoreBoardFocus = useRef(false);
   const boardHeading = useRef<HTMLHeadingElement>(null);
   const caseHeading = useRef<HTMLHeadingElement>(null);
+  const letterHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
@@ -190,10 +191,33 @@ export default function Home() {
   const confirmedFlags = inspectedFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
   const confirmed = confirmedFlags.map((flag) => flag.flag_id);
   const includesLowPrice = confirmedFlags.some((flag) => flag.kind === "dumping");
-  const openCount = inspectedFlags.filter((flag) => !decisions[flag.flag_id]).length;
+  const openFlags = inspectedFlags.filter((flag) => !decisions[flag.flag_id]);
+  const nextOpenFlag = openFlags[0];
+  const nextOtherFlag = otherFlags.find((flag) => !decisions[flag.flag_id]);
   const inspectedLabel = inspectedId.startsWith("bieter_")
     ? t.common.bidder(bidderLetter(inspectedId))
     : (inspectedBid?.bidder_name ?? inspectedId);
+
+  let nextStep;
+  if (nextOpenFlag) {
+    nextStep = {
+      label: t.summary.reviewFlags(fmt.qty(String(openFlags.length))),
+      onClick: () => select(nextOpenFlag.flag_id),
+    };
+  } else if (confirmed.length > 0 && !letter) {
+    nextStep = {
+      label: t.summary.goToLetter,
+      onClick: () => {
+        letterHeading.current?.focus({ preventScroll: true });
+        letterHeading.current?.scrollIntoView({ block: "start" });
+      },
+    };
+  } else if (nextOtherFlag) {
+    nextStep = {
+      label: t.summary.reviewOtherBidder,
+      onClick: () => select(nextOtherFlag.flag_id),
+    };
+  }
 
   const saveOutcome = async (payload: OutcomeInput) => {
     const savedCase = currentCase.current;
@@ -308,6 +332,7 @@ export default function Home() {
               onSelectBidder={selectBidder}
               demo={view.case_id === "demo"}
               headingRef={caseHeading}
+              nextStep={nextStep}
             />
 
             <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
@@ -356,7 +381,7 @@ export default function Home() {
             <section id="findings">
               <div className="section-heading">
                 <h2>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</h2>
-                <span className="count">{t.flags.open(openCount)}</span>
+                <span className="count">{t.flags.open(openFlags.length)}</span>
               </div>
               {view.analysis.flags.length > 0 ? <p className="muted small">{t.flags.decisionHint}</p> : null}
               {explanations === "unavailable" ? <p className="error" role="alert">{t.flags.explanationUnavailable}</p> : null}
@@ -398,7 +423,7 @@ export default function Home() {
             />
 
             <section id="letter" className="letter-section panel">
-              <h2>
+              <h2 tabIndex={-1} ref={letterHeading}>
                 <FileSignature size={18} aria-hidden="true" />
                 <span>{t.letter.title}</span>
               </h2>
