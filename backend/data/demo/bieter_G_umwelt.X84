@@ -88,8 +88,8 @@
               </Item>
               <Item ID="I8" RNoPart="02.0030">
                 <Qty>64</Qty>
-                <UP>43.86</UP>
-                <IT>2807.04</IT>
+                <UP>114.04</UP>
+                <IT>7298.56</IT>
               </Item>
               <Item ID="I9" RNoPart="02.0040">
                 <Qty>48</Qty>
@@ -113,13 +113,13 @@
               </Item>
               <Item ID="I13" RNoPart="02.0080">
                 <Qty>140</Qty>
-                <UP>35.23</UP>
-                <IT>4932.20</IT>
+                <UP>81.03</UP>
+                <IT>11344.20</IT>
               </Item>
             </Itemlist>
           </BoQBody>
           <Totals>
-            <Total>87782.81</Total>
+            <Total>98686.33</Total>
           </Totals>
         </BoQCtgy>
         <BoQCtgy ID="C3" RNoPart="03">

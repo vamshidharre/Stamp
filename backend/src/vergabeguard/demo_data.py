@@ -279,6 +279,13 @@ BIDDERS: tuple[Bidder, ...] = (
 )
 TRAP_BIDDER = BIDDERS[3]
 
+QUIRKS: dict[str, dict[str, Decimal]] = {
+    "bieter_E_regional": {"01.0030": Decimal("0.2")},
+    "bieter_G_umwelt": {"02.0080": Decimal("2.3"), "02.0030": Decimal("2.6")},
+    "bieter_I_nordbau": {"03.0040": Decimal("0.2"), "04.0040": Decimal("2.2")},
+    "bieter_J_kommunal": {"02.0050": Decimal("0.18"), "02.0040": Decimal("0.15")},
+}
+
 CENT = Decimal("0.01")
 
 
@@ -318,6 +325,8 @@ def bidder_prices(seed: int = 1972) -> dict[str, dict[str, Decimal]]:
     prices[TRAP_BIDDER.file_stem] = _trap_prices(prices[BIDDERS[0].file_stem], Decimal("0.77"))
     for bidder in BIDDERS[4:]:
         prices[bidder.file_stem] = _noisy_prices(bidder, rng)
+    for stem, quirks in QUIRKS.items():
+        prices[stem] = {**prices[stem], **{oz: _round(prices[stem][oz] * factor) for oz, factor in quirks.items()}}
     return {b.file_stem: prices[b.file_stem] for b in BIDDERS}
 
 

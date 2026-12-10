@@ -37,14 +37,15 @@ def test_demo_totals_are_checked_against_the_estimate() -> None:
 
 def test_demo_flags_fire_inside_and_outside() -> None:
     analysis = analyse(*load_demo(), load_demo_estimate())
-    assert {f.oz for f in analysis.flags} == TRAP_DUMPING | TRAP_INFLATED
-    assert all(f.basis == (Basis.BIDS, Basis.ESTIMATE) for f in analysis.flags)
-    assert all("Kostenschätzung" in f.rule for f in analysis.flags)
+    trap_flags = [f for f in analysis.flags if f.bidder_id == TRAP]
+    assert {f.oz for f in trap_flags} == TRAP_DUMPING | TRAP_INFLATED
+    assert all(f.basis == (Basis.BIDS, Basis.ESTIMATE) for f in trap_flags)
+    assert all("Kostenschätzung" in f.rule for f in trap_flags)
 
 
 def test_demo_cost_shift_links_low_and_high_items() -> None:
-    (shift,) = analyse(*load_demo(), load_demo_estimate()).cost_shifts
-    assert shift.bidder_id == TRAP
+    shifts = analyse(*load_demo(), load_demo_estimate()).cost_shifts
+    (shift,) = [s for s in shifts if s.bidder_id == TRAP]
     assert set(shift.low_ozs) == TRAP_DUMPING
     assert set(shift.high_ozs) == TRAP_INFLATED
     assert shift.shortfall == Decimal("31841.21")
@@ -100,7 +101,7 @@ def test_confidentiality_guard_catches_comparisons() -> None:
 def test_demo_view_has_estimate_column(client: TestClient) -> None:
     body = client.get("/api/cases/demo").json()
     assert all(item["estimate"] for item in body["items"])
-    assert body["analysis"]["cost_shifts"][0]["bidder_id"] == TRAP
+    assert TRAP in {s["bidder_id"] for s in body["analysis"]["cost_shifts"]}
 
 
 def test_upload_with_estimate(client: TestClient) -> None:
