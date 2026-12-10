@@ -22,6 +22,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.getByRole("button", { name: "Weiter: Preisspiegel" }).click();
   const priceTable = page.locator("#prices");
+  await expect(priceTable.locator(".group-row-toggle").first()).toBeVisible();
   const groupLabelEdges = await priceTable.locator(".group-row-toggle").evaluateAll((labels) =>
     labels.map((label) => Math.round(label.getBoundingClientRect().left)),
   );
