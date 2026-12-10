@@ -20,6 +20,9 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Nach oben" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
+  const priceTable = page.locator("#prices");
+  await expect(priceTable.getByRole("columnheader", { name: "Schnellabriss Muster GmbH (fiktiv)" })).toBeVisible();
+  await expect(priceTable.getByRole("columnheader", { name: "Bieter D", exact: true })).toHaveCount(0);
   const flaggedPrice = page.getByRole("button", { name: /Bieter D, Position 01\.0010/ });
   await flaggedPrice.focus();
   await page.keyboard.press("Enter");
