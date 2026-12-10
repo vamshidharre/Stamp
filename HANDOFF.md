@@ -89,7 +89,7 @@ The price table, findings and upload errors show plain item-number labels. Units
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
-- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10).
+- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10). Free questions after the rules, history and work-log additions are not yet checked with a real key.
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -137,3 +137,5 @@ The price table, findings and upload errors show plain item-number labels. Units
 - 2026-12-10: In English, flag explanations show an English text block built from the computed numbers; the German original (Claude or Textbaustein) stays one click away (#41).
 - 2026-12-10: Left side menu with lucide icons (#52): Ausschreibungen (House, preselected), Angebotsprüfung with Preisspiegel, Preishinweise and Aufklärungsschreiben, and Projekthistorie; icon-only column under 1100 px; floating "Nach oben" button. The project history moved from the case page into its own screen that answers: earlier projects, on time, deadlines missed (longest delay), recorded Bonität issues, final invoice vs contract sum. Backend: optional `credit_note` per project outcome, `credit_issue_count` and `review_reasons` in the summary; a credit issue triggers review. Synthetic seed: one credit note for Bieter D.
 - 2026-12-10: English note on the bid review page shortened to "Source texts stay in German." (the rule that the English UI says so stays).
+- 2026-12-10: Chat additions (`worktree-chat-offline-and-rules`): five suggested questions answered by code (work without a key; free text off with a note); Claude's facts now include the review rules and thresholds, the project history and a work log built from this case's results; English number words (twice, three times …) are withheld too; item sources jump to the flag card.
+- 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).

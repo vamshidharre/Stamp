@@ -5,9 +5,10 @@ from fastapi.testclient import TestClient
 
 from vergabeguard import chat
 from vergabeguard.api import app, cases
-from vergabeguard.chat import ChatAnswerOut, ChatRequest, answer_question, case_facts
+from vergabeguard.chat import ChatAnswerOut, ChatRequest, ReviewTrail, answer_question, case_facts
 from vergabeguard.fmt import pct
-from vergabeguard.review import tender_risks
+from vergabeguard.history import HistoryStore
+from vergabeguard.review import explain_flags, tender_risks
 from vergabeguard.scenario import load_demo, load_demo_estimate
 from vergabeguard.scoring import Analysis, analyse
 
@@ -78,6 +79,8 @@ def test_answer_with_lv_source_quotes_the_tender(demo: Analysis, monkeypatch: py
     [
         ChatAnswerOut(answer="Das Angebot ist 987654 EUR zu teuer.", sources=[]),
         ChatAnswerOut(answer="Das Angebot ist doppelt so teuer.", sources=[]),
+        ChatAnswerOut(answer="The bid costs twice the middle bid.", sources=[]),
+        ChatAnswerOut(answer="That price is three times higher.", sources=[]),
         ChatAnswerOut(answer="Siehe Gesetz.", sources=["erfundene_norm"]),
     ],
 )
@@ -86,3 +89,25 @@ def test_unchecked_answers_are_withheld(demo: Analysis, monkeypatch: pytest.Monk
     result = answer_question(demo, _risks(), ChatRequest(question="Frage"))
     assert result.status == "unverified"
     assert result.text == ""
+
+
+def test_facts_explain_the_review_rules(demo: Analysis) -> None:
+    facts = case_facts(demo, _risks())
+    assert "Prüfregeln" in facts
+    assert "25,0 % des Vergleichspreises" in facts
+    assert "200,0 % des Vergleichspreises" in facts
+    assert "keine gesetzlichen Grenzen" in facts
+
+
+def test_work_log_and_history_come_from_this_case(demo: Analysis) -> None:
+    store = HistoryStore()
+    trail = ReviewTrail(
+        explanations=explain_flags(demo),
+        histories=[store.summary(b.bidder_id, b.bidder_name) for b in demo.bids],
+    )
+    facts = case_facts(demo, _risks(), trail)
+    assert f"{len(demo.flags)} Hinweise" in facts
+    assert "Stichwortregel" in facts
+    assert f"0 von Claude (Zahlen vom Code geprüft), {len(demo.flags)} aus Textbausteinen" in facts
+    assert "Erfahrungsregister (Bieter nur als ID)" in facts
+    assert all(b.bidder_name not in facts for b in demo.bids)

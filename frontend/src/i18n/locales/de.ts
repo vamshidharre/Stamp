@@ -152,7 +152,9 @@ export const de = {
     estimate: "Schätzung",
   },
   risks: {
-    title: "Schadstoffrisiko im LV",
+    title: "Fehlende Leistungen im LV: Schadstoffe",
+    nav: "Fehlende Leistungen",
+    intro: "Für diese Materialien fehlt eine passende Position im Leistungsverzeichnis. Daraus können zusätzliche Arbeiten und Kosten entstehen.",
     loading: "Leistungsverzeichnis wird geprüft …",
     unavailable: "Schadstoffprüfung konnte nicht geladen werden.",
     none: "Keine Schadstoffhinweise ohne passende LV-Position gefunden.",
@@ -219,7 +221,7 @@ export const de = {
   chat: {
     title: "Fragen an den Prüfassistenten",
     intro:
-      "Claude kennt die Arbeitsschritte dieses Vorgangs: Preisspiegel, Preis-Hinweise, Schadstoffrisiken und die Rechtsgrundlagen. Bieter werden nur als ID übermittelt. Antworten mit Zahlen, die nicht aus dem Code stammen, werden zurückgehalten.",
+      "Der Prüfassistent kennt die Prüfregeln und Arbeitsschritte dieses Vorgangs: Preisspiegel, Preis-Hinweise, Schadstoffrisiken, Erfahrungsregister und die Rechtsgrundlagen. Die vorgeschlagenen Fragen beantwortet der Code, eigene Fragen Claude. Bieter werden nur als ID übermittelt. Antworten mit Zahlen, die nicht aus dem Code stammen, werden zurückgehalten.",
     label: "Frage zum Vorgang",
     placeholder: "z. B. Warum ist das günstigste Angebot auffällig?",
     send: "Fragen",
@@ -228,6 +230,32 @@ export const de = {
     unverified: "Die Antwort ließ sich nicht gegen die berechneten Fakten prüfen und wird deshalb nicht angezeigt. Bitte die Frage anders stellen.",
     failed: "Die Frage konnte nicht gesendet werden. Läuft das Backend?",
     byClaude: "Antwort von Claude; Zahlen und Belege vom Code geprüft",
+    sources: "Belege",
+    suggested: "Vorgeschlagene Fragen",
+    byCode: "Antwort vom Code aus den Prüfergebnissen berechnet",
+    noKey: "Eigene Fragen brauchen einen Claude-API-Schlüssel. Die vorgeschlagenen Fragen funktionieren ohne.",
+    questions: {
+      alert: "Warum diese Warnstufe?",
+      flags: "Welche Preise sind auffällig?",
+      shift: "Gibt es eine Kostenverschiebung?",
+      risks: "Welche Schadstoffrisiken fehlen im LV?",
+      history: "Was zeigt das Erfahrungsregister?",
+    },
+    fixed: {
+      alert: (bidder: string, gap: string, headline: string) =>
+        `${bidder} liegt ${gap} unter dem zweitgünstigsten Angebot: ${headline}. Gelb ab 10 %, rot über 20 % Abstand. Das sind eigene Prüfschwellen, keine gesetzlichen Grenzen; bei ungewöhnlich niedrigen Angeboten verlangt die VOB/A Aufklärung.`,
+      flags: (bidder: string, low: number, high: number) =>
+        `${bidder}: ${low} Preise zu niedrig, ${high} zu hoch. Zu niedrig heißt höchstens 1,00 € oder unter 25 % des Vergleichspreises, zu hoch heißt über 200 %. Vergleichspreis ist das mittlere Angebot und, falls vorhanden, die Kostenschätzung.`,
+      shift: (bidder: string, lowItems: string, shortfall: string, highItems: string, surplus: string) =>
+        `${bidder} ist bei Position ${lowItems} zu niedrig (es fehlen ${shortfall}) und bei Position ${highItems} zu hoch (${surplus} mehr). Die Kosten könnten verschoben sein. Das ist eine Frage an den Bieter, kein Vorwurf.`,
+      noShift: (bidder: string) => `Für ${bidder} wurde keine Kostenverschiebung gefunden.`,
+      risks: (count: number, items: string) =>
+        `${count} Positionen nennen Material, das Schadstoffe enthalten kann (Position ${items}), und das LV hat keine Position zur Sanierung nach TRGS 519. Das kommt sonst als teurer Nachtrag.`,
+      noRisks: "Im LV wurden keine ungedeckten Schadstoffrisiken gefunden.",
+      history: (bidders: string) =>
+        `Tiefere Prüfung empfohlen für: ${bidders}. Prüfhinweis ab Ø 15 % Kostenüberschreitung, 2 verspäteten Projekten oder Ø 30 Tagen Verzug (§ 16b VOB/A, kein automatischer Ausschluss).`,
+      noHistory: "Kein Bieter in diesem Fall ist im Erfahrungsregister auffällig.",
+    },
     sourceLink: "Quelle",
   },
   history: {

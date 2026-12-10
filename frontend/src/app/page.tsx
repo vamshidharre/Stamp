@@ -193,6 +193,19 @@ export default function Home() {
     });
   };
 
+  const openItem = (oz: string) => {
+    const flags = view?.analysis.flags.filter((flag) => flag.oz === oz) ?? [];
+    const flag =
+      flags.find((entry) => entry.bidder_id === (activeBidderId || view?.analysis.lowest_bidder_id)) ??
+      flags.find((entry) => entry.bidder_id === view?.analysis.lowest_bidder_id) ??
+      flags[0];
+    if (flag) {
+      select(flag.flag_id);
+      return;
+    }
+    document.getElementById("risks")?.scrollIntoView({ block: "start" });
+  };
+
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const inspectedId = activeBidderId || lowestId;
   const inspectedBid = view?.analysis.bids.find((bid) => bid.bidder_id === inspectedId);
@@ -315,6 +328,15 @@ export default function Home() {
               headingRef={caseHeading}
             />
 
+            <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
+              <div className="panel-header">
+                <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
+                {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
+              </div>
+              {Array.isArray(risks) && risks.length > 0 ? <p className="muted small risk-intro">{t.risks.intro}</p> : null}
+              <RiskList risks={risks} />
+            </section>
+
             <div className="comparison-grid">
               <section id="prices" className="panel" aria-labelledby="prices-title">
                 <div className="panel-header">
@@ -335,13 +357,6 @@ export default function Home() {
                   onSelect={select}
                   onClearFilter={() => setCategoryFilter(null)}
                 />
-              </section>
-              <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
-                <div className="panel-header">
-                  <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
-                  {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
-                </div>
-                <RiskList risks={risks} />
               </section>
             </div>
 
@@ -412,7 +427,15 @@ export default function Home() {
               {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
             </section>
 
-            <ChatPanel key={view.case_id} caseId={view.case_id} />
+            <ChatPanel
+              key={view.case_id}
+              caseId={view.case_id}
+              analysis={view.analysis}
+              risks={Array.isArray(risks) ? risks : []}
+              histories={Object.values(histories)}
+              claudeReady={health?.claude ?? false}
+              onOpenItem={openItem}
+            />
           </div>
         ) : null}
 

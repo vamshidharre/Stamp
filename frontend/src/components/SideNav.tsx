@@ -1,11 +1,11 @@
 "use client";
 
-import { ClipboardCheck, FileSignature, Flag, History, House, type LucideIcon, MessageSquare, Table2 } from "lucide-react";
+import { ClipboardCheck, FileSignature, Flag, History, House, type LucideIcon, MessageSquare, ShieldAlert, Table2 } from "lucide-react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 
 export type Screen = "board" | "case" | "history";
-export type CaseSection = "prices" | "findings" | "letter" | "chat";
+export type CaseSection = "risks" | "prices" | "findings" | "letter" | "chat";
 
 interface Props {
   screen: Screen;
@@ -29,6 +29,7 @@ export function SideNav({ screen, hasCase, busy, onNavigate }: Props) {
     { screen: "history", label: t.nav.history, icon: History, needsCase: true },
   ];
   const sections: { section: CaseSection; label: string; icon: LucideIcon }[] = [
+    { section: "risks", label: t.risks.nav, icon: ShieldAlert },
     { section: "prices", label: t.prices.title, icon: Table2 },
     { section: "findings", label: t.workspace.findings, icon: Flag },
     { section: "letter", label: t.letter.title, icon: FileSignature },

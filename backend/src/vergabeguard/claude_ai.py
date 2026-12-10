@@ -9,7 +9,8 @@ DEFAULT_MODEL = "claude-opus-5-5"
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 NUMBER_WORD = re.compile(
     r"\b(?:(?:zwei|drei|vier|fünf|zehn)(?:mal|fach\w*)?|sechs|sieben|neun|zwanzig|hundert|tausend|"
-    r"hälfte|drittel|viertel|doppelt\w*)\b",
+    r"hälfte|drittel|viertel|doppelt\w*|twice|thrice|double[sd]?|triple[sd]?|half|halve[sd]?|"
+    r"(?:two|three|four|five|ten)(?:[- ]?fold| times))\b",
     re.IGNORECASE,
 )
 
