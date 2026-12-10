@@ -1,21 +1,20 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileSignature, Loader2, Table2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { type CaseStep, CaseStepper } from "@/components/CaseStepper";
 import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
-import { ChatPanel } from "@/components/ChatPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
+import { FloatingAssistant } from "@/components/FloatingAssistant";
 import { GoToTop } from "@/components/GoToTop";
 import { HistoryView } from "@/components/HistoryView";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
 import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
-import { RiskList } from "@/components/RiskList";
-import { type CaseSection, type Screen, SideNav } from "@/components/SideNav";
+import { type Screen, SideNav } from "@/components/SideNav";
 import { BidOverview, Summary } from "@/components/Summary";
 import { TenderBoard } from "@/components/TenderBoard";
 import { UploadDock } from "@/components/UploadDock";
@@ -60,13 +59,6 @@ function fallbackGroupsFor(items: PriceRow[], groupLabel: (prefix: string) => st
   }));
 }
 
-const stepForSection = (section: CaseSection): CaseStep | null => {
-  if (section === "prices") return "compare";
-  if (section === "risks" || section === "findings") return "warnings";
-  if (section === "letter") return "letter";
-  return null;
-};
-
 export default function Home() {
   const { t, fmt } = useI18n();
   const [health, setHealth] = useState<Health | null>(null);
@@ -75,8 +67,8 @@ export default function Home() {
   const [previewPending, setPreviewPending] = useState(true);
   const [openingDemo, setOpeningDemo] = useState(false);
   const [screen, setScreen] = useState<Screen>("board");
-  const [activeStep, setActiveStep] = useState<CaseStep>("compare");
-  const [pendingSection, setPendingSection] = useState<CaseSection | null>(null);
+  const [activeStep, setActiveStep] = useState<CaseStep>("overview");
+  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | "unavailable" | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | "unavailable" | null>(null);
@@ -86,10 +78,13 @@ export default function Home() {
   const [histories, setHistories] = useState<Record<string, BidderHistory>>({});
   const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [dismissReasons, setDismissReasons] = useState<Record<string, string>>({});
   const [selection, setSelection] = useState<{ flagId: string; revision: number } | null>(null);
   const [activeBidderId, setActiveBidderId] = useState<string>("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [letter, setLetter] = useState<Letter | null>(null);
+  const [letterDrafts, setLetterDrafts] = useState<Record<string, { subject: string; body: string }>>({});
+  const [letterAutoFocus, setLetterAutoFocus] = useState(false);
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
   const currentCase = useRef<CaseView | null>(null);
@@ -113,9 +108,9 @@ export default function Home() {
   useEffect(() => {
     const prev = previousScreen.current;
     previousScreen.current = screen;
-    if (screen === "case" && pendingSection) {
-      const target = pendingSection;
-      setPendingSection(null);
+    if (screen === "case" && pendingScrollId) {
+      const target = pendingScrollId;
+      setPendingScrollId(null);
       requestAnimationFrame(() => {
         document.getElementById(target)?.scrollIntoView({ block: "start" });
       });
@@ -128,10 +123,10 @@ export default function Home() {
       restoreBoardFocus.current = false;
       boardHeading.current?.focus();
     }
-  }, [view, screen, activeStep, pendingSection]);
+  }, [view, screen, activeStep, pendingScrollId]);
 
   useEffect(() => {
-    if (screen !== "case" || activeStep !== "warnings" || !pendingFlagFocus.current) return;
+    if (screen !== "case" || activeStep !== "issues" || !pendingFlagFocus.current) return;
     const flagId = pendingFlagFocus.current;
     pendingFlagFocus.current = null;
     const frame = requestAnimationFrame(() => {
@@ -152,16 +147,19 @@ export default function Home() {
       letterRevision.current += 1;
       pendingFlagFocus.current = null;
       previousScreen.current = "board";
-      setActiveStep("compare");
+      setActiveStep("overview");
       setRisks(null);
       setExplanations(null);
       setGrouping(null);
       setHistories({});
       setHistoryStatus("loading");
       setDecisions({});
+      setDismissReasons({});
       setSelection(null);
       setCategoryFilter(null);
       setLetter(null);
+      setLetterDrafts({});
+      setLetterAutoFocus(false);
       setView(loaded);
       setScreen("case");
       setActiveBidderId(loaded.analysis.lowest_bidder_id);
@@ -207,30 +205,25 @@ export default function Home() {
     setScreen("board");
   };
 
-  const navigate = (target: Screen, section?: CaseSection) => {
+  const navigate = (target: Screen, step?: CaseStep) => {
     if (target === "board") {
       backToBoard();
       return;
     }
     setError(null);
-    if (section) {
-      const targetStep = stepForSection(section);
-      if (targetStep && targetStep !== activeStep) {
-        setActiveStep(targetStep);
-        setPendingSection(section);
-        setScreen("case");
-        return;
-      }
-      if (screen === "case") {
-        document.getElementById(section)?.scrollIntoView({ block: "start" });
-        return;
-      }
+    setLetterAutoFocus(false);
+    if (target === "case" && step) {
+      setActiveStep(step);
+      setPendingScrollId(screen === "case" ? "case-steps" : null);
+      setScreen("case");
+      return;
     }
-    setPendingSection(section ?? null);
+    setPendingScrollId(null);
     setScreen(target);
   };
 
   const goToStep = (step: CaseStep, scrollToSteps = false) => {
+    setLetterAutoFocus(false);
     setActiveStep(step);
     if (scrollToSteps) {
       requestAnimationFrame(() => {
@@ -246,6 +239,7 @@ export default function Home() {
   const selectBidder = (bidderId: string) => {
     setActiveBidderId(bidderId);
     setSelection(null);
+    setLetterAutoFocus(false);
     if (bidderId !== activeBidderId) {
       letterRevision.current += 1;
       setLetter(null);
@@ -284,6 +278,20 @@ export default function Home() {
     setDecisions((current) => ({ ...current, [flagId]: decision }));
     letterRevision.current += 1;
     setLetter(null);
+    setLetterAutoFocus(false);
+    const flag = view?.analysis.flags.find((entry) => entry.flag_id === flagId);
+    if (flag) {
+      setLetterDrafts((current) => {
+        if (!(flag.bidder_id in current)) return current;
+        const next = { ...current };
+        delete next[flag.bidder_id];
+        return next;
+      });
+    }
+  };
+
+  const setReason = (flagId: string, reason: string) => {
+    setDismissReasons((current) => ({ ...current, [flagId]: reason }));
   };
 
   const select = (flagId: string) => {
@@ -292,11 +300,12 @@ export default function Home() {
       setActiveBidderId(clickedFlag.bidder_id);
       letterRevision.current += 1;
       setLetter(null);
+      setLetterAutoFocus(false);
     }
     pendingFlagFocus.current = flagId;
     setSelection((previous) => ({ flagId, revision: (previous?.revision ?? 0) + 1 }));
     setScreen("case");
-    setActiveStep("warnings");
+    setActiveStep("issues");
   };
 
   const openItem = (oz: string) => {
@@ -309,7 +318,9 @@ export default function Home() {
       select(flag.flag_id);
       return;
     }
-    navigate("case", "risks");
+    setActiveStep("overview");
+    setPendingScrollId("risks");
+    setScreen("case");
   };
 
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
@@ -324,6 +335,12 @@ export default function Home() {
   const inspectedLabel = inspectedId.startsWith("bieter_")
     ? t.common.bidder(bidderLetter(inspectedId))
     : (inspectedBid?.bidder_name ?? inspectedId);
+  const activeLetter = letter && letter.bidder_id === inspectedId ? letter : null;
+  const defaultSubject = view ? t.letter.freeSubjectDefault(view.analysis.project_name) : "";
+  const activeDraft = letterDrafts[inspectedId] ?? {
+    subject: activeLetter?.subject ?? defaultSubject,
+    body: activeLetter?.body ?? "",
+  };
   const rawGroups = view ? (grouping?.groups ?? fallbackGroupsFor(view.items, t.chart.groupLabel)) : [];
   const activeGroups =
     grouping && !grouping.by_claude
@@ -339,20 +356,37 @@ export default function Home() {
   };
 
   const writeLetter = async () => {
-    if (!view || !inspectedId) return;
+    if (!view || !inspectedId || confirmed.length === 0) return;
     const revision = letterRevision.current;
     setBusy(true);
     setWriting(true);
     setError(null);
     try {
       const drafted = await api.letter(view.case_id, inspectedId, confirmed);
-      if (revision === letterRevision.current) setLetter(drafted);
+      if (revision === letterRevision.current) {
+        setLetter(drafted);
+        setLetterAutoFocus(true);
+        setLetterDrafts((current) => ({
+          ...current,
+          [inspectedId]: { subject: drafted.subject, body: drafted.body },
+        }));
+      }
     } catch (e) {
       if (revision === letterRevision.current) setError(toApiError(e));
     } finally {
       setBusy(false);
       setWriting(false);
     }
+  };
+
+  const updateDraft = (patch: Partial<{ subject: string; body: string }>) => {
+    setLetterDrafts((current) => {
+      const base = current[inspectedId] ?? {
+        subject: activeLetter?.subject ?? defaultSubject,
+        body: activeLetter?.body ?? "",
+      };
+      return { ...current, [inspectedId]: { ...base, ...patch } };
+    });
   };
 
   const uploadDock = (
@@ -379,7 +413,13 @@ export default function Home() {
             </span>
             <p className="brand">VergabeGuard</p>
           </div>
-          <SideNav screen={screen} hasCase={view !== null} busy={busy} onNavigate={navigate} />
+          <SideNav
+            screen={screen}
+            activeStep={activeStep}
+            hasCase={view !== null}
+            busy={busy}
+            onNavigate={navigate}
+          />
         </aside>
         <div className="app-main">
           <header className="topbar">
@@ -442,23 +482,41 @@ export default function Home() {
                 <CaseStepper
                   activeStep={activeStep}
                   bidsCount={view.analysis.bids.length}
+                  itemsCount={view.items.length}
                   inspectedFlagsCount={inspectedFlags.length}
                   openCount={openCount}
                   confirmedCount={confirmed.length}
-                  hasDraft={Boolean(letter && letter.bidder_id === inspectedId)}
+                  hasDraft={Boolean(activeDraft.body.trim())}
                   onSelectStep={(step) => goToStep(step, false)}
                 />
 
-                {activeStep === "compare" ? (
+                {activeStep === "overview" ? (
                   <div className="case-step-panel">
                     <BidOverview
                       analysis={view.analysis}
+                      items={view.items}
+                      risks={risks}
                       estimateBasis={view.estimate_basis}
                       activeBidderId={inspectedId}
                       histories={histories}
                       onSelectBidder={selectBidder}
+                      onSelectFlag={select}
+                      onOpenIssues={() => goToStep("issues", true)}
+                      onOpenHistory={() => navigate("history")}
                     />
 
+                    <div className="step-footer">
+                      <span />
+                      <button type="button" className="btn btn-primary" onClick={() => goToStep("prices", true)}>
+                        <span>{t.workspace.continueToPrices}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {activeStep === "prices" ? (
+                  <div className="case-step-panel">
                     <div id="breakdown">
                       <BidBreakdownChart
                         analysis={view.analysis}
@@ -502,16 +560,19 @@ export default function Home() {
                     </section>
 
                     <div className="step-footer">
-                      <span />
-                      <button type="button" className="btn btn-primary" onClick={() => goToStep("warnings", true)}>
-                        <span>{t.workspace.continueToWarnings}</span>
+                      <button type="button" className="btn" onClick={() => goToStep("overview", true)}>
+                        <ArrowLeft size={15} aria-hidden="true" />
+                        <span>{t.workspace.backToOverview}</span>
+                      </button>
+                      <button type="button" className="btn btn-primary" onClick={() => goToStep("issues", true)}>
+                        <span>{t.workspace.continueToIssues}</span>
                         <ArrowRight size={15} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
                 ) : null}
 
-                {activeStep === "warnings" ? (
+                {activeStep === "issues" ? (
                   <div className="case-step-panel">
                     <div className="step-bidder-bar panel">
                       <div className="step-bidder-info">
@@ -545,15 +606,6 @@ export default function Home() {
                       </label>
                     </div>
 
-                    <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
-                      <div className="panel-header">
-                        <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
-                        {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
-                      </div>
-                      {Array.isArray(risks) && risks.length > 0 ? <p className="muted small risk-intro">{t.risks.intro}</p> : null}
-                      <RiskList risks={risks} />
-                    </section>
-
                     <section id="findings">
                       <div className="section-heading">
                         <h2>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</h2>
@@ -568,8 +620,10 @@ export default function Home() {
                           explanations={explanations}
                           costShifts={view.analysis.cost_shifts}
                           decisions={decisions}
+                          dismissReasons={dismissReasons}
                           selected={selection?.flagId ?? null}
                           onDecide={decide}
+                          onReasonChange={setReason}
                         />
                       ) : (
                         <p className="muted">{t.flags.noneForBidder(inspectedLabel)}</p>
@@ -582,17 +636,19 @@ export default function Home() {
                             explanations={explanations}
                             costShifts={view.analysis.cost_shifts}
                             decisions={decisions}
+                            dismissReasons={dismissReasons}
                             selected={selection?.flagId ?? null}
                             onDecide={decide}
+                            onReasonChange={setReason}
                           />
                         </details>
                       ) : null}
                     </section>
 
                     <div className="step-footer">
-                      <button type="button" className="btn" onClick={() => goToStep("compare", true)}>
+                      <button type="button" className="btn" onClick={() => goToStep("prices", true)}>
                         <ArrowLeft size={15} aria-hidden="true" />
-                        <span>{t.workspace.backToCompare}</span>
+                        <span>{t.workspace.backToPrices}</span>
                       </button>
                       <button type="button" className="btn btn-primary" onClick={() => goToStep("letter", true)}>
                         <span>{t.workspace.continueToLetter(confirmed.length)}</span>
@@ -612,57 +668,84 @@ export default function Home() {
                         </h2>
                         <span className="chip">{t.letter.recipient(inspectedBid?.bidder_name ?? inspectedLabel)}</span>
                       </div>
+
+                      <div className="letter-bidders" role="group" aria-label={t.letter.selectBidder}>
+                        {view.analysis.bids.map((bid) => {
+                          const bidderConfirmed = view.analysis.flags.filter(
+                            (flag) => flag.bidder_id === bid.bidder_id && decisions[flag.flag_id] === "confirmed",
+                          ).length;
+                          const isCurrent = bid.bidder_id === inspectedId;
+                          return (
+                            <button
+                              key={bid.bidder_id}
+                              type="button"
+                              aria-pressed={isCurrent}
+                              className={`chip letter-bidder-pill${isCurrent ? " is-active" : ""}`}
+                              onClick={() => selectBidder(bid.bidder_id)}
+                            >
+                              <span>{bid.bidder_name}</span>
+                              <span className="num">({fmt.qty(String(bidderConfirmed))})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
                       <p className="muted">
-                        {t.letter.onlyConfirmed(confirmed.length)} {t.letter.legalBasis(includesLowPrice)}
+                        {t.letter.onlyConfirmed(confirmed.length)}{" "}
+                        {confirmed.length > 0 ? t.letter.legalBasis(includesLowPrice) : ""}
                       </p>
                       <p className="muted small">{t.letter.confidential}</p>
                       {confirmedFlags.length > 0 ? (
-                        <ul className="letter-flag-chips" aria-label={t.workspace.stepWarnings}>
-                          {confirmedFlags.map((flag) => (
-                            <li key={flag.flag_id} className="chip num">
-                              {t.common.item(flag.oz)}
-                            </li>
-                          ))}
-                        </ul>
+                        <>
+                          <ul className="letter-flag-chips" aria-label={t.workspace.stepIssues}>
+                            {confirmedFlags.map((flag) => (
+                              <li key={flag.flag_id} className="chip num">
+                                {t.common.item(flag.oz)}
+                              </li>
+                            ))}
+                          </ul>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={busy}
+                            onClick={writeLetter}
+                          >
+                            {writing ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null}
+                            <span>{writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}</span>
+                          </button>
+                        </>
                       ) : (
                         <div className="letter-empty-hint">
                           <p className="muted small">{t.letter.noneConfirmedHint}</p>
-                          <button type="button" className="btn btn-compact" onClick={() => goToStep("warnings", true)}>
+                          <button type="button" className="btn btn-compact" onClick={() => goToStep("issues", true)}>
                             <ArrowLeft size={13} aria-hidden="true" />
                             <span>{t.letter.goToWarnings}</span>
                           </button>
                         </div>
                       )}
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        disabled={busy || confirmed.length === 0}
-                        onClick={writeLetter}
-                      >
-                        {writing ? <Loader2 size={15} className="spin" aria-hidden="true" /> : null}
-                        <span>{writing ? (health?.claude ? t.letter.claudeWriting : t.letter.writing) : t.letter.create}</span>
-                      </button>
-                      {letter ? <LetterView key={`${letter.bidder_id}-${letter.flag_ids.join(",")}`} letter={letter} /> : null}
+
+                      {confirmed.length === 0 || activeLetter || activeDraft.body.length > 0 ? (
+                        <LetterView
+                          key={`${inspectedId}-${activeLetter?.flag_ids.join(",") ?? "free"}`}
+                          bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
+                          subject={activeDraft.subject}
+                          body={activeDraft.body}
+                          letter={activeLetter}
+                          autoFocus={letterAutoFocus}
+                          onSubjectChange={(subject) => updateDraft({ subject })}
+                          onBodyChange={(body) => updateDraft({ body })}
+                        />
+                      ) : null}
                     </section>
 
                     <div className="step-footer">
-                      <button type="button" className="btn" onClick={() => goToStep("warnings", true)}>
+                      <button type="button" className="btn" onClick={() => goToStep("issues", true)}>
                         <ArrowLeft size={15} aria-hidden="true" />
-                        <span>{t.workspace.backToWarnings}</span>
+                        <span>{t.workspace.backToIssues}</span>
                       </button>
                     </div>
                   </div>
                 ) : null}
-
-                <ChatPanel
-                  key={view.case_id}
-                  caseId={view.case_id}
-                  analysis={view.analysis}
-                  risks={Array.isArray(risks) ? risks : []}
-                  histories={Object.values(histories)}
-                  claudeReady={health?.claude ?? false}
-                  onOpenItem={openItem}
-                />
               </div>
             ) : null}
 
@@ -681,6 +764,17 @@ export default function Home() {
         </div>
       </div>
       <GoToTop targetId="workspace" />
+      <FloatingAssistant
+        caseId={view?.case_id ?? null}
+        analysis={view?.analysis ?? null}
+        risks={Array.isArray(risks) ? risks : []}
+        histories={Object.values(histories)}
+        claudeReady={health?.claude ?? false}
+        activeBidderName={inspectedBid?.bidder_name ?? inspectedLabel}
+        hasLetterDraft={Boolean(activeDraft.body.trim())}
+        onOpenItem={openItem}
+        onOpenDemo={openDemo}
+      />
     </>
   );
 }

@@ -1,17 +1,18 @@
 "use client";
 
-import { ClipboardCheck, FileSignature, Flag, History, House, type LucideIcon, MessageSquare, ShieldAlert, Table2 } from "lucide-react";
+import { ClipboardCheck, FileSignature, Flag, History, House, type LucideIcon, Table2, Users } from "lucide-react";
 
+import type { CaseStep } from "@/components/CaseStepper";
 import { useI18n } from "@/i18n/I18nProvider";
 
 export type Screen = "board" | "case" | "history";
-export type CaseSection = "risks" | "prices" | "findings" | "letter" | "chat";
 
 interface Props {
   screen: Screen;
+  activeStep: CaseStep;
   hasCase: boolean;
   busy: boolean;
-  onNavigate: (screen: Screen, section?: CaseSection) => void;
+  onNavigate: (screen: Screen, step?: CaseStep) => void;
 }
 
 interface Entry {
@@ -21,19 +22,18 @@ interface Entry {
   needsCase: boolean;
 }
 
-export function SideNav({ screen, hasCase, busy, onNavigate }: Props) {
+export function SideNav({ screen, activeStep, hasCase, busy, onNavigate }: Props) {
   const { t } = useI18n();
   const entries: Entry[] = [
     { screen: "board", label: t.nav.board, icon: House, needsCase: false },
     { screen: "case", label: t.nav.review, icon: ClipboardCheck, needsCase: true },
     { screen: "history", label: t.nav.history, icon: History, needsCase: true },
   ];
-  const sections: { section: CaseSection; label: string; icon: LucideIcon }[] = [
-    { section: "risks", label: t.risks.nav, icon: ShieldAlert },
-    { section: "prices", label: t.prices.title, icon: Table2 },
-    { section: "findings", label: t.workspace.findings, icon: Flag },
-    { section: "letter", label: t.letter.title, icon: FileSignature },
-    { section: "chat", label: t.chat.title, icon: MessageSquare },
+  const pages: { step: CaseStep; label: string; icon: LucideIcon }[] = [
+    { step: "overview", label: t.workspace.stepOverview, icon: Users },
+    { step: "prices", label: t.workspace.stepPrices, icon: Table2 },
+    { step: "issues", label: t.workspace.stepIssues, icon: Flag },
+    { step: "letter", label: t.workspace.stepLetter, icon: FileSignature },
   ];
 
   return (
@@ -56,20 +56,24 @@ export function SideNav({ screen, hasCase, busy, onNavigate }: Props) {
               </button>
               {target === "case" && hasCase ? (
                 <ul className="side-nav-sub">
-                  {sections.map(({ section, label: sectionLabel, icon: SectionIcon }) => (
-                    <li key={section}>
-                      <button
-                        type="button"
-                        className="side-nav-item side-nav-subitem"
-                        disabled={busy}
-                        title={sectionLabel}
-                        onClick={() => onNavigate("case", section)}
-                      >
-                        <SectionIcon size={15} strokeWidth={1.8} aria-hidden="true" />
-                        <span>{sectionLabel}</span>
-                      </button>
-                    </li>
-                  ))}
+                  {pages.map(({ step, label: pageLabel, icon: PageIcon }) => {
+                    const current = screen === "case" && activeStep === step;
+                    return (
+                      <li key={step}>
+                        <button
+                          type="button"
+                          className="side-nav-item side-nav-subitem"
+                          aria-current={current ? "step" : undefined}
+                          disabled={busy}
+                          title={pageLabel}
+                          onClick={() => onNavigate("case", step)}
+                        >
+                          <PageIcon size={15} strokeWidth={1.8} aria-hidden="true" />
+                          <span>{pageLabel}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : null}
             </li>

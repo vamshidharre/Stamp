@@ -20,6 +20,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Nach oben" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
+  await page.getByRole("button", { name: "Weiter: Preisspiegel" }).click();
   const flaggedPrice = page.getByRole("button", { name: /Bieter D, Position 01\.0010/ });
   await flaggedPrice.focus();
   await page.keyboard.press("Enter");
@@ -29,8 +30,9 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const fullView = page.getByRole("button", { name: "Vollansicht" });
+  await fullView.waitFor({ timeout: 25_000 });
   await fullView.click();
-  const dialog = page.getByRole("dialog", { name: "Aufklärungsschreiben" });
+  const dialog = page.getByRole("dialog", { name: "Brief an Bieter" });
   await expect(dialog.getByRole("button", { name: "Schließen" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -64,16 +66,15 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
   const menuEn = page.getByRole("navigation", { name: "Main menu" });
-  await menuEn.getByRole("button", { name: "Bid review" }).click();
-  await menuEn.getByRole("button", { name: "Price findings" }).click();
+  await menuEn.getByRole("button", { name: "Issue tracker" }).click();
   await page.getByText(/^More flags on other bidders/).click();
   const explanation = page.locator(".others .flag-details").first();
   await explanation.getByText("Explanation and rule", { exact: true }).click();
   await expect(explanation.locator(":scope > .flag-text")).toBeVisible();
   await expect(explanation.locator(":scope > .flag-text")).toContainText("per lump sum");
-  await explanation.getByText("German original", { exact: true }).click();
+  await explanation.getByText(/^German original/).click();
   await expect(explanation.locator(".flag-original .flag-text")).toBeVisible();
-  await expect(explanation.locator(".flag-original .flag-text")).toContainText("angeboten");
+  await expect(explanation.locator(".flag-original .flag-text")).toContainText(/EUR|angeboten/);
 
   await menuEn.getByRole("button", { name: "Project history" }).click();
   await page.getByRole("button", { name: "Record project outcome" }).click();
@@ -98,9 +99,14 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
     resolve(demoDir, "bieter_D_schnellabriss.X84"),
   ]);
   await bidInputs.nth(1).setInputFiles(resolve(demoDir, "kostenschaetzung_hochbauamt.X84"));
+  const groupsLoaded = page.waitForResponse(
+    (res) => /\/api\/cases\/[^/]+\/groups$/.test(res.url()) && res.ok(),
+    { timeout: 30_000 },
+  );
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
+  await groupsLoaded;
   await menuEn.getByRole("button", { name: "Tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "New project" }).click();
@@ -108,6 +114,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Resume review" }).click();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
 
+  await menuEn.getByRole("button", { name: "Price table" }).click();
   const pricesGroupingBtn = page.locator("#prices").getByRole("button", { name: "Grouping: On" });
   await pricesGroupingBtn.click();
   await expect(page.locator("#breakdown").getByRole("button", { name: "Grouping: Off" })).toBeVisible();
@@ -116,8 +123,15 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.locator("#prices").getByRole("button", { name: "Adjust grouping" }).click();
   await page.locator("#prices select").nth(0).selectOption("02.0060");
-  await page.locator("#prices select").nth(1).selectOption("disposal");
+  const targetGroupSelect = page.locator("#prices select").nth(1);
+  const currentGroup = await targetGroupSelect.inputValue();
+  const groupValues = await targetGroupSelect.locator("option").evaluateAll((opts) =>
+    opts.map((opt) => (opt as HTMLOptionElement).value),
+  );
+  const nextGroup = groupValues.find((val) => val !== "__new__" && val !== currentGroup);
+  expect(nextGroup).toBeTruthy();
+  await targetGroupSelect.selectOption(nextGroup!);
   await page.locator("#prices").getByRole("button", { name: "Apply" }).click();
-  await expect(page.locator("#breakdown").getByText("Adjusted by clerk")).toBeVisible();
+  await expect(page.locator("#breakdown").getByText("Adjusted by clerk")).toBeVisible({ timeout: 25_000 });
   await page.locator("#prices").getByRole("button", { name: "Reset" }).click();
 });

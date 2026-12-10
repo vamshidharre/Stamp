@@ -7,7 +7,25 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Letter } from "@/lib/api";
 
-export function LetterView({ letter }: { letter: Letter }) {
+interface LetterViewProps {
+  bidderName: string;
+  subject: string;
+  body: string;
+  letter: Letter | null;
+  autoFocus?: boolean;
+  onSubjectChange: (value: string) => void;
+  onBodyChange: (value: string) => void;
+}
+
+export function LetterView({
+  bidderName,
+  subject,
+  body,
+  letter,
+  autoFocus = false,
+  onSubjectChange,
+  onBodyChange,
+}: LetterViewProps) {
   const { t } = useI18n();
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed" | "failed-in-drawer">("idle");
   const copied = copyStatus === "copied";
@@ -15,13 +33,14 @@ export function LetterView({ letter }: { letter: Letter }) {
   const sheet = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!autoFocus) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const frame = requestAnimationFrame(() => {
       sheet.current?.focus({ preventScroll: true });
       sheet.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [autoFocus, letter]);
 
   useEffect(() => {
     if (!copied) return;
@@ -31,7 +50,7 @@ export function LetterView({ letter }: { letter: Letter }) {
 
   const copyBody = async (inDrawer: boolean) => {
     try {
-      await navigator.clipboard.writeText(letter.body);
+      await navigator.clipboard.writeText(body);
       setCopyStatus("copied");
     } catch {
       setCopyStatus(inDrawer ? "failed-in-drawer" : "failed");
@@ -60,17 +79,44 @@ export function LetterView({ letter }: { letter: Letter }) {
         </div>
       </div>
       {t.letter.germanOnlyNotice ? <p className="muted small">{t.letter.germanOnlyNotice}</p> : null}
-      <p className="letter-to">{t.letter.to(letter.bidder_name)}</p>
-      <p className="letter-subject" lang="de">
-        {t.letter.subject(letter.subject)}
-      </p>
-      <pre className="letter-body" lang="de">
-        {letter.body}
-      </pre>
+      <p className="letter-to">{t.letter.to(bidderName)}</p>
+      {inDrawer ? (
+        <>
+          <p className="letter-subject" lang="de">
+            {t.letter.subject(subject)}
+          </p>
+          <pre className="letter-body" lang="de">
+            {body}
+          </pre>
+        </>
+      ) : (
+        <div className="letter-editor">
+          <label className="letter-field">
+            <span className="muted small">{t.letter.subjectLabel}</span>
+            <input
+              type="text"
+              lang="de"
+              value={subject}
+              onChange={(event) => onSubjectChange(event.target.value)}
+            />
+          </label>
+          <label className="letter-field">
+            <span className="muted small">{t.letter.bodyLabel}</span>
+            <textarea
+              rows={11}
+              lang="de"
+              value={body}
+              placeholder={t.letter.bodyPlaceholder}
+              onChange={(event) => onBodyChange(event.target.value)}
+            />
+          </label>
+        </div>
+      )}
       <div className="letter-actions">
         <motion.button
           type="button"
           className={copied ? "btn btn-copied" : "btn"}
+          disabled={body.trim().length === 0}
           whileTap={{ scale: 0.96 }}
           transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
           onClick={() => copyBody(inDrawer)}
@@ -103,28 +149,34 @@ export function LetterView({ letter }: { letter: Letter }) {
             )}
           </AnimatePresence>
         </motion.button>
-        <span className="muted small">{letter.by_claude ? t.letter.byClaude : t.letter.byTemplate}</span>
+        <span className="muted small">
+          {letter ? (letter.by_claude ? t.letter.byClaude : t.letter.byTemplate) : t.letter.freeSourceNote}
+        </span>
       </div>
       {copyStatus === (inDrawer ? "failed-in-drawer" : "failed") ? (
         <p className="error" role="alert">{t.letter.copyFailed}</p>
       ) : null}
-      <h3>{t.letter.sources}</h3>
-      <ul className="sources">
-        {letter.sources.map((source) => (
-          <li key={`${source.kind}-${source.ref}`}>
-            <strong>{source.ref}</strong>{" "}
-            {source.url ? (
-              <a href={source.url} target="_blank" rel="noreferrer" className="source-link">
-                <span>{t.letter.sourceLink}</span>
-                <ExternalLink size={12} aria-hidden="true" />
-              </a>
-            ) : null}
-            <p className="muted small" lang="de">
-              {source.quote}
-            </p>
-          </li>
-        ))}
-      </ul>
+      {letter && letter.sources.length > 0 ? (
+        <>
+          <h3>{t.letter.sources}</h3>
+          <ul className="sources">
+            {letter.sources.map((source) => (
+              <li key={`${source.kind}-${source.ref}`}>
+                <strong>{source.ref}</strong>{" "}
+                {source.url ? (
+                  <a href={source.url} target="_blank" rel="noreferrer" className="source-link">
+                    <span>{t.letter.sourceLink}</span>
+                    <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                ) : null}
+                <p className="muted small" lang="de">
+                  {source.quote}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </>
   );
 
@@ -150,7 +202,7 @@ export function LetterView({ letter }: { letter: Letter }) {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
       >
-        <div className="letter-drawer-content">{letterSheet(true)}</div>
+        <article className="letter">{letterSheet(true)}</article>
       </dialog>
     </>
   );

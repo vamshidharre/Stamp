@@ -5,11 +5,12 @@ import { LayoutGroup, motion } from "motion/react";
 
 import { useI18n } from "@/i18n/I18nProvider";
 
-export type CaseStep = "compare" | "warnings" | "letter";
+export type CaseStep = "overview" | "prices" | "issues" | "letter";
 
 interface CaseStepperProps {
   activeStep: CaseStep;
   bidsCount: number;
+  itemsCount: number;
   inspectedFlagsCount: number;
   openCount: number;
   confirmedCount: number;
@@ -20,6 +21,7 @@ interface CaseStepperProps {
 export function CaseStepper({
   activeStep,
   bidsCount,
+  itemsCount,
   inspectedFlagsCount,
   openCount,
   confirmedCount,
@@ -28,7 +30,7 @@ export function CaseStepper({
 }: CaseStepperProps) {
   const { t, fmt } = useI18n();
 
-  const warningsMeta =
+  const issuesMeta =
     openCount > 0
       ? t.flags.open(openCount)
       : inspectedFlagsCount > 0
@@ -39,24 +41,32 @@ export function CaseStepper({
 
   const steps: { id: CaseStep; num: number; label: string; meta: string; done: boolean; attention: boolean }[] = [
     {
-      id: "compare",
+      id: "overview",
       num: 1,
-      label: t.workspace.stepCompare,
-      meta: t.workspace.stepCompareMeta(fmt.qty(String(bidsCount))),
-      done: activeStep !== "compare",
+      label: t.workspace.stepOverview,
+      meta: t.workspace.stepOverviewMeta(fmt.qty(String(bidsCount))),
+      done: activeStep !== "overview",
       attention: false,
     },
     {
-      id: "warnings",
+      id: "prices",
       num: 2,
-      label: t.workspace.stepWarnings,
-      meta: warningsMeta,
+      label: t.workspace.stepPrices,
+      meta: t.workspace.stepPricesMeta(fmt.qty(String(itemsCount))),
+      done: activeStep === "issues" || activeStep === "letter",
+      attention: false,
+    },
+    {
+      id: "issues",
+      num: 3,
+      label: t.workspace.stepIssues,
+      meta: issuesMeta,
       done: inspectedFlagsCount > 0 && openCount === 0,
       attention: openCount > 0,
     },
     {
       id: "letter",
-      num: 3,
+      num: 4,
       label: t.workspace.stepLetter,
       meta: letterMeta,
       done: hasDraft,

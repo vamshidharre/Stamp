@@ -76,7 +76,7 @@ The bid chart labels the town’s estimate, middle bid, and average directly on 
 
 The price table, findings and upload errors show plain item-number labels. Units use the long labels from #58.
 
-The case view splits the clerk's workflow into three guided steps (`Compare`, `Check warnings`, `Send letter`) with a next-action button in the case summary (#38, #39).
+The case view splits the clerk's workflow into four left-navigated pages (`Bieterübersicht`, `Preisspiegel`, `Issue-Tracker`, `Brief an Bieter`) with a floating `Amtsstempel` review assistant available on every page (#38, #39, #71).
 
 ## 4. Open items
 
@@ -146,3 +146,4 @@ The case view splits the clerk's workflow into three guided steps (`Compare`, `C
 - 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).
 - 2026-12-10: Flag cards arranged in a two-column desktop grid with a left severity stripe, clear header hierarchy, and three framed key-number boxes (offered price, middle bid, cost estimate) so key figures stand out (#42).
 - 2026-12-10: Case review split into three guided steps (Compare, Check warnings, Send letter) with a top next-action button in the summary (#38, #39).
+- 2026-12-10: Restructured case UI into four left-navigated pages (`Bieterübersicht` compact mini-list with informal estimate and dynamic bidder-specific LV/risk details, `Preisspiegel` with groupings and chart, `Issue-Tracker` with required `"Kein Problem"` justification textbox, and `Brief an Bieter` clickable/editable for any bidder including free-text), plus a floating `Amtsstempel` review assistant widget across all pages (#71).
