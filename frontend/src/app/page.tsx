@@ -1,18 +1,20 @@
 "use client";
 
-import { ArrowLeft, FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
+import { FileSignature, Loader2, ShieldAlert, Table2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { ChangeFilesMenu } from "@/components/ChangeFilesMenu";
 import { ChatPanel } from "@/components/ChatPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
-import { HistoryPanel } from "@/components/HistoryPanel";
+import { GoToTop } from "@/components/GoToTop";
+import { HistoryView } from "@/components/HistoryView";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
 import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
+import { type CaseSection, type Screen, SideNav } from "@/components/SideNav";
 import { Summary } from "@/components/Summary";
 import { TenderBoard } from "@/components/TenderBoard";
 import { UploadDock } from "@/components/UploadDock";
@@ -39,7 +41,8 @@ export default function Home() {
   const [demoPreview, setDemoPreview] = useState<CaseView | null>(null);
   const [previewPending, setPreviewPending] = useState(true);
   const [openingDemo, setOpeningDemo] = useState(false);
-  const [showBoard, setShowBoard] = useState(true);
+  const [screen, setScreen] = useState<Screen>("board");
+  const [pendingSection, setPendingSection] = useState<CaseSection | null>(null);
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | "unavailable" | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | "unavailable" | null>(null);
@@ -57,6 +60,7 @@ export default function Home() {
   const restoreBoardFocus = useRef(false);
   const boardHeading = useRef<HTMLHeadingElement>(null);
   const caseHeading = useRef<HTMLHeadingElement>(null);
+  const historyHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
@@ -68,12 +72,18 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!showBoard) caseHeading.current?.focus();
-    else if (restoreBoardFocus.current) {
+    if (screen === "case" && pendingSection) {
+      document.getElementById(pendingSection)?.scrollIntoView({ block: "start" });
+      setPendingSection(null);
+    } else if (screen === "case") caseHeading.current?.focus();
+    else if (screen === "history") {
+      window.scrollTo({ top: 0 });
+      historyHeading.current?.focus({ preventScroll: true });
+    } else if (restoreBoardFocus.current) {
       restoreBoardFocus.current = false;
       boardHeading.current?.focus();
     }
-  }, [view, showBoard]);
+  }, [view, screen, pendingSection]);
 
   const open = async (load: () => Promise<CaseView>) => {
     setBusy(true);
@@ -92,7 +102,7 @@ export default function Home() {
       setCategoryFilter(null);
       setLetter(null);
       setView(loaded);
-      setShowBoard(false);
+      setScreen("case");
       setActiveBidderId(loaded.analysis.lowest_bidder_id);
       const forThisCase =
         <T,>(apply: (value: T) => void) =>
@@ -116,8 +126,8 @@ export default function Home() {
   };
 
   const openDemo = async () => {
-    if (showBoard && view?.case_id === "demo") {
-      setShowBoard(false);
+    if (screen === "board" && view?.case_id === "demo") {
+      setScreen("case");
       return;
     }
     setOpeningDemo(true);
@@ -132,7 +142,21 @@ export default function Home() {
   const backToBoard = () => {
     restoreBoardFocus.current = true;
     setError(null);
-    setShowBoard(true);
+    setScreen("board");
+  };
+
+  const navigate = (target: Screen, section?: CaseSection) => {
+    if (target === "board") {
+      backToBoard();
+      return;
+    }
+    setError(null);
+    if (section && screen === "case") {
+      document.getElementById(section)?.scrollIntoView({ block: "start" });
+      return;
+    }
+    setPendingSection(section ?? null);
+    setScreen(target);
   };
 
   const selectBidder = (bidderId: string) => {
@@ -236,15 +260,20 @@ export default function Home() {
   return (
     <>
       <a className="skip-link" href="#workspace">{t.workspace.skip}</a>
+      <div className="app-shell">
+      <aside className="side">
+        <div className="brand-row">
+          <span className="brand-emblem" aria-hidden="true">
+            <Table2 size={19} />
+          </span>
+          <p className="brand">VergabeGuard</p>
+        </div>
+        <SideNav screen={screen} hasCase={view !== null} busy={busy} onNavigate={navigate} />
+      </aside>
+      <div className="app-main">
       <header className="topbar">
         <div className="masthead">
-          <div className="brand-row">
-            <span className="brand-emblem" aria-hidden="true">
-              <Table2 size={19} />
-            </span>
-            <p className="brand">VergabeGuard</p>
-            <p className="tagline">{t.meta.tagline}</p>
-          </div>
+          <p className="tagline">{t.meta.tagline}</p>
           <div className="masthead-side">
             <p
               className={`status ${health?.claude ? "is-live" : health || healthPending ? "" : "is-offline"}`}
@@ -263,7 +292,7 @@ export default function Home() {
       <main className="page" id="workspace" tabIndex={-1}>
         {error ? <p className="error" role="alert">{errorText(error, t)}</p> : null}
 
-        {showBoard ? (
+        {screen === "board" ? (
           <>
             <TenderBoard
               preview={demoPreview?.analysis ?? null}
@@ -271,7 +300,7 @@ export default function Home() {
               busy={busy}
               opening={openingDemo}
               openCase={view}
-              onResumeCase={() => setShowBoard(false)}
+              onResumeCase={() => setScreen("case")}
               headingRef={boardHeading}
               onOpenDemo={openDemo}
             />
@@ -279,20 +308,9 @@ export default function Home() {
           </>
         ) : null}
 
-        {!showBoard && view ? (
+        {screen === "case" && view ? (
           <div className="case-content">
             <div className="case-toolbar">
-              <nav className="case-links" aria-label={t.workspace.sections}>
-                <button type="button" className="case-back" onClick={backToBoard} disabled={busy}>
-                  <ArrowLeft size={16} aria-hidden="true" />
-                  {t.board.back}
-                </button>
-                <a href="#risks">{t.risks.nav}</a>
-                <a href="#prices">{t.prices.title}</a>
-                <a href="#findings">{t.workspace.findings}</a>
-                <a href="#letter">{t.letter.title}</a>
-                <a href="#chat">{t.chat.title}</a>
-              </nav>
               <ChangeFilesMenu key={view.case_id} label={t.workspace.changeFiles}>
                 {uploadDock}
                 <button type="button" className="btn" onClick={openDemo} disabled={busy}>
@@ -388,15 +406,6 @@ export default function Home() {
               ) : null}
             </section>
 
-            <HistoryPanel
-              key={inspectedId}
-              bidderId={inspectedId}
-              bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
-              history={histories[inspectedId] ?? null}
-              historyStatus={historyStatus}
-              onSaveOutcome={saveOutcome}
-            />
-
             <section id="letter" className="letter-section panel">
               <h2>
                 <FileSignature size={18} aria-hidden="true" />
@@ -429,7 +438,22 @@ export default function Home() {
             />
           </div>
         ) : null}
+
+        {screen === "history" && view ? (
+          <HistoryView
+            bids={view.analysis.bids}
+            activeBidderId={inspectedId}
+            histories={histories}
+            historyStatus={historyStatus}
+            headingRef={historyHeading}
+            onSelectBidder={selectBidder}
+            onSaveOutcome={saveOutcome}
+          />
+        ) : null}
       </main>
+      </div>
+      </div>
+      <GoToTop targetId="workspace" />
     </>
   );
 }
