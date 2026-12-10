@@ -178,7 +178,6 @@ export const de = {
     toggleOn: "Gruppierung: Ein",
     toggleOff: "Gruppierung: Aus",
     sourceClaude: "Gewerke: Claude",
-    sourceRule: "Gewerke: Regel",
     userAdjusted: "Vom Sachbearbeiter angepasst",
     adjust: "Gruppierung anpassen",
     closeAdjust: "Schließen",
