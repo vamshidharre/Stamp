@@ -294,6 +294,7 @@ export default function Home() {
             </div>
             <Summary
               analysis={view.analysis}
+              estimateBasis={view.estimate_basis}
               activeBidderId={inspectedId}
               histories={histories}
               onSelectBidder={selectBidder}

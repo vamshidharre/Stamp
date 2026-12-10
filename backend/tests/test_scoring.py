@@ -78,8 +78,8 @@ def test_bid_missing_a_price_is_rejected() -> None:
 
 def test_demo_ranking_and_median_gaps() -> None:
     analysis = analyse(*load_demo())
-    assert [b.rank for b in analysis.bids] == [1, 2, 3, 4]
+    assert [b.rank for b in analysis.bids] == list(range(1, 11))
     assert analysis.bids[0].gap_to_next_pct == Decimal("23.0")
     assert analysis.bids[-1].gap_to_next_pct is None
     assert analysis.bids[0].deviation_from_median_pct < 0
-    assert analysis.gap_lowest_to_median_pct == Decimal("26.5")
+    assert analysis.gap_lowest_to_median_pct == Decimal("29.8")

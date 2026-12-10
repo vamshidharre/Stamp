@@ -47,8 +47,8 @@ def test_demo_cost_shift_links_low_and_high_items() -> None:
     assert shift.bidder_id == TRAP
     assert set(shift.low_ozs) == TRAP_DUMPING
     assert set(shift.high_ozs) == TRAP_INFLATED
-    assert shift.shortfall == Decimal("30489.69")
-    assert shift.surplus == Decimal("211390.80")
+    assert shift.shortfall == Decimal("31841.21")
+    assert shift.surplus == Decimal("217449.10")
 
 
 def test_estimate_catches_what_skewed_bids_hide() -> None:
@@ -111,3 +111,21 @@ def test_upload_with_estimate(client: TestClient) -> None:
     response = client.post("/api/cases", files=files)
     assert response.status_code == 201
     assert response.json()["analysis"]["estimate_total"] == "607947.00"
+
+
+def test_demo_shows_where_the_estimate_comes_from(client: TestClient) -> None:
+    basis = client.get("/api/cases/demo").json()["estimate_basis"]
+    assert basis["synthetic"] is True
+    assert basis["summary"]
+    assert all(source["name"].endswith("(fiktiv)") for source in basis["sources"])
+    categories = {c for source in basis["sources"] for c in source["categories"]}
+    assert categories == {"01", "02", "03", "04", "05"}
+
+
+def test_uploaded_case_has_no_mocked_estimate_basis(client: TestClient) -> None:
+    files = [("tender", ("t.X83", (DEMO_DIR / "ausschreibung_schule_1972.X83").read_bytes()))]
+    files += [
+        ("bids", (f"{n}.X84", (DEMO_DIR / f"{n}.X84").read_bytes()))
+        for n in ("bieter_A_solide", "bieter_B_mittelstand")
+    ]
+    assert client.post("/api/cases", files=files).json()["estimate_basis"] is None
