@@ -32,7 +32,7 @@ export function NewProjectTile({ children }: { children: ReactNode }) {
           </button>
         </div>
       </div>
-      {open ? <div className="new-project-dock" id={dockId}>{children}</div> : null}
+      <div className="new-project-dock" id={dockId} hidden={!open}>{children}</div>
     </article>
   );
 }
