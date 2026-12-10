@@ -1,6 +1,18 @@
-# Vergabekompass (Team 3, Claude Impact Lab Munich)
+# Vergabekompass
 
-Built on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpark, Munich.
+**Catches construction bids that look cheap but end up costing towns more.**
+
+Built by Team 3 on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpark, Munich.
+
+## In one minute
+
+| | |
+|---|---|
+| **Problem** | Some building firms win public tenders with bids that are cheap on paper and expensive in practice. Small towns check bids by hand and miss the trick. |
+| **Who pays** | Taxpayers. The extra cost shows up months later, when the project runs over budget. |
+| **What we built** | A tool that reads the tender and all bids, marks the suspicious prices, finds work missing from the tender, and drafts the letter that asks the bidder to explain. |
+| **Why trust it** | Code does every calculation. Claude only reads and writes text, and every claim shows its source. A person makes every decision. |
+| **Example** | In our demo, the cheapest bid hides about 211.000 € of extra charges on one school demolition. |
 
 ## The problem
 
@@ -12,16 +24,47 @@ An example from our demo: the cheapest bidder charges **1 cent** for the site fe
 
 In a small town, one or two clerks check every bid by hand, line by line, under time pressure. Tricks like this are easy to miss.
 
+## Why it matters
+
+- **Public money.** One trick in one small tender can cost hundreds of thousands of euros. German towns run many construction tenders every year.
+- **Clerks' time.** Checking a bid line by line takes hours. The tool does the comparison in seconds and points the clerk to the few lines worth a closer look.
+- **Safety.** The tool also reads the tender itself. In the demo it finds materials that may contain asbestos, with no job for removing them safely. That catches the town's own gaps, not only tricks by bidders.
+- **Fairness.** Honest firms lose to bids that game the price list. Catching those bids makes competition fair again.
+
 ## What Vergabekompass does
 
 1. **Compares the prices.** It reads the tender and all bids and puts them side by side, one row per job and one column per bidder. In German this table is called the *Preisspiegel*.
 2. **Marks prices that look wrong.** A price is marked if it is much lower or much higher than what the other bidders ask, or than the town's own cost estimate. When one bidder has both, the tool shows how much money is missing on the cheap jobs and how much extra sits on the expensive ones.
 3. **Reads the tender for gaps.** Claude reads the job descriptions. If they mention materials that may contain asbestos (old floor tiles, fibre-cement panels in a 1972 school) but the tender has no job for removing asbestos safely, it says so and quotes the line.
 4. **Drafts a letter to the bidder.** The law lets the town ask a bidder to explain its prices before deciding. The tool writes a draft of that letter in German, with the legal sources.
-
-A person stays in charge. The clerk confirms or rejects every marked price, only confirmed ones go into the letter, and the letter is always a draft that a person sends.
+5. **Remembers past projects.** The town records how each project ended: on time or late, final invoice against the contract sum. The next tender shows that history for each bidder.
 
 German words you will see on screen and in these docs are explained in the [glossary](docs/arc42/12_glossary.md).
+
+## Why a town can trust it
+
+Public bodies can't use a tool that invents facts. These rules hold everywhere (full list in the [product spec](docs/prd/vergabeguard-mvp.md#5-product-rules)):
+
+- **Claude never calculates.** Every number comes from code. If Claude's text contains a number that the code did not give it, the text is thrown away and a fixed text block is used.
+- **Every claim has a source.** A tender finding is shown only if Claude's quote appears word for word in the tender. Every legal reference links to the law text.
+- **It works without AI.** Without an API key, or if Claude is unavailable, fixed text blocks take Claude's place. The comparison and the marked prices never depend on Claude.
+- **No names go to Claude.** Bidders are sent as IDs, and all demo data is made up.
+- **A question, not an accusation.** Different ways of calculating can all be legitimate. The letter asks the bidder to explain; the clerk decides.
+
+## A person stays in charge, and is accountable
+
+The clerk confirms or rejects every marked price. Only confirmed prices go into the letter, and the letter is always a draft (ENTWURF) that a person sends.
+
+Each decision belongs to a specific warning, and the warning shows its numbers and sources. With a saved audit trail (next on the list), a later overrun can be traced back: which warning was shown, and who accepted it. The tool doesn't take responsibility away from the clerk. It makes the clerk's decisions visible, which is a reason to check each warning properly.
+
+| Task | Done by |
+|---|---|
+| Reading the tender and bid files | code |
+| All maths: totals, ranking, gaps, which prices to mark | code |
+| Finding hidden hazardous materials in the tender text | Claude |
+| Explaining each marked price in plain German | Claude |
+| Writing the letter | Claude writes the sentences; code adds the price list, dates and legal sources |
+| Confirming each marked price and sending the letter | a person |
 
 ## Demo in 2 minutes
 
@@ -34,6 +77,22 @@ The numbers are written as the German screen shows them (comma for decimals). Th
 5. Confirm the marked prices and click **Entwurf erstellen**. The draft letter appears. It names only Bieter D's own prices, because bids are confidential, and asks where the missing costs are.
 
 All data is made up, and all bidders are fictional.
+
+## Why it fits how towns work
+
+- **No new file formats.** It reads GAEB files, the German standard that tenders and bids already use.
+- **Built on the law.** The checks follow the VOB/A, the rulebook towns already apply (see [Legal basis](#legal-basis)).
+- **German where it counts.** The screen is in German and English; the letter, law texts and tender texts always stay German, so the letter is ready to send.
+
+## What's next
+
+- **Pilot** on real, anonymised tenders from a partner town.
+- **Real reference prices.** Licensed price databases (BKI, sirAdos) or the town's own past tenders, uploaded per case.
+- **Sharing across towns.** Towns that pool their results could spot a firm that games bids in several places, something no single town can see.
+- **Hosting that public bodies can use.** Tender data must stay under EU data protection rules. The tool already sends Claude as little as possible (no names, no other bids); the next step is hosting in the EU, approved for public-sector use.
+- **More rules and checks.** Bavarian state rules (VHB Bayern) and other states, alerts when a law source changes, contracts split into small pieces to avoid rules, unusual amounts.
+- **Audit trail.** Save each case with who confirmed or dismissed each warning, and when.
+- **Not built yet:** PDF tenders, saving cases, login.
 
 ## Run it
 
@@ -62,24 +121,6 @@ Next steps:
 - Work on the code: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
 - Project status and open tasks: [HANDOFF.md](HANDOFF.md)
 
-## Who does what
-
-| Task | Done by |
-|---|---|
-| Reading the tender and bid files | code |
-| All maths: totals, ranking, gaps, which prices to mark | code |
-| Finding hidden hazardous materials in the tender text | Claude |
-| Explaining each marked price in plain German | Claude |
-| Writing the letter | Claude writes the sentences; code adds the price list, dates and legal sources |
-| Confirming each marked price and sending the letter | a person |
-
-Four rules hold everywhere (full list in the [product spec](docs/prd/vergabeguard-mvp.md#5-product-rules)):
-
-- **Claude never calculates.** Every number comes from code. If Claude's text contains a number that the code did not give it, the text is thrown away and a fixed text block is used.
-- **Every claim has a source.** A tender finding is shown only if Claude's quote appears word for word in the tender. Every legal reference links to the law text.
-- **Draft only.** Nothing is sent automatically. The letter is marked ENTWURF (draft).
-- **No names go to Claude.** Bidders are sent as IDs, and all demo data is made up.
-
 ## Legal basis
 
 The rules come from the **VOB/A**, the German rulebook for awarding public construction contracts. In short:
@@ -87,17 +128,12 @@ The rules come from the **VOB/A**, the German rulebook for awarding public const
 - **§ 15** lets the town ask a bidder to explain its prices before awarding the contract.
 - **§ 16d** says a bid with an unreasonably high or low price must not win, and that the town must ask for an explanation in writing when a price looks too low.
 - **§ 14 Abs. 8** says bids are confidential, so the letter never mentions other firms' prices.
+- **§ 16b** lets the town take a bidder's past work into account, which is what the project history records.
 - Bavarian towns follow the national part of VOB/A. Contracts above about 5,4 million euros (the EU threshold) follow a stricter EU version, which this MVP does not cover.
 
 The short law excerpts with links, versions and the date they were last checked (2026-12-10) are in `backend/data/law/sources.json`. To update a rule, edit that file.
 
 The percentages that trigger the red and amber alerts (10 % and 20 %) are our own review triggers, not limits from the law.
-
-## What's next
-
-- Run it on real, anonymised tenders from a partner town.
-- Add Bavarian state rules (VHB Bayern) and other states, and alert the team when a law source changes.
-- Add more checks: contracts split into small pieces to avoid rules, unusual amounts, missing hazardous-material jobs.
 
 ## Licence
 

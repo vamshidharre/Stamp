@@ -1,7 +1,6 @@
 "use client";
 
-import { ExternalLink, Loader2, Send } from "lucide-react";
-import Image from "next/image";
+import { ExternalLink, Loader2, MessageSquare, Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -156,9 +155,7 @@ export function ChatPanel({
   return (
     <section id="chat" className="chat-section panel" aria-labelledby="chat-title">
       <h2 id="chat-title">
-        <span className="brand-emblem" aria-hidden="true">
-          <Image src="/stamp.avif" alt="" width={32} height={32} unoptimized />
-        </span>
+        <MessageSquare size={18} aria-hidden="true" />
         <span>{t.chat.title}</span>
       </h2>
       <p className="muted small">{t.chat.intro}</p>

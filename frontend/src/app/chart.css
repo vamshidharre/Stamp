@@ -71,9 +71,8 @@
 
 .breakdown-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  align-items: start;
 }
 
 .breakdown-chart-wrap {
@@ -186,6 +185,7 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 6px;
 }
 
@@ -258,12 +258,6 @@
 
 .inspector-hint {
   margin: 10px 0 0;
-}
-
-@media (max-width: 960px) {
-  .breakdown-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .breakdown-controls {
