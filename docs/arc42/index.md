@@ -10,6 +10,8 @@ created: "2026-12-10"
 
 How VergabeGuard is built. Product scope lives in the [PRD](../prd/vergabeguard-mvp.md); decisions live in [ADRs](../adrs/).
 
+New to the project? Start with the [README](../../README.md), then read §1, §4 and the [glossary](12_glossary.md). The other sections are reference for developers.
+
 | Section | File |
 |---|---|
 | 1. Introduction and goals | [01_introduction_and_goals.md](01_introduction_and_goals.md) |

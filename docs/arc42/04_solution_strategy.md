@@ -8,15 +8,15 @@ created: "2026-12-10"
 
 # 4. Solution strategy
 
-**Code computes, Claude writes text with sources, a person decides.**
+**Code computes, Claude writes text with sources, a person decides.** The rules behind this are listed once in the [PRD](../prd/vergabeguard-mvp.md#5-product-rules); this section says how the system keeps them.
 
 | Goal | Approach |
 |---|---|
-| Deterministic numbers | All arithmetic in Python `Decimal` (`scoring.py`). Money crosses the API as strings. The frontend only formats. |
-| Receipts | Claude must quote the tender word for word; code checks the quote. Law citations come from a curated store, never from Claude. |
+| Repeatable numbers | All arithmetic in Python `Decimal` (`scoring.py`). Money crosses the API as strings. The frontend only formats. |
+| Sources for every claim | Claude must quote the tender word for word; code checks the quote. Law citations come from a curated store, never from Claude. |
 | No invented numbers | A number guard drops any Claude text that contains a number the code did not send. |
 | Demo never fails | Every Claude call has a deterministic fallback (fixed text blocks, keyword rule). |
-| Human in control | Flags start open; only confirmed flags reach the letter; the letter is a draft and is copied by hand. |
+| A person decides | Flags start open; only confirmed flags reach the letter; the letter is a draft and is copied by hand. |
 | Privacy | Bidders go to Claude as IDs. |
 
 ## Technology
