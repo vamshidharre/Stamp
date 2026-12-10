@@ -81,6 +81,7 @@ Last verified on 2026-12-10 for #29:
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
+- [ ] Chat (#21): repeat the live check in the browser on the combined screen (the API was checked live with Claude on 2026-12-10).
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -114,3 +115,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Bid cards in "Angebote im Vergleich" show the company name instead of "Bieter A–D" (#34).
 - 2026-12-10: Removed the yellow cost-shift box above the flag cards; the cost shift stays in each explanation and in the letter question. PRD FR-8 updated (#37).
 - 2026-12-10: Flag cards lead with the deviation from the median and the estimate; explanation and rule fold into "Erklärung und Regel" (#36, part of #42).
+- 2026-12-10: Case chat (#21): "Fragen an den Prüfassistenten" under the letter. `POST /api/cases/{id}/chat` sends Claude the computed facts, the work log, the tender risks and the law excerpts (bidders as IDs only). Answers with a number not in the facts, or a source that does not exist, are withheld; without a key the panel says so.

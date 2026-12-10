@@ -174,6 +174,20 @@ export const de = {
     sourceLink: "Quelle",
     germanOnlyNotice: "",
   },
+  chat: {
+    title: "Fragen an den Prüfassistenten",
+    intro:
+      "Claude kennt die Arbeitsschritte dieses Vorgangs: Preisspiegel, Preis-Hinweise, Schadstoffrisiken und die Rechtsgrundlagen. Bieter werden nur als ID übermittelt. Antworten mit Zahlen, die nicht aus dem Code stammen, werden zurückgehalten.",
+    label: "Frage zum Vorgang",
+    placeholder: "z. B. Warum ist das günstigste Angebot auffällig?",
+    send: "Fragen",
+    thinking: "Claude prüft die Fakten …",
+    offline: "Der Chat braucht Claude. Ohne API-Schlüssel steht er nicht zur Verfügung; alle anderen Ergebnisse auf dieser Seite gelten weiter.",
+    unverified: "Die Antwort ließ sich nicht gegen die berechneten Fakten prüfen und wird deshalb nicht angezeigt. Bitte die Frage anders stellen.",
+    failed: "Die Frage konnte nicht gesendet werden. Läuft das Backend?",
+    byClaude: "Antwort von Claude; Zahlen und Belege vom Code geprüft",
+    sourceLink: "Quelle",
+  },
   history: {
     invalidRequest: "Prüfen Sie die Eingaben und speichern Sie den Abschluss erneut.",
     title: (bidder: string) => `Erfahrungsregister (§ 16b VOB/A) · ${bidder}`,
