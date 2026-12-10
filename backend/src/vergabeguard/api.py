@@ -13,6 +13,8 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from vergabeguard.chat import CaseContext, ChatRequest
+from vergabeguard.chat import answer as chat_answer
 from vergabeguard.claude_ai import is_configured, model_name
 from vergabeguard.errors import InputError
 from vergabeguard.gaeb_io import Bid, Tender, read_bid, read_tender
@@ -259,3 +261,16 @@ def add_history(request: OutcomeRequest) -> object:
     except ValueError as error:
         raise _fail(422, error) from error
     return _jsonable(asdict(updated))
+
+
+@app.post("/api/cases/{case_id}/chat")
+def post_chat(case_id: str, request: ChatRequest) -> object:
+    case = _case(case_id)
+    context = CaseContext(
+        analysis=case.analysis,
+        risks=_risks(case),
+        explanations=_explanations(case),
+        histories=[history_store.summary(b.bidder_id, b.bidder_name) for b in case.bids],
+        law=load_law(),
+    )
+    return asdict(chat_answer(context, request))

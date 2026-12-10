@@ -180,6 +180,48 @@ export const de = {
     sourceLink: "Quelle",
     germanOnlyNotice: "",
   },
+  chat: {
+    open: "Fragen zum Fall",
+    title: "Prüfassistent",
+    intro:
+      "Fragen Sie, warum etwas markiert wurde. Der Assistent kennt die Prüfregeln, das Prüfprotokoll, die Ergebnisse, das Erfahrungsregister und die Rechtsquellen dieses Falls. Er entscheidet nichts und rechnet nicht selbst.",
+    suggested: "Vorgeschlagene Fragen",
+    questions: {
+      alert: "Warum ist die Ampel so?",
+      flags: "Welche Preise sind auffällig?",
+      shift: "Gibt es eine Kostenverschiebung?",
+      risks: "Welche Schadstoffrisiken fehlen im LV?",
+      history: "Was zeigt das Erfahrungsregister?",
+    },
+    fixed: {
+      alert: (bidder: string, gap: string, headline: string) =>
+        `${bidder} liegt ${gap} unter dem zweitgünstigsten Angebot: ${headline}. Gelb ab 10 %, rot über 20 % Abstand. Das sind eigene Prüfschwellen, keine gesetzlichen Grenzen; bei ungewöhnlich niedrigen Angeboten verlangt die VOB/A Aufklärung.`,
+      flags: (bidder: string, low: number, high: number) =>
+        `${bidder}: ${low} Preise zu niedrig, ${high} zu hoch. Zu niedrig heißt: höchstens 1,00 € oder unter 25 % des Referenzpreises; zu hoch: über 200 %. Referenz ist das mittlere Angebot (Median) und, falls vorhanden, die Kostenschätzung.`,
+      shift: (bidder: string, lowItems: string, shortfall: string, highItems: string, surplus: string) =>
+        `${bidder} ist bei OZ ${lowItems} zu niedrig (es fehlen ${shortfall}) und bei OZ ${highItems} zu hoch (${surplus} mehr). Die Kosten könnten verschoben sein. Das ist eine Frage an den Bieter, kein Vorwurf.`,
+      noShift: (bidder: string) => `Für ${bidder} wurde keine Kostenverschiebung gefunden.`,
+      risks: (count: number, items: string) =>
+        `${count} Positionen nennen Material, das Schadstoffe enthalten kann (OZ ${items}), und das LV hat keine Position zur Sanierung nach TRGS 519. Das kommt sonst als teurer Nachtrag.`,
+      noRisks: "Im LV wurden keine ungedeckten Schadstoffrisiken gefunden.",
+      history: (bidders: string) =>
+        `Tiefere Prüfung empfohlen für: ${bidders}. Prüfhinweis ab Ø 15 % Kostenüberschreitung, 2 verspäteten Projekten oder Ø 30 Tagen Verzug (§ 16b VOB/A, kein automatischer Ausschluss).`,
+      noHistory: "Kein Bieter in diesem Fall ist im Erfahrungsregister auffällig.",
+    },
+    status: {
+      unavailable: "Claude ist gerade nicht erreichbar. Nutzen Sie die vorgeschlagenen Fragen.",
+      unchecked:
+        "Diese Antwort konnte nicht zuverlässig geprüft werden (Zahl oder Quelle nicht im Fall). Bitte die Hinweiskarten ansehen.",
+    },
+    byCode: "Antwort aus dem Code berechnet",
+    byClaude: "Formuliert von Claude; Zahlen und Quellen gegen den Fall geprüft",
+    thinking: "Claude prüft den Fall …",
+    inputLabel: "Eigene Frage",
+    placeholder: "Eigene Frage zum Fall, z. B. Warum ist der niedrige Preis bei Bieter D ein Problem?",
+    noKey: "Freie Fragen brauchen einen Claude-API-Schlüssel. Die vorgeschlagenen Fragen funktionieren ohne.",
+    send: "Fragen",
+    germanNotice: "",
+  },
   history: {
     invalidRequest: "Prüfen Sie die Eingaben und speichern Sie den Abschluss erneut.",
     title: (bidder: string) => `Erfahrungsregister (§ 16b VOB/A) · ${bidder}`,

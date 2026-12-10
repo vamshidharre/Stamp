@@ -32,7 +32,8 @@ Clerks check bids by hand, under deadline pressure. In addition, tenders for old
 4. See hazardous materials named in the tender that have no matching removal job, each with a word-for-word quote from the tender.
 5. Read a plain German explanation for each marked price, mark it as confirmed or false alarm, and filter the marks by status.
 6. See each bidder's past projects with the town and record the outcome of a finished project.
-7. Create a draft letter asking the selected bidder to explain its prices (*Aufklärungsschreiben*), from the confirmed marks only, with the price list, a reply deadline and legal sources. A person copies and sends it.
+7. Ask the review assistant why something was flagged; every answer shows its sources.
+8. Create a draft letter asking the selected bidder to explain its prices (*Aufklärungsschreiben*), from the confirmed marks only, with the price list, a reply deadline and legal sources. A person copies and sends it.
 
 ## 4. Functional requirements (built)
 
@@ -52,6 +53,7 @@ A "flag" is a unit price the tool marks as suspicious. The thresholds below are 
 | FR-10 | Filter flags by status: all, open, confirmed, false alarm. |
 | FR-11 | Show each bidder's project history with the town (*Erfahrungsregister*, § 16b VOB/A): number of projects, average cost overrun, delayed projects. Mark the bidder for review at an average overrun of 15 % or more, 2 or more delayed projects, or an average delay of 30 days or more. The clerk can record a finished project's outcome (awarded and final sum, days of delay, note). History lives in memory with made-up starting data. |
 | FR-12 | Screen in German and English, switchable at the top right, choice remembered in the browser. |
+| FR-13 | Ask about the case in a chat drawer (issue #21). Suggested questions (alert, flags, cost shift, hazardous materials, project history) get fixed answers computed by code and work without an API key. With a key, free questions go to Claude with a case dossier: results, review rules and thresholds, a review log rebuilt from the result, project history and law excerpts. Bidders are sent as IDs. The answer is withheld if it contains a number not in the dossier, a number word, or no source from the case. Read-only: sources are chips that jump to the flag or risk, or open the law text. Answers follow the screen language; quotes and law text stay German. |
 
 ## 5. Product rules
 

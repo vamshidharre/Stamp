@@ -3,6 +3,7 @@ import re
 from collections.abc import Iterable
 
 import anthropic
+from anthropic.types.beta import BetaMessageParam as MessageParam
 from pydantic import BaseModel
 
 DEFAULT_MODEL = "claude-opus-5-5"
@@ -31,6 +32,10 @@ def only_known_numbers(texts: Iterable[str], allowed: set[str]) -> bool:
 
 
 def ask[Out: BaseModel](system: str, prompt: str, schema: type[Out]) -> Out | None:
+    return converse(system, [{"role": "user", "content": prompt}], schema)
+
+
+def converse[Out: BaseModel](system: str, messages: list[MessageParam], schema: type[Out]) -> Out | None:
     if not is_configured():
         return None
     client = anthropic.Anthropic(timeout=90.0, max_retries=1)
@@ -42,7 +47,7 @@ def ask[Out: BaseModel](system: str, prompt: str, schema: type[Out]) -> Out | No
             fallbacks="default",
             output_config={"effort": "low"},
             system=system,
-            messages=[{"role": "user", "content": prompt}],
+            messages=messages,
             output_format=schema,
         )
     except anthropic.APIConnectionError:

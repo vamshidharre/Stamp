@@ -140,6 +140,39 @@ export interface OutcomeInput {
   note: string;
 }
 
+export interface LawSource {
+  id: string;
+  cite: string;
+  quote: string;
+  url: string;
+}
+
+interface LawStore {
+  checked: string;
+  sources: LawSource[];
+}
+
+type ChatSourceKind = "flag" | "law" | "risk";
+
+export interface ChatSource {
+  kind: ChatSourceKind;
+  ref: string;
+  label: string;
+  quote: string;
+  url: string;
+}
+
+export interface ChatReply {
+  status: "claude" | "unavailable" | "unchecked";
+  answer: string;
+  sources: ChatSource[];
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
@@ -203,6 +236,13 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bidder_id: bidderId, flag_ids: flagIds }),
+    }),
+  law: () => request<LawStore>("/api/law"),
+  chat: (caseId: string, messages: ChatTurn[], locale: string) =>
+    request<ChatReply>(`/api/cases/${caseId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages, locale }),
     }),
   history: (caseId: string) => request<BidderHistory[]>(`/api/cases/${caseId}/history`),
   addOutcome: (payload: OutcomeInput) =>

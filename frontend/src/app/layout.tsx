@@ -10,6 +10,7 @@ import "./chart.css";
 import "./history.css";
 import "./workspace.css";
 import "./board.css";
+import "./chat.css";
 
 const geistSans = Geist({
   subsets: ["latin"],

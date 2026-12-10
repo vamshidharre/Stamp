@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, FileSignature, Files, Loader2, ShieldAlert, Tab
 import { useEffect, useRef, useState } from "react";
 
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
+import { ChatDrawer } from "@/components/ChatDrawer";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
@@ -21,6 +22,7 @@ import {
   type ApiError,
   type BidderHistory,
   type CaseView,
+  type ChatSource,
   type Explanation,
   type Health,
   type Letter,
@@ -167,6 +169,14 @@ export default function Home() {
     });
   };
 
+  const openChatSource = (source: ChatSource) => {
+    if (source.kind === "flag") {
+      select(source.ref);
+      return;
+    }
+    document.getElementById("risks")?.scrollIntoView({ block: "start" });
+  };
+
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const inspectedId = activeBidderId || lowestId;
   const inspectedBid = view?.analysis.bids.find((bid) => bid.bidder_id === inspectedId);
@@ -284,6 +294,15 @@ export default function Home() {
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
               </nav>
+              <div className="case-toolbar-actions">
+              <ChatDrawer
+                key={`chat-${view.case_id}`}
+                view={view}
+                risks={Array.isArray(risks) ? risks : []}
+                histories={Object.values(histories)}
+                claudeReady={health?.claude ?? false}
+                onOpenSource={openChatSource}
+              />
               <details className="case-import" key={view.case_id}>
                 <summary className="btn">
                   <Files size={16} aria-hidden="true" />
@@ -297,6 +316,7 @@ export default function Home() {
                   </button>
                 </div>
               </details>
+              </div>
             </div>
             <Summary
               analysis={view.analysis}

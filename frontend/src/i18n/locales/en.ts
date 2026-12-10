@@ -183,6 +183,48 @@ export const en: Messages = {
     sourceLink: "Source",
     germanOnlyNotice: "The letter stays in German: it goes to a German bidder under German procurement law.",
   },
+  chat: {
+    open: "Ask about this case",
+    title: "Review assistant",
+    intro:
+      "Ask why something was flagged. The assistant knows this case's review rules, review log, results, project history and legal sources. It decides nothing and does no math of its own.",
+    suggested: "Suggested questions",
+    questions: {
+      alert: "Why is the alert this colour?",
+      flags: "Which prices look suspicious?",
+      shift: "Is there a cost shift?",
+      risks: "Which hazardous-material jobs are missing?",
+      history: "What does the project history show?",
+    },
+    fixed: {
+      alert: (bidder: string, gap: string, headline: string) =>
+        `${bidder} is ${gap} below the second-cheapest bid: ${headline}. Amber from 10 %, red above 20 % gap. These are our own review triggers, not legal limits; for unusually low bids the VOB/A requires an explanation.`,
+      flags: (bidder: string, low: number, high: number) =>
+        `${bidder}: ${low} prices too low, ${high} too high. Too low means 1.00 € or less, or below 25 % of the reference price; too high means above 200 %. The reference is the middle bid (median) and, if uploaded, the cost estimate.`,
+      shift: (bidder: string, lowItems: string, shortfall: string, highItems: string, surplus: string) =>
+        `${bidder} is too low on item ${lowItems} (${shortfall} missing) and too high on item ${highItems} (${surplus} extra). The costs may have been shifted. This is a question to the bidder, not an accusation.`,
+      noShift: (bidder: string) => `No cost shift was found for ${bidder}.`,
+      risks: (count: number, items: string) =>
+        `${count} items name material that may contain hazardous substances (item ${items}), and the tender has no removal job under TRGS 519. That usually comes back as a costly extra order.`,
+      noRisks: "No uncovered hazardous-material risks were found in the tender.",
+      history: (bidders: string) =>
+        `Closer review suggested for: ${bidders}. Triggered at an average 15 % cost overrun, 2 delayed projects or an average 30 days of delay (§ 16b VOB/A, no automatic exclusion).`,
+      noHistory: "No bidder in this case stands out in the project history.",
+    },
+    status: {
+      unavailable: "Claude is not reachable right now. Use the suggested questions.",
+      unchecked:
+        "This answer could not be checked reliably (a number or source is not in the case). Please look at the flag cards.",
+    },
+    byCode: "Answer computed by code",
+    byClaude: "Written by Claude; numbers and sources checked against the case",
+    thinking: "Claude is reviewing the case …",
+    inputLabel: "Your question",
+    placeholder: "Your own question, e.g. Why is Bidder D's low price a problem?",
+    noKey: "Free questions need a Claude API key. The suggested questions work without one.",
+    send: "Ask",
+    germanNotice: "Tender quotes and law excerpts in the sources stay German.",
+  },
   history: {
     invalidRequest: "Check the form entries and try saving the outcome again.",
     title: (bidder: string) => `Municipal project history (§ 16b VOB/A) · ${bidder}`,

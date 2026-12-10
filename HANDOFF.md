@@ -62,6 +62,7 @@ All merged on `main`:
 | #14 | Bidder project history (`Erfahrungsregister`, § 16b VOB/A) with outcome form; more GAEB file types accepted |
 | #15 | Animated audit workspace, drag-and-drop upload, flag filters, letter drawer |
 | #17 | Docs aligned with the build after #15 |
+| (this PR) | Review assistant chat drawer (#21): code-built answers for suggested questions, Claude for free questions with a case dossier and number/source guards |
 | #30 | Tender board start screen and bid-gap ruler combined with the review workspace; keyboard-accessible letter dialog; five-part team checklist in CHECKING.md |
 
 PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
@@ -81,6 +82,7 @@ Last verified on 2026-12-10 for #29:
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (it runs only on localhost now).
 - [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
+- [ ] Chat (#21): free questions were not yet run with a real Claude key. The review log is rebuilt from the result, not recorded during the run. Chat history is lost when the drawer's case changes or the page reloads.
 - [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
 ## 5. Never do
@@ -112,3 +114,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: PR #29 validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.
 - 2026-12-10: Removed the bid-gap ruler from the headline box; the box keeps the gap, its status and the flag count (#33).
 - 2026-12-10: Bid cards in "Angebote im Vergleich" show the company name instead of "Bieter A–D" (#34).
+- 2026-12-10: Review assistant chat (#21, `claude/chatbot-usage-plan-074af6`): `POST /api/cases/{id}/chat` with a case dossier (results, rules, rebuilt review log, project history, law), same number guard plus a required source; drawer with five suggested questions answered by code, free text only with a key; DE/EN.
