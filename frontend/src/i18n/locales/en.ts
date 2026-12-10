@@ -130,9 +130,10 @@ export const en: Messages = {
     open: (count: number) => `${count} open`,
     others: (count: number) => `More flags on other bidders (${count})`,
     kind: { dumping: "Suspiciously low", markup: "Suspiciously high" },
-    insteadOfMedian: "Middle bid (median)",
-    estimate: "Cost estimate",
-    basis: { bids: "Compared with the bids", estimate: "Compared with the cost estimate" },
+    vsMedian: (price: string) => `vs. middle bid (median ${price})`,
+    vsEstimate: (price: string) => `vs. cost estimate (${price})`,
+    offered: (price: string, unit: string) => `Bid: ${price}/${unit}`,
+    details: "Explanation and rule",
     explanationLoading: "Loading explanation …",
     explanationUnavailable: "Explanations could not be loaded.",
     ruleParts: {

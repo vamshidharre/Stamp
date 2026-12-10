@@ -127,9 +127,10 @@ export const de = {
     open: (count: number) => `${count} offen`,
     others: (count: number) => `Weitere Hinweise bei anderen Bietern (${count})`,
     kind: { dumping: "Auffällig niedrig", markup: "Auffällig hoch" },
-    insteadOfMedian: "Mittleres Angebot (Median)",
-    estimate: "Kostenschätzung",
-    basis: { bids: "Vergleich mit den Angeboten", estimate: "Vergleich mit der Kostenschätzung" },
+    vsMedian: (price: string) => `zum mittleren Angebot (Median ${price})`,
+    vsEstimate: (price: string) => `zur Kostenschätzung (${price})`,
+    offered: (price: string, unit: string) => `Angeboten: ${price}/${unit}`,
+    details: "Erklärung und Regel",
     explanationLoading: "Erklärung wird geladen …",
     explanationUnavailable: "Erklärungen konnten nicht geladen werden.",
     ruleParts: {

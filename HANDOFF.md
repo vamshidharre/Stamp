@@ -111,3 +111,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Docs rewritten for readers new to procurement (`docs/plain-language`): plain-language problem with a demo example in the README, glossary extended and linked early, repeated content (run commands, demo numbers, rules, file maps, tool lists) kept in one place and linked from the others.
 - 2026-12-10: PR #29 validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.
 - 2026-12-10: Removed the bid-gap ruler from the headline box; the box keeps the gap, its status and the flag count (#33).
+- 2026-12-10: Flag cards lead with the deviation from the median and the estimate; explanation and rule fold into "Erklärung und Regel" (#36, part of #42).
