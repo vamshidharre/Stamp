@@ -125,7 +125,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                     ) : null}
                   </div>
                   <p className="flag-numbers num">
-                    {t.flags.offered(fmt.money(flag.unit_price), flag.unit)} · {fmt.qty(flag.qty)} {flag.unit}
+                    {t.flags.offered(fmt.money(flag.unit_price), t.common.unit(flag.unit))} · {fmt.qty(flag.qty)} {t.common.unit(flag.unit)}
                   </p>
                   {explanations === null ? (
                     <p className="flag-text muted flag-loading">
