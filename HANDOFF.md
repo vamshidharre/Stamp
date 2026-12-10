@@ -117,3 +117,4 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Start screen: the "GAEB-Dateien importieren" dropdown is now a "Neues Projekt" tile next to the sample case; its button opens the upload form (#31).
 - 2026-12-10: After "Entwurf erstellen", the page scrolls to the draft and focuses it (#43).
 - 2026-12-10: Decision buttons renamed to "Ins Schreiben aufnehmen" / "Kein Problem" (EN "Add to letter" / "Not a problem"); the chosen one shows a check mark (#40).
+- 2026-12-10: In English, flag explanations show an English text block built from the computed numbers; the German original (Claude or Textbaustein) stays one click away (#41).

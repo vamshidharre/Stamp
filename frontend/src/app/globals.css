@@ -685,7 +685,10 @@ blockquote {
   font-size: 13px;
 }
 
-.flag-details > summary {
+.flag-original { margin: 2px 0 6px; color: var(--muted); }
+
+.flag-details > summary,
+.flag-original > summary {
   cursor: pointer;
   width: fit-content;
   color: var(--navy);
