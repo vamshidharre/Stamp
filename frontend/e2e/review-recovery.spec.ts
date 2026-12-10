@@ -43,6 +43,8 @@ test("a draft stays available when clipboard access fails", async ({ page }) => 
   await page.locator("#findings").getByRole("button", { name: "In Entwurf aufnehmen", exact: true }).first().click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const draft = page.locator("#letter article");
+  await expect(draft).toBeFocused();
+  await expect(draft).toBeInViewport();
   await draft.getByRole("button", { name: "Text kopieren" }).click();
 
   await expect(draft.getByRole("alert")).toHaveText("Kopieren fehlgeschlagen. Markieren und kopieren Sie den Entwurf manuell.");
