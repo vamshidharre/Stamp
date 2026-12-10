@@ -78,6 +78,7 @@
 
 .breakdown-chart-wrap {
   min-width: 0;
+  overflow: hidden;
 }
 
 .breakdown-svg {
@@ -261,7 +262,7 @@
 
 @media (max-width: 960px) {
   .breakdown-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -10,11 +10,13 @@ test("demo case loads and is captured", async ({ page }, testInfo) => {
   await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
 
-  await expect(page.getByRole("heading", { name: "Fehlende Leistungen im LV: Schadstoffe" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Preisspiegel" })).toBeVisible();
-  await expect(page.getByText("Position 02.0010:")).toBeVisible();
   const outputPath = (filename: string) => screenshotDir ? resolve(screenshotDir, filename) : testInfo.outputPath(filename);
 
   await page.screenshot({ path: outputPath("demo-loaded.png"), style: hideDevOverlay });
   await page.screenshot({ path: outputPath("demo-loaded-full.png"), fullPage: true, style: hideDevOverlay });
+
+  await page.getByRole("button", { name: "9 Hinweise prüfen" }).click();
+  await expect(page.getByRole("heading", { name: "Fehlende Leistungen im LV: Schadstoffe" })).toBeVisible();
+  await expect(page.getByText("Position 02.0010:")).toBeVisible();
 });

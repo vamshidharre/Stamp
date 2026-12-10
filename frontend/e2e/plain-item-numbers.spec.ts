@@ -13,7 +13,8 @@ test("the price table and warning call out item numbers and units in plain langu
   await expect(finding.getByText(/Position 01\.0010/).first()).toBeVisible();
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(finding.getByText(/Item 01\.0010/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Back to compare" }).click();
   await expect(table.getByRole("columnheader", { name: "Item number" })).toBeVisible();
   await expect(table.getByRole("cell", { name: "1 lump sum", exact: true }).first()).toBeVisible();
-  await expect(finding.getByText(/Item 01\.0010/).first()).toBeVisible();
 });
