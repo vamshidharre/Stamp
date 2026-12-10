@@ -60,31 +60,6 @@
 .board-import[open] > summary svg:last-child { transform: rotate(180deg); }
 .board-import .dock { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
 
-.gap-ruler { margin-top: 12px; }
-.gap-track {
-  position: relative;
-  height: 12px;
-  border-radius: 4px;
-  border: 1px solid #aa97a1;
-  background: var(--card);
-  margin-inline: 1px;
-}
-.gap-band { position: absolute; inset-block: 0; right: 0; }
-.gap-band-review { background: #f1d594; border-left: 1px solid #a47730; }
-.gap-band-high { background: #edb3b0; border-left: 1px solid #ae625d; border-radius: 0 3px 3px 0; }
-.gap-marker {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--ink);
-  transform: translateX(-50%);
-}
-.gap-labels { position: relative; min-height: 24px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.gap-labels span { position: absolute; top: 4px; white-space: nowrap; transform: translateX(-50%); }
-.gap-labels .gap-scale-end { right: 0; transform: none; }
-
 @media (max-width: 720px) {
   .board-heading { margin-top: 8px; }
   .tender-card { grid-template-columns: minmax(0, 1fr); }

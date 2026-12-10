@@ -63,7 +63,6 @@ export const en: Messages = {
     importFiles: "Import GAEB files",
     loading: "Loading bid figures …",
     unavailable: "Bid figures are currently unavailable.",
-    ruler: (gap: string, review: string, high: string) => `Bid gap ${gap}. Internal review thresholds at ${review} and ${high}.`,
   },
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,

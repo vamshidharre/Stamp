@@ -59,14 +59,13 @@ frontend/
     │   ├── layout.tsx      HTML frame, page title and fonts
     │   ├── page.tsx        the whole screen: state, loading, upload, letter button
     │   ├── globals.css     base styles (no CSS framework)
-    │   ├── board.css       tender board and bid gap ruler
+    │   ├── board.css       tender board
     │   ├── chart.css       bid breakdown chart
     │   ├── workspace.css   workspace layout and motion styles
     │   └── history.css     project history panel
     ├── components/
     │   ├── UploadDock.tsx        drag-and-drop GAEB upload
     │   ├── TenderBoard.tsx       demo entry and bid figures
-    │   ├── BidGapRuler.tsx       bid gap against internal thresholds
     │   ├── Summary.tsx           alert box and the bid cards
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
@@ -91,8 +90,8 @@ frontend/
 From top to bottom:
 
 1. **Tender board.** The sample card previews the bid figures. Use **Beispielfall öffnen** to review it, or open **GAEB-Dateien importieren** to choose a tender, at least two bids and an optional estimate. In a loaded case, use **Dateien wechseln** to review different files. The board keeps a way back to the current review.
-2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the status for that gap. The ruler marks the 10 % and 20 % internal review thresholds.
-3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
+2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the status for that gap.
+3. **Bid cards** (`Summary.tsx`). One per bidder, labelled with the company name and sorted by total, with the deviation from the middle bid and, if there is an estimate, from the cost estimate. A badge marks totals more than 20 % below or above the estimate. The selected bidder is outlined.
 4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Activating a coloured cell moves keyboard focus to the matching finding.
 5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
 6. **Flag cards** (`FlagList.tsx`). Flags for the selected bidder are shown first. Flags for other bidders are in the expandable list below. When a bidder has both too-low and too-high prices, each card's explanation names the opposite items as a possible cost shift. Each card shows the price, the middle bid (median) and the cost estimate with their deviations, which comparison fired, an explanation, and the rule. **In Entwurf aufnehmen** includes the finding in the draft for that bidder. **Hinweis verwerfen** leaves the finding visible with muted text.

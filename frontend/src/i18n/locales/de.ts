@@ -60,7 +60,6 @@ export const de = {
     importFiles: "GAEB-Dateien importieren",
     loading: "Kennzahlen werden geladen …",
     unavailable: "Kennzahlen derzeit nicht verfügbar.",
-    ruler: (gap: string, review: string, high: string) => `Angebotsabstand ${gap}. Interne Prüfschwellen bei ${review} und ${high}.`,
   },
   common: {
     bidder: (letter: string) => `Bieter ${letter}`,
