@@ -91,7 +91,7 @@ export const de = {
       "Balkenhöhe = Gesamtpreis. Gestapelte Segmente zeigen die Kostenverteilung je OZ-Gruppe; ?-Marker kennzeichnen auffällige Positionen.",
     estimateLine: "Kostenschätzung",
     medianLine: "Mittleres Angebot (Median)",
-    meanLabel: "Mittelwert",
+    meanLabel: "Durchschnittliches Angebot",
     otherGroup: "Sonstige",
     groupLabel: (prefix: string) => `OZ ${prefix}.*`,
     positions: (count: number) => `${count} Pos.`,

@@ -21,49 +21,6 @@
   margin: 0;
 }
 
-.breakdown-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.ref-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  font-variant-numeric: tabular-nums;
-}
-
-.ref-pill-estimate {
-  border-color: var(--navy);
-  color: var(--navy);
-}
-
-.ref-pill-median {
-  border-color: #0f766e;
-  color: #0f766e;
-}
-
-.ref-swatch {
-  width: 14px;
-  height: 2px;
-  display: inline-block;
-}
-
-.ref-swatch-estimate {
-  background: var(--navy);
-}
-
-.ref-swatch-median {
-  border-top: 2px dashed #0f766e;
-  height: 0;
-}
-
 .breakdown-groups {
   display: flex;
   flex-wrap: wrap;
@@ -176,7 +133,6 @@
 .chart-ref-label {
   font-size: 11px;
   font-weight: 600;
-  fill: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
