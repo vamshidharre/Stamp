@@ -9,9 +9,10 @@ Built on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpar
 ## Demo in 2 minutes
 
 1. Click **Demo laden**. The lowest bid (Bieter D) is 23.0 % below the next one. The alert turns red.
-2. The Preisspiegel shows red cells (1-cent and 1-euro prices) and orange cells (disposal and day-work items at about three times the median).
-3. On the right, Claude has read the tender: "Floor-Flex" tiles and "Faserzement" in a 1972 school point to asbestos, but the tender has no TRGS 519 item. Each finding quotes the tender line.
-4. Confirm the flags, click **Entwurf erstellen**, and the draft letter appears with its legal sources.
+2. Bieter D is also 24,9 % below the town's own cost estimate, and Bieter C 24,9 % above it: an outside reference, not just the bids compared with each other.
+3. The Preisspiegel shows red cells (1-cent and 1-euro prices) and orange cells (disposal and day-work items at about three times the usual price). The cost-shift box links them: 30.489,69 € missing on site setup, 211.390,80 € extra on items whose quantities tend to grow.
+4. On the right, Claude has read the tender: "Floor-Flex" tiles and "Faserzement" in a 1972 school point to asbestos, but the tender has no TRGS 519 item. Each finding quotes the tender line.
+5. Confirm the flags, click **Entwurf erstellen**, and the draft letter appears with its legal sources. It names only Bieter D's own prices (bids are secret, § 14 Abs. 8 VOB/A) and asks whether the missing costs sit in other items.
 
 All data is synthetic, and all bidders are fictional.
 

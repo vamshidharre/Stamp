@@ -34,8 +34,26 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
               </span>
             </header>
             <p className="flag-numbers num">
-              {fmt.eur(flag.unit_price)} €/{flag.unit} {t.flags.insteadOfMedian} {fmt.eur(flag.median_unit_price)} € (
-              {fmt.pct(flag.deviation_pct)} %) · {fmt.qty(flag.qty)} {flag.unit}
+              {fmt.eur(flag.unit_price)} €/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
+            </p>
+            <ul className="flag-refs">
+              {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
+                <li>
+                  {t.flags.insteadOfMedian}: {fmt.eur(flag.median_unit_price)} € ({fmt.pct(flag.deviation_pct)} %)
+                </li>
+              ) : null}
+              {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
+                <li>
+                  {t.flags.estimate}: {fmt.eur(flag.estimate_unit_price)} € ({fmt.pct(flag.estimate_deviation_pct)} %)
+                </li>
+              ) : null}
+            </ul>
+            <p className="flag-basis small">
+              {flag.basis.map((basis) => (
+                <span key={basis} className="chip">
+                  {t.flags.basis[basis]}
+                </span>
+              ))}
             </p>
             <p className="flag-text" lang="de">
               {explanation ? explanation.text : <span className="muted">{t.flags.explanationLoading}</span>}

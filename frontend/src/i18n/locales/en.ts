@@ -15,6 +15,7 @@ export const en: Messages = {
     orCheckFiles: "or check GAEB files:",
     tenderFile: "Tender (.X83)",
     bidFiles: "Bids (.X84)",
+    estimateFile: "Cost estimate (.X84, optional)",
     check: "Check",
     demoNotice: "Synthetic demo data. All bidders are fictional.",
     sourceLanguageNotice:
@@ -32,10 +33,14 @@ export const en: Messages = {
     },
     lowestBefore: (bidder: string) => `${bidder} is `,
     lowestAfter: " below the second-lowest bid",
-    belowMedian: (gap: string) => `${gap} % below the median`,
+    belowMedian: (gap: string) => `${gap} % below the middle bid (median)`,
+    estimate: (total: string) => `Contracting authority's cost estimate: €${total}`,
     flaggedPrices: (count: number) => `${count} suspicious unit prices`,
     thresholds: "Review thresholds 10 % / 20 % (internal review rule, not a legal limit)",
-    toMedian: "vs. median",
+    toMedian: "vs. middle bid",
+    toEstimate: "vs. estimate",
+    estimateCheck: { too_low: "far below estimate", too_high: "far above estimate" },
+    estimateRule: "Total more than 20 % away from the cost estimate (internal review rule)",
   },
   prices: {
     title: "Price comparison",
@@ -45,6 +50,7 @@ export const en: Messages = {
     item: "Item",
     service: "Description",
     quantity: "Quantity",
+    estimate: "Estimate",
   },
   risks: {
     title: "Hazardous-material risk in tender",
@@ -59,7 +65,9 @@ export const en: Messages = {
     open: (count: number) => `${count} open`,
     others: (count: number) => `More flags on other bidders (${count})`,
     kind: { dumping: "Suspiciously low", markup: "Suspiciously high" },
-    insteadOfMedian: "vs. median",
+    insteadOfMedian: "middle bid (median)",
+    estimate: "Cost estimate",
+    basis: { bids: "compared with the bids", estimate: "compared with the cost estimate" },
     explanationLoading: "Loading explanation …",
     rule: (rule: string) => `Rule: ${rule}`,
     explanationByClaude: "Explanation: Claude",
@@ -67,8 +75,17 @@ export const en: Messages = {
     confirm: "Confirmed",
     dismiss: "False alarm",
   },
+  shift: {
+    title: "Possible cost shift (unbalanced bid)",
+    low: (items: string, amount: string) => `Too low: items ${items}, together €${amount} below the reference price.`,
+    high: (items: string, amount: string) => `Too high: items ${items}, together €${amount} above the reference price.`,
+    question:
+      "The costs of the low items may sit in the high ones. This is a question, not a finding: the letter asks the bidder which items and how much.",
+  },
   letter: {
     title: "Request for explanation",
+    confidential:
+      "The letter names only this bidder's own prices: no median, no other bids, no cost estimate (§ 14 (8) VOB/A, bids must be kept secret).",
     onlyConfirmed: (count: number) => `Only confirmed flags go into the letter (${count} confirmed).`,
     legalBasis: (includesLowPrice: boolean) =>
       `Legal basis: ${includesLowPrice ? "§ 15 (1) No. 1 and § 16d (1) No. 2 VOB/A" : "§ 15 (1) No. 1 VOB/A"}.`,

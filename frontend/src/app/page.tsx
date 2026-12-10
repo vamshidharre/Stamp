@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
 import { LetterView } from "@/components/LetterView";
 import { PriceTable } from "@/components/PriceTable";
@@ -27,6 +28,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
+  const [estimateFile, setEstimateFile] = useState<File | null>(null);
 
   useEffect(() => {
     api.health().then(setHealth, () => setHealth(null));
@@ -74,6 +76,7 @@ export default function Home() {
 
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const lowestFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === lowestId) ?? [];
+  const lowestShift = view?.analysis.cost_shifts.find((shift) => shift.bidder_id === lowestId);
   const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== lowestId) ?? [];
   const confirmedFlags = lowestFlags.filter((flag) => decisions[flag.flag_id] === "confirmed");
   const confirmed = confirmedFlags.map((flag) => flag.flag_id);
@@ -132,11 +135,15 @@ export default function Home() {
             onChange={(e) => setBidFiles(Array.from(e.target.files ?? []))}
           />
         </label>
+        <label className="file">
+          {t.start.estimateFile}
+          <input type="file" accept=".x84,.X84" onChange={(e) => setEstimateFile(e.target.files?.[0] ?? null)} />
+        </label>
         <button
           type="button"
           className="btn"
           disabled={busy || tenderFile === null || bidFiles.length < 2}
-          onClick={() => tenderFile && open(() => api.upload(tenderFile, bidFiles))}
+          onClick={() => tenderFile && open(() => api.upload(tenderFile, bidFiles, estimateFile))}
         >
           {t.start.check}
         </button>
@@ -171,6 +178,7 @@ export default function Home() {
               {t.flags.title(t.common.bidder(bidderLetter(lowestId)))}
               <span className="count">{t.flags.open(open_count)}</span>
             </h2>
+            {lowestShift ? <CostShiftPanel shift={lowestShift} /> : null}
             <FlagList
               flags={lowestFlags}
               explanations={explanations}
@@ -197,6 +205,7 @@ export default function Home() {
             <p className="muted">
               {t.letter.onlyConfirmed(confirmed.length)} {t.letter.legalBasis(includesLowPrice)}
             </p>
+            <p className="muted small">{t.letter.confidential}</p>
             <button
               type="button"
               className="btn btn-primary"

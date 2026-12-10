@@ -19,6 +19,11 @@ export function Summary({ analysis }: { analysis: Analysis }) {
           {t.summary.belowMedian(fmt.pct(analysis.gap_lowest_to_median_pct))} · {t.summary.flaggedPrices(lowestFlags)}{" "}
           · {t.summary.thresholds}
         </p>
+        {analysis.estimate_total ? (
+          <p className="alert-sub">
+            {t.summary.estimate(fmt.eur(analysis.estimate_total))} · {t.summary.estimateRule}
+          </p>
+        ) : null}
       </div>
       <ol className="bids">
         {analysis.bids.map((bid) => (
@@ -29,7 +34,19 @@ export function Summary({ analysis }: { analysis: Analysis }) {
             <span className="bid-dev num">
               {bid.deviation_from_median_pct.startsWith("-") ? "" : "+"}
               {fmt.pct(bid.deviation_from_median_pct)} % {t.summary.toMedian}
+              {bid.deviation_from_estimate_pct !== null ? (
+                <>
+                  {" · "}
+                  {bid.deviation_from_estimate_pct.startsWith("-") ? "" : "+"}
+                  {fmt.pct(bid.deviation_from_estimate_pct)} % {t.summary.toEstimate}
+                </>
+              ) : null}
             </span>
+            {bid.estimate_check ? (
+              <span className={`bid-check bid-check-${bid.estimate_check}`}>
+                {t.summary.estimateCheck[bid.estimate_check]}
+              </span>
+            ) : null}
           </li>
         ))}
       </ol>

@@ -13,6 +13,7 @@ export const de = {
     orCheckFiles: "oder GAEB-Dateien prüfen:",
     tenderFile: "LV (.X83)",
     bidFiles: "Angebote (.X84)",
+    estimateFile: "Kostenschätzung (.X84, optional)",
     check: "Prüfen",
     demoNotice: "Synthetische Demodaten. Alle Bieter sind fiktiv.",
     sourceLanguageNotice: "",
@@ -29,10 +30,14 @@ export const de = {
     },
     lowestBefore: (bidder: string) => `${bidder} liegt `,
     lowestAfter: " unter dem zweitgünstigsten Angebot",
-    belowMedian: (gap: string) => `${gap} % unter dem Median`,
+    belowMedian: (gap: string) => `${gap} % unter dem mittleren Angebot (Median)`,
+    estimate: (total: string) => `Kostenschätzung der Vergabestelle: ${total} €`,
     flaggedPrices: (count: number) => `${count} auffällige Einheitspreise`,
     thresholds: "Prüfschwellen 10 % / 20 % (interne Prüfregel, keine gesetzliche Grenze)",
-    toMedian: "zum Median",
+    toMedian: "zum mittleren Angebot",
+    toEstimate: "zur Kostenschätzung",
+    estimateCheck: { too_low: "deutlich unter Schätzung", too_high: "deutlich über Schätzung" },
+    estimateRule: "Gesamtpreis mehr als 20 % von der Kostenschätzung entfernt (interne Prüfregel)",
   },
   prices: {
     title: "Preisspiegel",
@@ -42,6 +47,7 @@ export const de = {
     item: "OZ",
     service: "Leistung",
     quantity: "Menge",
+    estimate: "Schätzung",
   },
   risks: {
     title: "Schadstoffrisiko im LV",
@@ -56,7 +62,9 @@ export const de = {
     open: (count: number) => `${count} offen`,
     others: (count: number) => `Weitere Hinweise bei anderen Bietern (${count})`,
     kind: { dumping: "Auffällig niedrig", markup: "Auffällig hoch" },
-    insteadOfMedian: "statt Median",
+    insteadOfMedian: "mittleres Angebot (Median)",
+    estimate: "Kostenschätzung",
+    basis: { bids: "Vergleich mit den Angeboten", estimate: "Vergleich mit der Kostenschätzung" },
     explanationLoading: "Erklärung wird geladen …",
     rule: (rule: string) => `Regel: ${rule}`,
     explanationByClaude: "Erklärung: Claude",
@@ -64,8 +72,17 @@ export const de = {
     confirm: "Bestätigt",
     dismiss: "Fehlalarm",
   },
+  shift: {
+    title: "Mögliche Kostenverschiebung (Mischkalkulation)",
+    low: (items: string, amount: string) => `Zu niedrig: OZ ${items}, zusammen ${amount} € unter dem Vergleichspreis.`,
+    high: (items: string, amount: string) => `Zu hoch: OZ ${items}, zusammen ${amount} € über dem Vergleichspreis.`,
+    question:
+      "Die Kosten der niedrigen Positionen können in den hohen stecken. Das ist kein Befund, sondern eine Frage: Das Schreiben fragt den Bieter, in welchen Positionen und mit welchen Beträgen.",
+  },
   letter: {
     title: "Aufklärungsschreiben",
+    confidential:
+      "Das Schreiben nennt nur die Preise dieses Bieters: keinen Median, keine anderen Angebote, keine Kostenschätzung (§ 14 Abs. 8 VOB/A, Angebote sind geheim zu halten).",
     onlyConfirmed: (count: number) => `Nur bestätigte Hinweise gehen in das Schreiben (${count} bestätigt).`,
     legalBasis: (includesLowPrice: boolean) =>
       `Rechtsgrundlage: ${includesLowPrice ? "§ 15 Abs. 1 Nr. 1 und § 16d Abs. 1 Nr. 2 VOB/A" : "§ 15 Abs. 1 Nr. 1 VOB/A"}.`,

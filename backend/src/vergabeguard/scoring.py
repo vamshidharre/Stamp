@@ -123,8 +123,8 @@ def _kind(price: Decimal, reference: Decimal | None) -> FlagKind | None:
 
 
 RULES = {
-    (FlagKind.DUMPING, Basis.BIDS): "unter 25 % des Medians aller Bieter oder höchstens 1,00 EUR",
-    (FlagKind.DUMPING, Basis.ESTIMATE): "unter 25 % der Kostenschätzung oder höchstens 1,00 EUR",
+    (FlagKind.DUMPING, Basis.BIDS): "unter 25 % des Medians aller Bieter",
+    (FlagKind.DUMPING, Basis.ESTIMATE): "unter 25 % der Kostenschätzung",
     (FlagKind.MARKUP, Basis.BIDS): "über 200 % des Medians aller Bieter",
     (FlagKind.MARKUP, Basis.ESTIMATE): "über 200 % der Kostenschätzung",
 }
@@ -155,7 +155,9 @@ def _item_flag(item: TenderItem, bid: Bid, median_price: Decimal | None, estimat
         estimate_deviation_pct=None if not estimate_price else _pct(price - estimate_price, estimate_price),
         basis=basis,
         gap_amount=(abs(price - reference) * item.qty).quantize(CENT, rounding=ROUND_HALF_UP),
-        rule="Einheitspreis " + "; ".join(RULES[(kind, b)] for b in basis),
+        rule="Einheitspreis "
+        + " und ".join(RULES[(kind, b)] for b in basis)
+        + (" oder höchstens 1,00 EUR" if kind is FlagKind.DUMPING else ""),
     )
 
 
