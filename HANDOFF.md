@@ -99,3 +99,5 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: UI translated DE/EN with a typed dictionary per language and a language switch (branch `feat/i18n-de-en`).
 - 2026-12-10: Stricter checks on Claude's answers (Part D): risk texts number-checked, number words rejected, each explanation checked against its own flag; keyword rule finds Mineralfaser so both modes show the same 3 risks.
 - 2026-12-10: Added stacked bid breakdown bar chart with estimate/median lines and `?` flag markers, interactive bidder/category selection, and fixed summary card text overflow (`feat/bid-breakdown-chart`).
+- 2026-12-10: AGENTS.md rule: every UI change ships German and English in the same commit.
+- 2026-12-10: EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % placed per language, signed deviations on flag cards, EN note now covers hazardous-material findings. Bid chart uses the shared formatters and says "middle bid (median)" like the rest of the UI.

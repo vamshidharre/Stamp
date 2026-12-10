@@ -10,8 +10,18 @@ import { LetterView } from "@/components/LetterView";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
+import { errorText } from "@/i18n/errorText";
 import { useI18n } from "@/i18n/I18nProvider";
-import { api, type CaseView, type Explanation, type Health, type Letter, type Risk } from "@/lib/api";
+import {
+  api,
+  type ApiError,
+  type CaseView,
+  type Explanation,
+  type Health,
+  type Letter,
+  type Risk,
+  toApiError,
+} from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 export default function Home() {
@@ -28,7 +38,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
   const currentCase = useRef<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [tenderFile, setTenderFile] = useState<File | null>(null);
   const [bidFiles, setBidFiles] = useState<File[]>([]);
   const [estimateFile, setEstimateFile] = useState<File | null>(null);
@@ -60,11 +70,11 @@ export default function Home() {
         (value: T) => {
           if (currentCase.current === caseId) apply(value);
         };
-      const showError = forThisCase((e: Error) => setError(e.message));
+      const showError = forThisCase((e: unknown) => setError(toApiError(e)));
       api.risks(caseId).then(forThisCase(setRisks), showError);
       api.explanations(caseId).then(forThisCase(setExplanations), showError);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(toApiError(e));
     } finally {
       setBusy(false);
     }
@@ -113,7 +123,7 @@ export default function Home() {
     try {
       setLetter(await api.letter(view.case_id, inspectedId, confirmed));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(toApiError(e));
     } finally {
       setBusy(false);
       setWriting(false);
@@ -171,7 +181,7 @@ export default function Home() {
         </button>
       </section>
 
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error">{errorText(error, t)}</p> : null}
 
       {view ? (
         <>

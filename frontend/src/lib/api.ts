@@ -1,6 +1,6 @@
 type AlertLevel = "green" | "amber" | "red";
-type FlagKind = "dumping" | "markup";
-type Basis = "bids" | "estimate";
+export type FlagKind = "dumping" | "markup";
+export type Basis = "bids" | "estimate";
 type TotalCheck = "too_low" | "too_high";
 
 interface BidSummary {
@@ -29,7 +29,6 @@ export interface Flag {
   estimate_deviation_pct: string | null;
   basis: Basis[];
   gap_amount: string;
-  rule: string;
 }
 
 export interface CostShift {
@@ -107,11 +106,46 @@ export interface Health {
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+export class ApiError extends Error {
+  readonly code: string;
+  readonly params: Record<string, string>;
+
+  constructor(code: string, message: string, params: Record<string, string> = {}) {
+    super(message);
+    this.code = code;
+    this.params = params;
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+const stringParams = (value: unknown): Record<string, string> =>
+  isRecord(value)
+    ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+    : {};
+
+const errorFrom = (body: unknown, statusText: string): ApiError => {
+  const detail = isRecord(body) ? body.detail : undefined;
+  if (isRecord(detail) && typeof detail.code === "string") {
+    const message = typeof detail.message === "string" ? detail.message : statusText;
+    return new ApiError(detail.code, message, stringParams(detail.params));
+  }
+  return new ApiError("invalid_request", typeof detail === "string" ? detail : statusText);
+};
+
+export const toApiError = (error: unknown): ApiError =>
+  error instanceof ApiError ? error : new ApiError("unknown", error instanceof Error ? error.message : String(error));
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, init);
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, init);
+  } catch (error) {
+    throw new ApiError("network", error instanceof Error ? error.message : String(error));
+  }
   if (!response.ok) {
-    const detail = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(String(detail.detail ?? response.statusText));
+    const body: unknown = await response.json().catch(() => null);
+    throw errorFrom(body, response.statusText);
   }
   return (await response.json()) as T;
 }

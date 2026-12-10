@@ -17,7 +17,7 @@ export function RiskList({ risks }: { risks: Risk[] | null }) {
             {risk.missing}
           </p>
           <p className="muted small">
-            {t.risks.source(risk.source.ref)} · {risk.by_claude ? t.risks.byClaude : t.risks.byKeyword}
+            {t.risks.source(risk.oz)} · {risk.by_claude ? t.risks.byClaude : t.risks.byKeyword}
           </p>
         </li>
       ))}
