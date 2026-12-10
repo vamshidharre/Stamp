@@ -135,3 +135,4 @@ The price table, findings and upload errors show plain item-number labels. Units
 - 2026-12-10: "Change files" panel in the case view closes on a click outside it and on Escape (focus returns to the button), not only on its own button (#51).
 - 2026-12-10: Unit abbreviations shown in plain words on screen (psch → pauschal / lump sum, St → Stück / pcs, h → Std. / hrs, m2/m3 → m²/m³); the letter keeps the tender units (part of #45).
 - 2026-12-10: In English, flag explanations show an English text block built from the computed numbers; the German original (Claude or Textbaustein) stays one click away (#41).
+- 2026-12-10: Hazardous-material findings moved out of the side column into their own full-width section "Fehlende Leistungen im LV" above the Preisspiegel, with a nav link (#44).

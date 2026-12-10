@@ -274,6 +274,7 @@ export default function Home() {
                   <ArrowLeft size={16} aria-hidden="true" />
                   {t.board.back}
                 </button>
+                <a href="#risks">{t.risks.nav}</a>
                 <a href="#prices">{t.prices.title}</a>
                 <a href="#findings">{t.workspace.findings}</a>
                 <a href="#letter">{t.letter.title}</a>
@@ -296,6 +297,15 @@ export default function Home() {
               headingRef={caseHeading}
             />
 
+            <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
+              <div className="panel-header">
+                <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
+                {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
+              </div>
+              {Array.isArray(risks) && risks.length > 0 ? <p className="muted small risk-intro">{t.risks.intro}</p> : null}
+              <RiskList risks={risks} />
+            </section>
+
             <div className="comparison-grid">
               <section id="prices" className="panel" aria-labelledby="prices-title">
                 <div className="panel-header">
@@ -316,13 +326,6 @@ export default function Home() {
                   onSelect={select}
                   onClearFilter={() => setCategoryFilter(null)}
                 />
-              </section>
-              <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
-                <div className="panel-header">
-                  <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
-                  {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
-                </div>
-                <RiskList risks={risks} />
               </section>
             </div>
 

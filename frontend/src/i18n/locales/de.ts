@@ -146,7 +146,9 @@ export const de = {
     estimate: "Schätzung",
   },
   risks: {
-    title: "Schadstoffrisiko im LV",
+    title: "Fehlende Leistungen im LV: Schadstoffe",
+    nav: "Fehlende Leistungen",
+    intro: "Für diese Materialien fehlt eine passende Position im Leistungsverzeichnis. Daraus können zusätzliche Arbeiten und Kosten entstehen.",
     loading: "Leistungsverzeichnis wird geprüft …",
     unavailable: "Schadstoffprüfung konnte nicht geladen werden.",
     none: "Keine Schadstoffhinweise ohne passende LV-Position gefunden.",
