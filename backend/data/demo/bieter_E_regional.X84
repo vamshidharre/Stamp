@@ -54,8 +54,8 @@
               </Item>
               <Item ID="I3" RNoPart="01.0030">
                 <Qty>120</Qty>
-                <UP>30.04</UP>
-                <IT>3604.80</IT>
+                <UP>6.01</UP>
+                <IT>721.20</IT>
               </Item>
               <Item ID="I4" RNoPart="01.0040">
                 <Qty>1</Qty>
@@ -70,7 +70,7 @@
             </Itemlist>
           </BoQBody>
           <Totals>
-            <Total>33268.15</Total>
+            <Total>30384.55</Total>
           </Totals>
         </BoQCtgy>
         <BoQCtgy ID="C2" RNoPart="02">
