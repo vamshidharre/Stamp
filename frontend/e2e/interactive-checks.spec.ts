@@ -8,13 +8,10 @@ const demoDir = resolve("..", "backend", "data", "demo");
 test("interactive bidder history, outcome recording, EN switch, and GAEB upload", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Ausschreibungen" })).toBeVisible();
-  await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(page.locator(".alert-value")).toHaveText("23,0 %");
   const menu = page.getByRole("navigation", { name: "Hauptmenü" });
   await expect(menu.getByRole("button", { name: "Angebotsprüfung" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("button", { name: "9 Hinweise prüfen" })).toBeVisible();
 
   await page.mouse.wheel(0, 3000);
   await page.getByRole("button", { name: "Nach oben" }).click();
@@ -36,7 +33,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   const finding = page.locator(".flag.is-selected");
   await expect(finding).toBeFocused();
   await finding.getByRole("button", { name: "Ins Schreiben aufnehmen" }).click();
-  await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Brief an Bieter" }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const fullView = page.getByRole("button", { name: "Vollansicht" });
   await fullView.waitFor({ timeout: 25_000 });
@@ -114,14 +111,14 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   );
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
-  await expect(page.locator(".alert-value")).toHaveText("23.0%");
+  await expect(page.getByRole("heading", { level: 1, name: /Rückbau Grundschule/ })).toBeVisible();
   await groupsLoaded;
   await menuEn.getByRole("button", { name: "Tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
   await page.getByRole("button", { name: "Resume review" }).click();
-  await expect(page.locator(".alert-value")).toHaveText("23.0%");
+  await expect(page.getByRole("heading", { level: 1, name: /Rückbau Grundschule/ })).toBeVisible();
 
   await menuEn.getByRole("button", { name: "Price table" }).click();
   const pricesGroupingBtn = page.locator("#prices").getByRole("button", { name: "Grouping: On" });

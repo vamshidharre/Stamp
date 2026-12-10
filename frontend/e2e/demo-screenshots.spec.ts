@@ -7,7 +7,6 @@ const hideDevOverlay = "nextjs-portal { display: none !important; }";
 
 test("demo case loads and is captured", async ({ page }, testInfo) => {
   await page.goto("/");
-  await expect(page.getByText("Prüfschwelle überschritten")).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
 
   await expect(page.getByRole("heading", { name: "Bieterübersicht (Miniliste)" })).toBeVisible();

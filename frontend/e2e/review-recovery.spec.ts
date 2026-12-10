@@ -10,7 +10,7 @@ test("failed case evidence is shown in context in both languages", async ({ page
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
   await expect(page.locator("#risks").getByRole("alert")).toHaveText("Schadstoffprüfung konnte nicht geladen werden.");
 
-  await page.getByRole("button", { name: "9 Hinweise prüfen" }).click();
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Issue-Tracker" }).click();
   await expect(page.locator("#findings").getByRole("alert")).toHaveText("Erklärungen konnten nicht geladen werden.");
   await expect(page.getByText("Erklärung wird geladen …").first()).toHaveCount(0);
 
@@ -45,9 +45,9 @@ test("a draft stays available when clipboard access fails", async ({ page }) => 
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: /Claude (ohne|aktiv)/ })).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
-  await page.getByRole("button", { name: "9 Hinweise prüfen" }).click();
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Issue-Tracker" }).click();
   await page.locator("#findings").getByRole("button", { name: "Ins Schreiben aufnehmen", exact: true }).first().click();
-  await page.getByRole("button", { name: "Zum Schreiben (1)", exact: true }).click();
+  await page.getByRole("navigation", { name: "Hauptmenü" }).getByRole("button", { name: "Brief an Bieter" }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const draft = page.locator("#letter > article");
   await expect(draft).toBeFocused({ timeout: 25_000 });

@@ -62,9 +62,6 @@ export function TenderBoard({ preview, previewPending, busy, opening, openCase, 
               {opening ? t.start.scanning : openCase?.case_id === "demo" ? t.board.resume : t.board.open}
               {!opening ? <ArrowRight size={17} aria-hidden="true" /> : null}
             </button>
-            {preview ? (
-              <span className={`tender-status alert-${preview.alert}`}>{t.summary.headline[preview.alert]}</span>
-            ) : null}
           </div>
         </div>
       </article>
