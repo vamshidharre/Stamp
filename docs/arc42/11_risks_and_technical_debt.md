@@ -35,6 +35,6 @@ Suggestion for discussion: A and C now, check B before any pilot. Once chosen, r
 |---|---|
 | D1 | Cases and recorded project outcomes in memory only; lost on restart, max 50 cases. A pilot needs persistent history storage (open: where and how) |
 | D2 | No golden dataset for Claude outputs in CI, as `docs/AGENTS.md` asks once the product calls an LLM |
-| D3 | Frontend e2e covers only the demo load |
+| D3 | Resolved: frontend e2e now has seven tests over the main flows (was: demo load only) |
 | D4 | No CI pipeline; checks run by hand |
 | D5 | PRD items not built: benchmark band, project metadata, claim exposure, PDF or DOCX export |

@@ -69,7 +69,7 @@ frontend/
     │   ├── TenderBoard.tsx       demo entry and bid figures
     │   ├── NewProjectTile.tsx    disclosure for importing a tender
     │   ├── Summary.tsx           alert box with next-step CTA and the bid cards
-    │   ├── CaseStepper.tsx       three-step workflow switcher (Compare, Check warnings, Send letter)
+    │   ├── CaseStepper.tsx       four-page switcher (Bieterübersicht, Preisspiegel, Issue-Tracker, Brief an Bieter)
     │   ├── PriceTable.tsx        Preisspiegel with red and orange cells
     │   ├── BidBreakdownChart.tsx stacked bid chart with estimate and median lines
     │   ├── FlagList.tsx          finding cards with include and dismiss actions and status filters
@@ -78,7 +78,8 @@ frontend/
     │   ├── GoToTop.tsx           floating Go to top button after scrolling
     │   ├── HistoryView.tsx       project history: review questions, finished projects, credit-standing notes
     │   ├── HistoryForm.tsx       form to record a finished project
-    │   ├── ChatPanel.tsx         "Fragen an den Prüfassistenten": suggested and free questions
+    │   ├── FloatingAssistant.tsx stamp button (Amtsstempel) and popover for the review assistant
+    │   ├── ChatPanel.tsx         Prüfassistent: suggested and free questions
     │   ├── ChangeFilesMenu.tsx   "Dateien wechseln" panel inside a case
     │   ├── LanguageSwitcher.tsx  DE/EN switch
     │   └── LetterView.tsx        draft letter, reading dialog, copy button, sources
@@ -109,7 +110,7 @@ The sample image illustrates the building type. [Public-domain image and credit 
 
 Each explanation, risk and letter says whether Claude wrote it ("Claude") or a fixed text block was used ("Textbaustein" or "Stichwortregel").
 
-Decisions (confirmed or false alarm) live only in the browser. Changing a decision removes a letter already shown, so the letter always matches the current decisions. Reloading the page or loading another case clears them. The frontend never sends anything outside the app; the letter is copied by hand after a person has read it.
+Decisions (added to the letter, or "Kein Problem" with a reason) live only in the browser. Changing a decision removes a letter already shown, so the letter always matches the current decisions. Reloading the page or loading another case clears them. The frontend never sends anything outside the app; the letter is copied by hand after a person has read it.
 
 ## How it talks to the backend
 

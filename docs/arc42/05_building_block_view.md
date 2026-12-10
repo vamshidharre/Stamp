@@ -49,10 +49,10 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css`, `SideNav`, `GoToTop` | Side menu with three screens (tenders, bid review, project history), loading, letter button, Go to top; plain CSS |
 | Intake | `TenderBoard`, `NewProjectTile`, `UploadDock`, `ChangeFilesMenu` | Sample case tile, `New project` tile, drag-and-drop GAEB upload, and the change-files panel inside a case |
-| Overview | `Summary`, `CaseStepper` | Alert with the bid gap, next-action button and ranked bid cards; three-step bar (compare, check warnings, send letter) |
+| Overview | `Summary`, `CaseStepper` | Alert with the bid gap and next-action button; *Bieterübersicht* with the ranked bidder list, the estimate as a reference line, and the selected bidder's details and hazardous-material risks; four-page bar (*Bieterübersicht*, *Preisspiegel*, *Issue-Tracker*, *Brief an Bieter*) |
 | Prices | `PriceTable`, `BidBreakdownChart` | Synced trade-grouped/flat Preisspiegel with subtotals, grouping feedback form, and stacked bid chart with estimate and median lines |
-| Review | `FlagList`, `RiskList`, `HistoryView`, `HistoryForm` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history as review questions (earlier projects, on time, delays, credit standing, cost) and outcome form |
-| Letter | `LetterView` | Draft letter, reading dialog, copy button, sources |
-| Chat | `ChatPanel` | "Fragen an den Prüfassistenten": suggested and free questions about the case |
+| Review | `FlagList`, `RiskList`, `HistoryView`, `HistoryForm` | Flag cards with "add to letter", "no problem" (with a required reason) and status filter; hazardous-material risks with quotes; project history as review questions (earlier projects, on time, delays, credit standing, cost) and outcome form |
+| Letter | `LetterView` | Editable draft letter for any bidder (free text when nothing is confirmed), reading dialog, copy button, sources |
+| Chat | `FloatingAssistant`, `ChatPanel` | *Prüfassistent*: a floating stamp button (*Amtsstempel*) on every page opens suggested and free questions about the case |
 | Language | `i18n/`, `LanguageSwitcher` | DE/EN dictionaries (`de.ts` is the source, `en.ts` typed from it), error-code texts, switch |
 | Shared | `lib/api.ts`, `lib/format.ts` | Backend calls and response types; number and money formatting per language |
