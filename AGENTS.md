@@ -2,6 +2,8 @@
 
 Instructions for AI agents working in this repository.
 
+Before any work, read [HANDOFF.md](HANDOFF.md): project state, decisions already made, and open items. When you finish a change, update its "Current state", "Open items" and "Change log" in the same pull request.
+
 ## Git workflow
 
 - Always create a new branch for changes. Never commit directly to `main`.
