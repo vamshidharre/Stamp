@@ -111,7 +111,7 @@ With a key, wait about one minute after starting the backend. It prepares the de
 |---|---|---|
 | 1 | Look at the top right | "Claude aktiv (claude-opus-5-5)" |
 | 2 | Click **Beispielfall öffnen** (open sample case) on the start screen | Project "Rückbau Grundschule Musterstadt (Baujahr 1972), Los 1 Abbruch" and the note "Synthetische Demodaten. Alle Bieter sind fiktiv." |
-| 3 | Read the bid-gap panel | Bieter D (bidder D) is 23,0 % below the second-cheapest bid, past both marks (10 % and 20 %) on the ruler. A red review label marks the result. |
+| 3 | Read the bid-gap panel | Bieter D (bidder D) is 23,0 % below the second-cheapest bid, past both internal review thresholds (10 % and 20 %). A red review label marks the result. |
 | 4 | Read the four bid cards | Each card is labelled with the company name, not "Bieter A–D": Schnellabriss Muster GmbH (fiktiv) (D) 456.546,40 €, Muster-Abbruch Solide GmbH (fiktiv) (A) 592.978,11 €, Mittelstand Rückbau Muster KG (fiktiv) (B) 648.558,74 €, Premium Demontage Muster AG (fiktiv) (C) 759.268,72 €. Above the bid cards: "Kostenschätzung 607.947,00 €" (the town's own cost estimate). D says "-24,9 % zur Kostenschätzung" and "deutlich unter Schätzung"; C "+24,9 %" and "deutlich über Schätzung" |
 | 5 | Look at the Preisspiegel (price table) | A blue "Schätzung" (estimate) column after "Menge" (amount). Red cells (too cheap) in column Bieter D for item numbers (OZ) 01.0010, 01.0020, 01.0040, 01.0050. Orange cells (too expensive) for 04.0020, 04.0030, 05.0010, 05.0020, 05.0030 |
 | 6 | Click a red cell | The page scrolls to the outlined finding and moves keyboard focus to it |

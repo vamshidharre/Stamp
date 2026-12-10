@@ -3,7 +3,6 @@
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import type { Ref } from "react";
 
-import { BidGapRuler } from "@/components/BidGapRuler";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Analysis, BidderHistory } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
@@ -44,7 +43,6 @@ export function Summary({ analysis, activeBidderId, histories, onSelectBidder, d
           </p>
           <p className="alert-value">{fmt.pct(analysis.gap_lowest_to_second_pct)}</p>
           <p className="alert-main">{t.summary.gapContext(lowestLabel)}</p>
-          <BidGapRuler gap={analysis.gap_lowest_to_second_pct} />
           <p className="alert-sub">{t.summary.flaggedPrices(lowestFlags)}</p>
         </div>
       </div>
