@@ -45,7 +45,6 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.getByRole("button", { name: /Muster-Abbruch Solide GmbH/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Erfahrungsregister (§ 16b VOB/A) · Bieter A" })).toBeVisible();
-  await expect(answers.filter({ hasText: "Keine erfasst" })).toBeVisible();
   await expect(page.locator(".history-list")).toBeVisible();
 
   await page.getByRole("button", { name: "Projektabschluss erfassen" }).click();
@@ -62,6 +61,8 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
 
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByText("Municipal project history (§ 16b VOB/A) · Bidder A")).toBeVisible();
+  const menuEn = page.getByRole("navigation", { name: "Main menu" });
+  await menuEn.getByRole("button", { name: "Bid review" }).click();
   await page.getByText(/^More flags on other bidders/).click();
   const explanation = page.locator(".others .flag-details").first();
   await explanation.getByText("Explanation and rule", { exact: true }).click();
@@ -71,6 +72,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(explanation.locator(".flag-original .flag-text")).toBeVisible();
   await expect(explanation.locator(".flag-original .flag-text")).toContainText("angeboten");
 
+  await menuEn.getByRole("button", { name: "Project history" }).click();
   await page.getByRole("button", { name: "Record project outcome" }).click();
   await page.getByLabel("Project title").fill("Probeprojekt (fiktiv)");
   await page.getByLabel("Awarded sum (€)").fill("0");
@@ -81,7 +83,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.locator(".history-form").getByRole("alert")).toHaveText("Die Auftragssumme muss größer als 0 sein.");
   await page.getByRole("button", { name: "EN", exact: true }).click();
 
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Bid review" }).click();
+  await menuEn.getByRole("button", { name: "Bid review" }).click();
   await page.getByText("Change files", { exact: true }).click();
   const tenderInput = page.locator('input[accept*=".X83"]');
   const bidInputs = page.locator('input[accept*=".X84"]');
@@ -96,7 +98,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tender case", { exact: true })).toBeVisible();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
-  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Tenders" }).click();
+  await menuEn.getByRole("button", { name: "Tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();

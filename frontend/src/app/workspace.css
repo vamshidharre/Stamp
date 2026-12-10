@@ -206,7 +206,7 @@
 @media (max-width: 550px) {
   .case-import { position: static; }
   .case-toolbar { position: relative; }
-  .case-import-panel { left: 0; right: auto; }
+  .case-import-panel { left: 0; right: 0; width: auto; }
   .case-content { gap: 16px; }
   .status { font-size: 11px; }
   .status-model { display: none; }

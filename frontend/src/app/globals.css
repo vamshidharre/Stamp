@@ -488,6 +488,7 @@ blockquote {
 
 .flag-numbers {
   text-align: left;
+  white-space: normal;
   font-weight: 600;
 }
 
