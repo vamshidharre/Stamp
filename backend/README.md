@@ -1,6 +1,8 @@
 # VergabeGuard backend
 
-A Python API that reads a construction tender and its bids (GAEB DA XML 3.3), compares the prices, flags suspicious unit prices, and drafts the request for explanation under VOB/A. Claude reads the tender, explains the flags and words the letter. Code computes every number.
+The Python server behind VergabeGuard. It reads a construction tender and its bids (GAEB files, the German format for tenders), compares the prices job by job, marks suspicious prices, and drafts the letter asking the bidder to explain them. Claude reads the tender, explains the marked prices and writes the letter's sentences. Code computes every number.
+
+New to the topic? The problem is explained in the [README](../README.md#the-problem), and German terms in the [glossary](../docs/arc42/12_glossary.md).
 
 Main guide for the whole app: [../README.md](../README.md). Step-by-step test guide: [../CHECKING.md](../CHECKING.md).
 
@@ -215,19 +217,11 @@ uv run ruff check                    # lint
 uv run ruff format --check           # formatting (run without --check to fix)
 uv run ty check --error-on-warning   # type check
 uv run vulture                       # dead code
-uv run pytest                        # 43 tests
+uv run pytest                        # expected count in ../CHECKING.md
 ```
 
 The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files), the number guard, German money formatting and the law store.
 
 ## Rules for changes
 
-From the repo's `AGENTS.md`:
-
-- Work on a branch and open a pull request. Never commit to `main` directly.
-- Use `uv` only (`uv add`, `uv add --dev`, `uv run`). No pip and no `requirements.txt`. Commit `uv.lock`.
-- Every function needs type annotations (ruff `ANN` rules). Don't disable lint rules to make a check pass.
-- No comments in source code; clear names and tests instead.
-- Source files stay under 900 lines.
-- Never commit or read `.env`, and never put keys in code.
-- Prices, totals, percentages and dates are computed in code, never by Claude.
+The repo rules in [../AGENTS.md](../AGENTS.md) apply (branch and pull request, `uv` only, type annotations, no comments, files under 900 lines, never touch `.env`). One rule matters most here: prices, totals, percentages and dates are computed in code, never by Claude.

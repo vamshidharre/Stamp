@@ -2,31 +2,45 @@
 
 Built on Thursday 10 December 2026 at the Claude Impact Lab, KI-Campus Tucherpark, Munich.
 
-**Problem:** A small town's procurement office has to check every construction bid by hand. A speculative bid hides 1-cent unit prices and inflated quantity items behind the lowest total, wins, and then costs the town more through change orders.
+## The problem
 
-**What it does:** VergabeGuard reads the tender and the bids (GAEB DA XML, X83/X84), builds the price comparison (Preisspiegel), flags suspicious unit prices, and drafts the formal request for explanation under § 15 Abs. 1 Nr. 1 and § 16d Abs. 1 Nr. 2 VOB/A. A clerk confirms each flag. Only confirmed flags go into the letter, and the letter stays a draft until a person releases it.
+When a German town needs construction work done, for example demolishing an old school, it publishes a **tender**: a list of every job with an amount, such as "remove 500 m² of floor tiles". Building firms reply with **bids**, giving a price per unit for each job. The town multiplies prices by amounts, adds everything up, and usually has to pick the cheapest total.
+
+Some firms game this. They price a few jobs at almost nothing and others far too high, so their total still comes out lowest. They put the high prices on jobs whose amounts tend to grow once work starts, such as removing rubble or paying workers by the hour. When those amounts grow, the town pays the high price on all the extra work, and the "cheapest" bid ends up costing more than an honest one. German procurement law calls this a *Spekulationsangebot* (speculative bid).
+
+An example from our demo: the cheapest bidder charges **1 cent** for the site fence, for power and water on site, and for traffic safety, and **1 euro** for setting up the whole site with its containers. At normal prices these jobs cost about 30.000 €. To make up for it, the same bidder charges about **three times the normal price** for rubble disposal and hourly work.
+
+In a small town, one or two clerks check every bid by hand, line by line, under time pressure. Tricks like this are easy to miss.
+
+## What VergabeGuard does
+
+1. **Compares the prices.** It reads the tender and all bids and puts them side by side, one row per job and one column per bidder. In German this table is called the *Preisspiegel*.
+2. **Marks prices that look wrong.** A price is marked if it is much lower or much higher than what the other bidders ask, or than the town's own cost estimate. When one bidder has both, the tool shows how much money is missing on the cheap jobs and how much extra sits on the expensive ones.
+3. **Reads the tender for gaps.** Claude reads the job descriptions. If they mention materials that may contain asbestos (old floor tiles, fibre-cement panels in a 1972 school) but the tender has no job for removing asbestos safely, it says so and quotes the line.
+4. **Drafts a letter to the bidder.** The law lets the town ask a bidder to explain its prices before deciding. The tool writes a draft of that letter in German, with the legal sources.
+
+A person stays in charge. The clerk confirms or rejects every marked price, only confirmed ones go into the letter, and the letter is always a draft that a person sends.
+
+German words you will see on screen and in these docs are explained in the [glossary](docs/arc42/12_glossary.md).
 
 ## Demo in 2 minutes
 
-Numbers below are quoted as the German screen shows them.
+The numbers are written as the German screen shows them (comma for decimals). The exact expected values for every step are in [CHECKING.md](CHECKING.md#6-click-through-the-demo).
 
-1. Click **Beispielfall öffnen** on the tender board. The lowest bid (Bieter D) is 23,0 % below the next one. The alert turns red.
-2. Bieter D is also 24,9 % below the town's own cost estimate, and Bieter C 24,9 % above it: an outside reference, not just the bids compared with each other.
-3. The Preisspiegel shows red cells (1-cent and 1-euro prices) and orange cells (disposal and day-work items at about three times the usual price). The cost-shift box links them: 30.489,69 € missing on site setup, 211.390,80 € extra on items whose quantities tend to grow.
-4. On the right, Claude has read the tender: "Floor-Flex" tiles and "Faserzement" in a 1972 school point to asbestos, and old mineral-fibre ceilings to KMF, but the tender has no TRGS 519 item. Each finding quotes the tender line.
-5. Confirm the flags, click **Entwurf erstellen**, and the draft letter appears with its legal sources. It names only Bieter D's own prices (bids are secret, § 14 Abs. 8 VOB/A) and asks whether the missing costs sit in other items.
+1. Click **Beispielfall öffnen** on the start screen. The cheapest bid, from Bieter D, is 23,0 % below the next one, so the alert turns red.
+2. Bieter D is also 24,9 % below the town's own cost estimate. So it is not just cheap compared with the other firms; it is cheap compared with what the work should cost.
+3. The price table shows red cells (jobs priced at 1 cent or 1 euro) and orange cells (rubble disposal and hourly work at about three times the usual price). A box adds it up: about 30.000 € missing on site setup, about 211.000 € extra on jobs that tend to grow.
+4. Claude has read the tender: tiles called "Floor-Flex" and "Faserzement" panels in a 1972 school suggest asbestos, but the tender has no asbestos removal job. Each finding quotes the tender line.
+5. Confirm the marked prices and click **Entwurf erstellen**. The draft letter appears. It names only Bieter D's own prices, because bids are confidential, and asks where the missing costs are.
 
-All data is synthetic, and all bidders are fictional.
+All data is made up, and all bidders are fictional.
 
 ## Run it
 
-For a full step-by-step check, see [CHECKING.md](CHECKING.md).
-Details for each part: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
-
-You need uv and Node 24 with corepack.
+You need [uv](https://docs.astral.sh/uv/) (Python) and Node 24 with corepack.
 
 ```bash
-cp .env.example .env            # put your ANTHROPIC_API_KEY in .env
+cp .env.example .env            # optional: put your ANTHROPIC_API_KEY in .env
 cd backend
 uv sync
 uv run uvicorn vergabeguard.api:app --port 8000 --env-file ../.env
@@ -40,49 +54,50 @@ corepack pnpm install
 corepack pnpm dev               # http://localhost:3000
 ```
 
-The app works without a key. Claude's parts then fall back to fixed text blocks, and the screen says so.
+The app also works without a key. Claude's parts are then replaced by fixed text blocks, and the screen says so.
 
-Checks:
+Next steps:
 
-```bash
-cd backend && uv run ruff check && uv run ty check --error-on-warning && uv run pytest
-cd frontend && corepack pnpm exec oxlint --type-aware --type-check && corepack pnpm exec knip && corepack pnpm build
-```
+- Test everything step by step: [CHECKING.md](CHECKING.md)
+- Work on the code: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
+- Project status and open tasks: [HANDOFF.md](HANDOFF.md)
 
-## How it is built
+## Who does what
 
-| Part | Where | Who does it |
-|---|---|---|
-| Parsing GAEB X83/X84 | `backend/src/vergabeguard/gaeb_io.py` (pyGAEB) | code |
-| Totals, gaps, medians, flags | `backend/src/vergabeguard/scoring.py` (Decimal) | code |
-| Reading the tender for hidden risks | `review.tender_risks` | Claude |
-| Explaining each flag in plain German | `review.explain_flags` | Claude |
-| Wording the letter | `review.draft_letter` | Claude writes the text; code adds the price table, dates and legal citations |
-| Confirm or reject each flag, release the letter | frontend | a person |
+| Task | Done by |
+|---|---|
+| Reading the tender and bid files | code |
+| All maths: totals, ranking, gaps, which prices to mark | code |
+| Finding hidden hazardous materials in the tender text | Claude |
+| Explaining each marked price in plain German | Claude |
+| Writing the letter | Claude writes the sentences; code adds the price list, dates and legal sources |
+| Confirming each marked price and sending the letter | a person |
 
-Rules we kept:
+Four rules hold everywhere (full list in the [product spec](docs/prd/vergabeguard-mvp.md#5-product-rules)):
 
-- **Claude never does arithmetic.** Every number comes from code. If Claude's text contains a number that is not in the facts we sent (or a number written as a word, like "dreimal"), it is thrown away and a fixed text block is used instead.
-- **Every claim has a source.** A risk is only shown if Claude's quote appears word for word in that tender item. Every legal citation links to its source.
-- **Draft only.** Nothing is sent. The letter is marked ENTWURF.
-- **No personal data goes to the API.** Bidders are sent as IDs; the data is synthetic.
-- Model: `claude-opus-5-5`, structured outputs, low effort for speed. You can change it with `VERGABEGUARD_MODEL`.
+- **Claude never calculates.** Every number comes from code. If Claude's text contains a number that the code did not give it, the text is thrown away and a fixed text block is used.
+- **Every claim has a source.** A tender finding is shown only if Claude's quote appears word for word in the tender. Every legal reference links to the law text.
+- **Draft only.** Nothing is sent automatically. The letter is marked ENTWURF (draft).
+- **No names go to Claude.** Bidders are sent as IDs, and all demo data is made up.
 
 ## Legal basis
 
-`backend/data/law/sources.json` holds short excerpts with source links and versions, checked on 2026-12-10. To update a rule, edit that file.
+The rules come from the **VOB/A**, the German rulebook for awarding public construction contracts. In short:
 
-- National: VOB/A Abschnitt 1 (§ 15, § 16d), as amended by BAnz AT 16.12.2025 B7.
-- EU: works threshold of EUR 5,404,000 from 01.01.2026. Above it, § 16d EU VOB/A (edition 2026, BAnz AT 24.08.2026 B6) applies.
-- Bavaria: municipalities apply VOB/A Abschnitt 1 (Bek. "Vergabe von Aufträgen im kommunalen Bereich", Nr. 1.1.1). Direct awards for construction are allowed up to EUR 250,000 (Nr. 1.2.1).
+- **§ 15** lets the town ask a bidder to explain its prices before awarding the contract.
+- **§ 16d** says a bid with an unreasonably high or low price must not win, and that the town must ask for an explanation in writing when a price looks too low.
+- **§ 14 Abs. 8** says bids are confidential, so the letter never mentions other firms' prices.
+- Bavarian towns follow the national part of VOB/A. Contracts above about 5,4 million euros (the EU threshold) follow a stricter EU version, which this MVP does not cover.
 
-The 10 % and 20 % gap thresholds are internal review triggers, not legal limits.
+The short law excerpts with links, versions and the date they were last checked (2026-12-10) are in `backend/data/law/sources.json`. To update a rule, edit that file.
+
+The percentages that trigger the red and amber alerts (10 % and 20 %) are our own review triggers, not limits from the law.
 
 ## What's next
 
-- Run it on real, anonymised tenders from a partner municipality.
-- Add Bavarian state rules (VHB Bayern) and other states, and alert the team when a source changes.
-- Add more checks: bid splitting, unusual quantities, missing hazardous-material items.
+- Run it on real, anonymised tenders from a partner town.
+- Add Bavarian state rules (VHB Bayern) and other states, and alert the team when a law source changes.
+- Add more checks: contracts split into small pieces to avoid rules, unusual amounts, missing hazardous-material jobs.
 
 ## Licence
 
