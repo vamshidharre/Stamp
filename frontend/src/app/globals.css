@@ -131,8 +131,8 @@ a { color: var(--cobalt); }
 }
 
 .btn-primary { background: var(--navy); color: #fff; border-color: transparent; }
-.btn-on { border-color: #83b69a; color: var(--green); background: var(--green-bg); }
-.btn-off { border-color: #9dacbf; color: var(--ink); background: var(--well); }
+.btn-on { border-color: var(--green); color: var(--green); background: var(--green-bg); font-weight: 650; }
+.btn-off { border-color: var(--ink); color: var(--ink); background: var(--well); font-weight: 650; }
 
 .error {
   margin: 0 0 16px;
@@ -550,6 +550,7 @@ blockquote {
 
 .letter {
   margin-top: 16px;
+  scroll-margin-top: 16px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);

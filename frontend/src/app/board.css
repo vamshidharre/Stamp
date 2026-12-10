@@ -1,5 +1,4 @@
-.tender-board,
-.board-import {
+.tender-board {
   max-width: 1080px;
   margin-inline: auto;
 }
@@ -54,11 +53,18 @@
 .resume-case { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 16px; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .resume-case p { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 
-.board-import { margin-top: 16px; }
-.board-import > summary { list-style: none; }
-.board-import > summary::-webkit-details-marker { display: none; }
-.board-import[open] > summary svg:last-child { transform: rotate(180deg); }
-.board-import .dock { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.new-project-card { max-width: 1080px; margin: 16px auto 0; }
+.new-project-figure {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  margin: 12px;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--well);
+}
+.new-project-dock { grid-column: 1 / -1; border-top: 1px solid var(--line); }
 
 @media (max-width: 720px) {
   .board-heading { margin-top: 8px; }

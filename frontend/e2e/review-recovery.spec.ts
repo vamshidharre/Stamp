@@ -22,7 +22,7 @@ test("failed case evidence is shown in context in both languages", async ({ page
   const finding = page.locator("#findings .flag").first();
   await finding.getByText("Explanation and rule", { exact: true }).click();
   await expect(finding.getByText(/^Rule: unit price/)).toBeVisible();
-  await expect(finding.getByRole("button", { name: "Include in draft", exact: true })).toBeEnabled();
+  await expect(finding.getByRole("button", { name: "Add to letter", exact: true })).toBeEnabled();
 });
 
 test("a draft stays available when clipboard access fails", async ({ page }) => {
@@ -40,9 +40,11 @@ test("a draft stays available when clipboard access fails", async ({ page }) => 
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: /Claude (ohne|aktiv)/ })).toBeVisible();
   await page.getByRole("button", { name: "Beispielfall öffnen" }).click();
-  await page.locator("#findings").getByRole("button", { name: "In Entwurf aufnehmen", exact: true }).first().click();
+  await page.locator("#findings").getByRole("button", { name: "Ins Schreiben aufnehmen", exact: true }).first().click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const draft = page.locator("#letter article");
+  await expect(draft).toBeFocused();
+  await expect(draft).toBeInViewport();
   await draft.getByRole("button", { name: "Text kopieren" }).click();
 
   await expect(draft.getByRole("alert")).toHaveText("Kopieren fehlgeschlagen. Markieren und kopieren Sie den Entwurf manuell.");
