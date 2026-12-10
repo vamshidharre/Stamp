@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 import "./globals.css";
+import "./history.css";
 
 export const metadata: Metadata = {
   title: "VergabeGuard",

@@ -5,13 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import { BidBreakdownChart } from "@/components/BidBreakdownChart";
 import { CostShiftPanel } from "@/components/CostShiftPanel";
 import { type Decision, FlagList } from "@/components/FlagList";
+import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
 import { useI18n } from "@/i18n/I18nProvider";
-import { api, type CaseView, type Explanation, type Health, type Letter, type Risk } from "@/lib/api";
+import {
+  api,
+  type BidderHistory,
+  type CaseView,
+  type Explanation,
+  type Health,
+  type Letter,
+  type OutcomeInput,
+  type Risk,
+} from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 export default function Home() {
@@ -20,6 +30,7 @@ export default function Home() {
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | null>(null);
+  const [histories, setHistories] = useState<Record<string, BidderHistory>>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [activeBidderId, setActiveBidderId] = useState<string>("");
@@ -43,6 +54,7 @@ export default function Home() {
     setView(null);
     setRisks(null);
     setExplanations(null);
+    setHistories({});
     setDecisions({});
     setSelected(null);
     setActiveBidderId("");
@@ -63,6 +75,10 @@ export default function Home() {
       const showError = forThisCase((e: Error) => setError(e.message));
       api.risks(caseId).then(forThisCase(setRisks), showError);
       api.explanations(caseId).then(forThisCase(setExplanations), showError);
+      api.history(caseId).then(
+        forThisCase((list) => setHistories(Object.fromEntries(list.map((entry) => [entry.bidder_id, entry])))),
+        showError,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -96,6 +112,7 @@ export default function Home() {
 
   const lowestId = view?.analysis.lowest_bidder_id ?? "";
   const inspectedId = activeBidderId || lowestId;
+  const inspectedBid = view?.analysis.bids.find((bid) => bid.bidder_id === inspectedId);
   const inspectedFlags = view?.analysis.flags.filter((flag) => flag.bidder_id === inspectedId) ?? [];
   const inspectedShift = view?.analysis.cost_shifts.find((shift) => shift.bidder_id === inspectedId);
   const otherFlags = view?.analysis.flags.filter((flag) => flag.bidder_id !== inspectedId) ?? [];
@@ -103,7 +120,14 @@ export default function Home() {
   const confirmed = confirmedFlags.map((flag) => flag.flag_id);
   const includesLowPrice = confirmedFlags.some((flag) => flag.kind === "dumping");
   const openCount = inspectedFlags.filter((flag) => !decisions[flag.flag_id]).length;
-  const inspectedLabel = t.common.bidder(bidderLetter(inspectedId));
+  const inspectedLabel = inspectedId.startsWith("bieter_")
+    ? t.common.bidder(bidderLetter(inspectedId))
+    : (inspectedBid?.bidder_name ?? inspectedId);
+
+  const saveOutcome = async (payload: OutcomeInput) => {
+    const updated = await api.addOutcome(payload);
+    setHistories((current) => ({ ...current, [updated.bidder_id]: updated }));
+  };
 
   const writeLetter = async () => {
     if (!view || !inspectedId) return;
@@ -146,20 +170,28 @@ export default function Home() {
         <span className="muted">{t.start.orCheckFiles}</span>
         <label className="file">
           {t.start.tenderFile}
-          <input type="file" accept=".x83,.X83" onChange={(e) => setTenderFile(e.target.files?.[0] ?? null)} />
+          <input
+            type="file"
+            accept=".x83,.X83,.p83,.P83,.d83,.D83"
+            onChange={(e) => setTenderFile(e.target.files?.[0] ?? null)}
+          />
         </label>
         <label className="file">
           {t.start.bidFiles}
           <input
             type="file"
-            accept=".x84,.X84"
+            accept=".x84,.X84,.p84,.P84,.d84,.D84"
             multiple
             onChange={(e) => setBidFiles(Array.from(e.target.files ?? []))}
           />
         </label>
         <label className="file">
           {t.start.estimateFile}
-          <input type="file" accept=".x84,.X84" onChange={(e) => setEstimateFile(e.target.files?.[0] ?? null)} />
+          <input
+            type="file"
+            accept=".x84,.X84,.p84,.P84,.d84,.D84"
+            onChange={(e) => setEstimateFile(e.target.files?.[0] ?? null)}
+          />
         </label>
         <button
           type="button"
@@ -178,7 +210,12 @@ export default function Home() {
           <h1 className="project" lang="de">{view.analysis.project_name}</h1>
           {view.case_id === "demo" ? <p className="muted small">{t.start.demoNotice}</p> : null}
           {t.start.sourceLanguageNotice ? <p className="muted small">{t.start.sourceLanguageNotice}</p> : null}
-          <Summary analysis={view.analysis} activeBidderId={inspectedId} onSelectBidder={selectBidder} />
+          <Summary
+            analysis={view.analysis}
+            activeBidderId={inspectedId}
+            histories={histories}
+            onSelectBidder={selectBidder}
+          />
 
           <BidBreakdownChart
             analysis={view.analysis}
@@ -242,6 +279,13 @@ export default function Home() {
               </details>
             ) : null}
           </section>
+
+          <HistoryPanel
+            bidderId={inspectedId}
+            bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
+            history={histories[inspectedId] ?? null}
+            onSaveOutcome={saveOutcome}
+          />
 
           <section className="letter-section">
             <h2>{t.letter.title}</h2>

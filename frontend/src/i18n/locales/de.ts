@@ -39,6 +39,8 @@ export const de = {
     estimateCheck: { too_low: "deutlich unter Schätzung", too_high: "deutlich über Schätzung" },
     estimateRule: "Gesamtpreis mehr als 20 % von der Kostenschätzung entfernt (interne Prüfregel)",
     flagsCount: (count: number) => (count === 0 ? "0 Hinweise" : count === 1 ? "1 Hinweis" : `${count} Hinweise`),
+    historyReview: (pct: string) => `? Historie: Ø +${pct} % Nachträge`,
+    historyOk: (pct: string) => `Historie: Ø ${pct.startsWith("-") ? "" : "+"}${pct} %`,
   },
   chart: {
     title: "Angebote nach Leistungsbereichen",
@@ -120,6 +122,35 @@ export const de = {
     sources: "Belege",
     sourceLink: "Quelle",
     germanOnlyNotice: "",
+  },
+  history: {
+    title: (bidder: string) => `Erfahrungsregister (§ 16b VOB/A) · ${bidder}`,
+    legalNote:
+      "Interne Vergabehistorie als Prüfhinweis (kein automatischer Ausschluss). Ein Eignungsausschluss erfordert nachweisliche, erhebliche Mängel nach § 16b VOB/A / § 124 GWB.",
+    statusReview: "? Tiefere Prüfung empfohlen",
+    statusOk: "Bisher unauffällig",
+    statusNone: "Keine bisherigen Projekte erfasst",
+    projectsCount: (count: number) => `${count} Vorprojekt(e)`,
+    avgOverrun: (pct: string) => `Ø Nachträge: ${pct.startsWith("-") ? "" : "+"}${pct} %`,
+    delaysSummary: (delayed: number, total: number, avgDays: number) =>
+      `${delayed}/${total} mit Verzug (Ø ${avgDays} Tage)`,
+    awardedVsFinal: (awarded: string, final: string, overrun: string) =>
+      `Auftrag ${awarded} € → Schlussrechnung ${final} € (${overrun.startsWith("-") ? "" : "+"}${overrun} %)`,
+    delayDays: (days: number) => (days > 0 ? `${days} Tage Verzug` : "termingerecht"),
+    syntheticTag: "Synthetische Historie",
+    recordedTag: "Neu erfasst",
+    noneBody: "Für diesen Bieter liegen noch keine abgeschlossenen kommunalen Vorprojekte im Register vor.",
+    recordToggle: "Projektabschluss erfassen",
+    recordCancel: "Abbrechen",
+    recordHint: "Nach Bauende tatsächliche Schlussrechnung und Verzug dokumentieren — baut eigene Vergleichsdaten auf.",
+    fieldProject: "Projektbezeichnung",
+    fieldYear: "Jahr",
+    fieldAwarded: "Auftragssumme (€)",
+    fieldFinal: "Schlussrechnung (€)",
+    fieldDelay: "Verzug (Tage)",
+    fieldNote: "Kurzer Vermerk",
+    save: "Abschluss speichern",
+    saving: "Speichert …",
   },
 };
 

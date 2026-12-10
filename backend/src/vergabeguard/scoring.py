@@ -164,10 +164,14 @@ def _item_flag(item: TenderItem, bid: Bid, median_price: Decimal | None, estimat
 def _flags(tender: Tender, bids: list[Bid], estimate: Bid | None) -> list[Flag]:
     flags: list[Flag] = []
     for item in tender.items:
-        prices = [b.unit_prices[item.oz] for b in bids]
+        if item.qty <= 0:
+            continue
+        prices = [b.unit_prices[item.oz] for b in bids if item.oz in b.unit_prices]
         median_price = Decimal(median(prices)) if len(prices) >= 3 else None
-        estimate_price = estimate.unit_prices[item.oz] if estimate is not None else None
+        estimate_price = estimate.unit_prices.get(item.oz) if estimate is not None else None
         for bid in bids:
+            if item.oz not in bid.unit_prices:
+                continue
             flag = _item_flag(item, bid, median_price, estimate_price)
             if flag is not None:
                 flags.append(flag)
@@ -203,7 +207,7 @@ def _estimate_check(deviation_pct: Decimal | None) -> TotalCheck | None:
 
 
 def _check_complete(tender: Tender, bid: Bid, label: str) -> None:
-    missing = [item.oz for item in tender.items if item.oz not in bid.unit_prices]
+    missing = [item.oz for item in tender.items if item.qty > 0 and item.oz not in bid.unit_prices]
     if missing:
         shown = ", ".join(missing[:MISSING_SHOWN]) + (" …" if len(missing) > MISSING_SHOWN else "")
         raise ValueError(f"{label} {bid.bidder_id} unvollständig: kein Einheitspreis für OZ {shown}")

@@ -15,4 +15,5 @@ export const createFormatters = (intlLocale: string): Formatters => {
   };
 };
 
-export const bidderLetter = (bidderId: string) => bidderId.split("_")[1] ?? bidderId;
+export const bidderLetter = (bidderId: string) =>
+  bidderId.startsWith("bieter_") ? (bidderId.split("_")[1] ?? bidderId) : bidderId;
