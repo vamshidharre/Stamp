@@ -46,7 +46,7 @@ uv run ty check --error-on-warning
 uv run pytest
 ```
 
-Expected: "All checks passed!" from ruff and ty, and "17 passed" from pytest.
+Expected: "All checks passed!" from ruff and ty, and "21 passed" from pytest.
 
 Frontend:
 

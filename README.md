@@ -18,6 +18,7 @@ All data is synthetic, and all bidders are fictional.
 ## Run it
 
 For a full step-by-step check, see [CHECKING.md](CHECKING.md).
+Details for each part: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
 
 You need uv and Node 24 with corepack.
 

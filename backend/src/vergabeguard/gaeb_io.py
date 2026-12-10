@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from pygaeb import GAEBParser
+from pygaeb.exceptions import PyGAEBError
 from pygaeb.models.item import Item
 
 
@@ -35,10 +36,16 @@ def _long_text(item: Item) -> str:
 
 
 def _items(path: Path) -> tuple[str, list[Item]]:
-    doc = GAEBParser.parse(str(path))
+    try:
+        doc = GAEBParser.parse(str(path))
+    except PyGAEBError as error:
+        raise ValueError(f"Keine lesbare GAEB-Datei: {path.name}") from error
     award = doc.award
     name = award.project_name or award.description or path.stem
-    return name, list(award.boq.iter_items())
+    items = list(award.boq.iter_items())
+    if not items:
+        raise ValueError(f"Keine Positionen gefunden: {path.name}")
+    return name, items
 
 
 def read_tender(path: Path) -> Tender:
@@ -60,8 +67,7 @@ def read_tender(path: Path) -> Tender:
 
 def read_bid(path: Path, bidder_name: str) -> Bid:
     _, items = _items(path)
-    return Bid(
-        bidder_id=path.stem,
-        bidder_name=bidder_name,
-        unit_prices={item.oz: item.unit_price for item in items if item.unit_price is not None},
-    )
+    prices = {item.oz: item.unit_price for item in items if item.unit_price is not None}
+    if not prices:
+        raise ValueError(f"Keine Einheitspreise gefunden: {path.name}")
+    return Bid(bidder_id=path.stem, bidder_name=bidder_name, unit_prices=prices)

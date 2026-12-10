@@ -1,0 +1,147 @@
+# VergabeGuard frontend
+
+The screen a procurement clerk works with: load a case, read the price comparison (Preisspiegel), confirm or reject each flag, see the hazardous-material risks found in the tender, and create the draft letter.
+
+The frontend only displays and collects decisions. All prices, totals, percentages and dates come from the backend. Before you start here, the backend must be running: see [../backend/README.md](../backend/README.md). Step-by-step test guide: [../CHECKING.md](../CHECKING.md).
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Folder layout](#folder-layout)
+- [What the screen shows](#what-the-screen-shows)
+- [How it talks to the backend](#how-it-talks-to-the-backend)
+- [Scripts and quality checks](#scripts-and-quality-checks)
+- [Troubleshooting](#troubleshooting)
+- [Rules for changes](#rules-for-changes)
+
+## Quick start
+
+You need Node 24 or newer. pnpm comes through corepack, which ships with Node, so you don't install it separately. Always type `corepack pnpm`, because plain `pnpm` may not be on your PATH.
+
+```bash
+cd frontend
+corepack pnpm install
+corepack pnpm dev
+```
+
+Open http://localhost:3000. The top right shows the backend status:
+
+| Text | Meaning |
+|---|---|
+| Claude aktiv (claude-opus-5-5) | Backend running with an API key |
+| Claude ohne API-Schlüssel: Textbausteine | Backend running without a key; fixed text blocks instead of Claude |
+| Backend nicht erreichbar | Backend not running on port 8000 |
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | Backend address |
+
+You only need it if the backend runs somewhere else. Put it in `frontend/.env.local` (git ignores it) or set it in the shell before `corepack pnpm dev`. Next.js builds the value into the page, so restart `dev` or rebuild after changing it.
+
+The backend only accepts requests from `http://localhost:3000` and `http://127.0.0.1:3000`. Run the frontend on port 3000.
+
+## Folder layout
+
+```text
+frontend/
+├── package.json            scripts and dependencies (pnpm only)
+├── pnpm-lock.yaml          locked versions, commit it
+├── pnpm-workspace.yaml     pnpm settings
+├── next.config.ts          Next.js settings
+├── tsconfig.json           TypeScript settings (strict mode on)
+└── src/
+    ├── app/
+    │   ├── layout.tsx      HTML frame, page title, language "de"
+    │   ├── page.tsx        the whole screen: state, loading, upload, letter button
+    │   └── globals.css     all styles (no CSS framework)
+    ├── components/
+    │   ├── Summary.tsx     alert box and the bid cards
+    │   ├── PriceTable.tsx  Preisspiegel with red and orange cells
+    │   ├── FlagList.tsx    flag cards with Bestätigt / Fehlalarm
+    │   ├── RiskList.tsx    hazardous-material risks with tender quotes
+    │   └── LetterView.tsx  draft letter, copy button, sources
+    └── lib/
+        ├── api.ts          backend calls and response types
+        └── format.ts       German number formatting for display
+```
+
+## What the screen shows
+
+From top to bottom:
+
+1. **Start bar.** "Demo laden" loads the synthetic demo. Or choose one tender file (`.X83`) and at least two bid files (`.X84`) and click "Prüfen".
+2. **Alert box** (`Summary.tsx`). Red, amber or green, with the gap between the lowest and second-lowest bid and the gap to the median. The 10 % and 20 % thresholds are internal review triggers, and the screen says so.
+3. **Bid cards** (`Summary.tsx`). One per bidder, sorted by total. The lowest bid has a red border.
+4. **Preisspiegel** (`PriceTable.tsx`). One row per tender item, one column per bidder. Red cell: suspiciously low unit price. Orange cell: suspiciously high. Clicking a coloured cell scrolls to its flag card.
+5. **Schadstoffrisiko im LV** (`RiskList.tsx`). Materials in the tender that may contain asbestos or other hazardous substances, each with the quoted tender text and what is missing from the tender.
+6. **Flag cards** (`FlagList.tsx`). Flags for the lowest bidder are shown first; flags for other bidders are under "Weitere Hinweise". Each card shows the price, the median, the deviation, an explanation, and the rule that fired. "Bestätigt" marks it confirmed (red button); "Fehlalarm" greys the card out.
+7. **Aufklärungsschreiben** (`LetterView.tsx`). "Entwurf erstellen" is active once at least one flag of the lowest bidder is confirmed. The letter has a red "ENTWURF" stamp, a copy button, and a "Belege" list with links to the law sources.
+
+Each explanation, risk and letter says whether Claude wrote it ("Claude") or a fixed text block was used ("Textbaustein" or "Stichwortregel").
+
+Decisions (confirmed or false alarm) live only in the browser. Reloading the page or loading another case clears them. The frontend never sends anything outside the app; the letter is copied by hand after a person has read it.
+
+## How it talks to the backend
+
+All calls are in `src/lib/api.ts`:
+
+| Function | Request |
+|---|---|
+| `api.health()` | `GET /api/health` |
+| `api.demo()` | `GET /api/cases/demo` |
+| `api.upload(tender, bids)` | `POST /api/cases` (multipart: `tender`, `bids`) |
+| `api.risks(caseId)` | `GET /api/cases/{caseId}/risks` |
+| `api.explanations(caseId)` | `GET /api/cases/{caseId}/explanations` |
+| `api.letter(caseId, bidderId, flagIds)` | `POST /api/cases/{caseId}/letter` |
+
+After a case loads, risks and explanations are requested at the same time and appear when ready. With Claude, a fresh case takes about 10 to 15 seconds for these; the demo is prepared when the backend starts, so it appears at once. A letter takes about 7 seconds the first time; the button shows "Claude formuliert den Entwurf …" meanwhile.
+
+Money values arrive as strings (for example `"456546.40"`). `src/lib/format.ts` only formats them for display in German style (`456.546,40`). The frontend does no calculations.
+
+If the backend returns an error, its message (`detail`) is shown in a red box under the start bar.
+
+## Scripts and quality checks
+
+| Command | What it does |
+|---|---|
+| `corepack pnpm dev` | Development server on http://localhost:3000 |
+| `corepack pnpm build` | Production build (also checks that the pages compile) |
+| `corepack pnpm start` | Serves the production build (run `build` first) |
+| `corepack pnpm lint` | oxlint with type-aware rules and TypeScript type check |
+| `corepack pnpm knip` | Finds unused files, exports and dependencies |
+
+Run these before you push:
+
+```bash
+corepack pnpm lint
+corepack pnpm knip
+corepack pnpm build
+```
+
+Expected: no findings from `lint` and `knip`, and the build lists the routes `/` and `/_not-found`. The frontend has no automated tests yet; check it by hand with [../CHECKING.md](../CHECKING.md).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `pnpm` not found | Use `corepack pnpm` instead. |
+| "Backend nicht erreichbar" | Start the backend (see [../backend/README.md](../backend/README.md)) and reload the page. |
+| Status says "Textbausteine" although you set a key | The backend was started without `--env-file ../.env`, or the key is wrong. Restart the backend. |
+| Page loads but "Failed to fetch" in a red box | Usually the frontend is not on port 3000 (Next.js picks 3001 if 3000 is busy), so the backend refuses it. Stop the other process on port 3000 and restart `dev`. |
+| Explanations say "wird geladen …" for a long time | Normal for a few seconds with Claude. If it stays, check the backend terminal for errors. |
+
+## Rules for changes
+
+From the repo's `AGENTS.md`:
+
+- Work on a branch and open a pull request. Never commit to `main` directly.
+- pnpm only (through `corepack pnpm`). No npm, yarn or bun, and never commit their lockfiles. Commit `pnpm-lock.yaml`.
+- Lint with oxlint only; no ESLint or Biome. TypeScript stays in strict mode.
+- Delete unused code instead of silencing knip. Don't disable lint rules to make a check pass.
+- No comments in source code; clear names instead.
+- Source files stay under 900 lines.
+- No calculations in the frontend: numbers come from the backend.
+- `frontend/AGENTS.md` is written by Next.js itself (`next dev`); leave it as it is.
