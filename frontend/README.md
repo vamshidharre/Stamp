@@ -1,6 +1,8 @@
 # VergabeGuard frontend
 
-The screen a procurement clerk works with: load a case, read the price comparison (Preisspiegel), confirm or reject each flag, see the hazardous-material risks found in the tender, and create the draft letter.
+The screen a procurement clerk works with: open a case, read the price table (*Preisspiegel*), confirm or reject each marked price, see the hazardous materials found in the tender, and create the draft letter.
+
+New to the topic? The problem is explained in the [README](../README.md#the-problem), and German terms in the [glossary](../docs/arc42/12_glossary.md).
 
 The frontend only displays and collects decisions. All prices, totals, percentages and dates come from the backend. Before you start here, the backend must be running: see [../backend/README.md](../backend/README.md). Step-by-step test guide: [../CHECKING.md](../CHECKING.md).
 
@@ -131,6 +133,7 @@ Upload and draft errors appear at the top of the workspace. Project outcome form
 | `corepack pnpm start` | Serves the production build (run `build` first) |
 | `corepack pnpm lint` | oxlint with type-aware rules and TypeScript type check |
 | `corepack pnpm knip` | Finds unused files, exports and dependencies |
+| `corepack pnpm e2e` | Playwright end-to-end tests in `e2e/` (starts backend and frontend itself if they are not running) |
 
 Run these before you push:
 
@@ -140,7 +143,7 @@ corepack pnpm knip
 corepack pnpm build
 ```
 
-Expected: no findings from `lint` and `knip`, and the build lists the routes `/` and `/_not-found`. The frontend has no automated tests yet; check it by hand with [../CHECKING.md](../CHECKING.md).
+Expected: no findings from `lint` and `knip`, and the build lists the routes `/` and `/_not-found`. `corepack pnpm e2e` runs the Playwright tests in `e2e/`. For everything else, check by hand with [../CHECKING.md](../CHECKING.md).
 
 ## Troubleshooting
 
@@ -154,13 +157,4 @@ Expected: no findings from `lint` and `knip`, and the build lists the routes `/`
 
 ## Rules for changes
 
-From the repo's `AGENTS.md`:
-
-- Work on a branch and open a pull request. Never commit to `main` directly.
-- pnpm only (through `corepack pnpm`). No npm, yarn or bun, and never commit their lockfiles. Commit `pnpm-lock.yaml`.
-- Lint with oxlint only; no ESLint or Biome. TypeScript stays in strict mode.
-- Delete unused code instead of silencing knip. Don't disable lint rules to make a check pass.
-- No comments in source code; clear names instead.
-- Source files stay under 900 lines.
-- No calculations in the frontend: numbers come from the backend.
-- `frontend/AGENTS.md` is written by Next.js itself (`next dev`); leave it as it is.
+The repo rules in [../AGENTS.md](../AGENTS.md) apply (branch and pull request, `pnpm` and `oxlint` only, strict TypeScript, no comments, files under 900 lines, every visible text in German and English). Two rules matter most here: the frontend does no calculations, since numbers come from the backend; and `AGENTS.md` in this folder is written by Next.js itself, so leave it as it is.

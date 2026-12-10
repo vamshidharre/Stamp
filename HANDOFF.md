@@ -1,47 +1,50 @@
 # HANDOFF.md: shared state for every AI tool and teammate
 
-Read this first, whether you are Claude Code, Codex, Cursor, Antigravity or a person. It says what exists, why, and what is still open. Rules live in [AGENTS.md](AGENTS.md); this file is the project memory.
+Read this first, whether you are Claude Code, Codex, Cursor, Antigravity or a person. It says what exists, what was decided and why, and what is still open. Rules for working in the repo live in [AGENTS.md](AGENTS.md).
 
-**Keep it current.** Whoever finishes a piece of work updates "Current state" and "Open items" in the same pull request, and adds one line to "Change log". Keep it short; details belong in the READMEs.
+**Keep it current.** Whoever finishes a piece of work updates "Current state" and "Open items" in the same pull request, and adds one line to "Change log". Keep it short: explanations belong in the README, details in the part READMEs.
 
-Last updated: 2026-12-10 by Codex.
+Last updated: 2026-12-10 by Claude Code.
 
 ## 1. What this is
 
-VergabeGuard: a check tool for German municipal construction tenders. It catches speculative low bids, where a bidder prices some items at almost nothing and others far too high, so it wins the tender and recovers the money later through quantity changes (*Spekulationsangebot*).
+VergabeGuard helps a town's procurement clerk spot construction bids that game the price list: very cheap on some jobs, very expensive on others, so they win and then cost more later. The [README](README.md) explains the problem and the tool in plain language.
 
 - Built for the Claude Impact Lab Munich hackathon, Team 3, Thu 10 Dec 2026.
 - Repo is due **16:45**. Live demo at **17:00**, 2 minutes.
-- The repo is **public**: no keys, no real company or customer data, synthetic data only.
-- Product spec: [docs/prd/vergabeguard-mvp.md](docs/prd/vergabeguard-mvp.md). Architecture: [docs/arc42/index.md](docs/arc42/index.md). Decisions: [docs/adrs/](docs/adrs/). Demo script: [README.md](README.md). Test guide: [CHECKING.md](CHECKING.md).
+- The repo is **public**: no keys, no real company or customer data, made-up data only.
 
-## 2. How it works
+Where to find what:
 
-1. Read a tender (`.X83`) and the bids (`.X84`) in GAEB format.
-2. Code computes totals, ranking, gaps and medians, and flags unit prices that are too low or too high, against the other bids (inside) and against the authority's own cost estimate (outside). It links too-low and too-high items of one bidder as a possible cost shift. All arithmetic is `Decimal` in Python.
-3. Claude (`claude-opus-5-5`) does three things only: it finds hazardous-material risks in the tender text, explains each flag in plain German, and words the letter to the bidder.
-4. A clerk confirms or rejects each flag.
-5. The app drafts a request for explanation under VOB/A from the confirmed flags only. It is always a draft (ENTWURF); a person sends it.
+| Question | Document |
+|---|---|
+| What is the problem, how do I run it? | [README.md](README.md) |
+| How do I test it, and what should I see? | [CHECKING.md](CHECKING.md) |
+| What exactly does the product do, and what not? | [PRD](docs/prd/vergabeguard-mvp.md) |
+| How is it built? | [Arc42](docs/arc42/index.md), [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md) |
+| Why was a technical choice made? | [ADRs](docs/adrs/) |
+| What does a German term mean? | [Glossary](docs/arc42/12_glossary.md) |
 
-## 3. Decisions already made (don't reopen without asking the team)
+## 2. Decisions already made (don't reopen without asking the team)
 
 | Decision | Why |
 |---|---|
-| Code computes every number; Claude never does arithmetic | Day 1 rule; trust and auditability |
-| Every Claude claim carries a source (tender item quote, law excerpt with URL) | Day 1 rule |
-| Claude's output is checked in code: quotes must appear word for word in the tender, and every number in Claude's text must be one the code sent | Stops invented facts; on failure a fixed text block is used |
-| Works without an API key (fixed text blocks) | The demo must never fail |
-| Bidder names are never sent to Claude; bidders go as IDs | Privacy rule |
-| UI in **German and English**; letter, law and tender texts always **German** | Users are Bavarian clerks and the letter must be sendable; English for judges and teammates. AGENTS.md: every UI change ships both languages |
-| § 16d Abs. 1 Nr. 2 VOB/A is cited only when a confirmed flag is a too-low price | That rule is about abnormally low prices |
-| The letter names only the bidder's own prices: no median, no other bids, no cost estimate | Bids are secret (§ 14 Abs. 8 VOB/A); raised by Friedrich |
-| Median, not average, for the inside reference; plus the cost estimate as outside reference | One wild bid skews an average; if most bids are off, only an outside reference catches it |
-| A cost shift is a question to the bidder, never a finding | Different calculations can all be legitimate; the clerk decides |
-| Law excerpts stored in `backend/data/law/sources.json`, checked 2026-12-10 against official sources | Laws must be current; update the `checked` date when you re-check |
-| Thresholds (10 %, 20 %, 1,00 €, 25 %, 200 %) are internal review triggers, not legal limits | The screen says so too |
-| Python: uv, ruff, ty, vulture, pytest. Frontend: Next.js 16 with `corepack pnpm`, oxlint, knip | AGENTS.md |
+| Code computes every number; Claude never calculates | Results must be repeatable and checkable |
+| Every Claude claim shows its source: a quote from the tender or a law excerpt with a link | Clerks must be able to check each claim |
+| Code checks Claude's answers: quotes must appear word for word in the tender, and every number must be one the code sent | Stops invented facts; if a check fails, a fixed text block is used |
+| The app works without an API key, using fixed text blocks | The demo must never fail |
+| Bidder names never go to Claude; bidders are sent as IDs | Privacy |
+| Screen in **German and English**; the letter, law texts and tender texts always stay **German** | Users are Bavarian clerks and the letter must be ready to send; English is for judges and teammates |
+| The letter cites § 16d Abs. 1 Nr. 2 VOB/A only when a confirmed flag is a too-low price | That rule is about prices that look too low |
+| The letter names only the bidder's own prices: no median, no other bids, no cost estimate | Bids are confidential (§ 14 Abs. 8 VOB/A); raised by Friedrich |
+| Prices are compared with the middle bid (median), not the average, and with the town's cost estimate | One wild bid pulls an average off; if most bids are off, only the town's own estimate catches it |
+| A possible cost shift is a question to the bidder, never an accusation | Different ways of calculating can all be legitimate; the clerk decides |
+| Law excerpts live in `backend/data/law/sources.json`, checked 2026-12-10 against official sources | Laws change; update the `checked` date when you re-check |
+| All percentage and euro triggers are our own review triggers, not legal limits | The screen says so too |
 
-## 4. Current state
+## 3. Current state
+
+All merged on `main`:
 
 | PR | Content |
 |---|---|
@@ -50,59 +53,46 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
 | #7 | Playwright demo screenshots. The tests now write to `frontend/test-results/` by default. |
-| #8 | UI translated DE/EN with a typed dictionary and language switch |
-| #9 | Stricter checks on Claude's answers: risk texts number-checked, number words rejected, per-flag check, 3 risks in both modes |
-| #10 | Outside reference (cost estimate), cost-shift reasoning, confidential letter (§ 14 Abs. 8 VOB/A) |
-| #11 | EN/DE consistency: flag rule text and backend errors translated (errors carry a `code`), € and % per language |
-| #12 | Stacked bid breakdown bar chart (estimate & median lines, `?` flag badges, category inspector), clickable bidder cards, table category filter, summary card overflow fix |
-| #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
-| #14 | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
-| #15 | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
-| #17 | Documentation aligned with the build after #15 |
+| #8 | Screen translated into German and English, with a language switch |
+| #9 | Stricter checks on Claude's answers: numbers checked in risk texts, number words rejected, each explanation checked against its own flag |
+| #10 | Town's cost estimate as a second reference, cost-shift box, confidential letter (§ 14 Abs. 8 VOB/A) |
+| #11 | German/English consistency: flag rules and backend errors translated (errors carry a `code`), € and % per language |
+| #12 | Stacked bid chart, clickable bidder cards, category filter for the price table |
+| #13 | PRD moved to `docs/prd/`; Arc42 sections 1–12; ADR 0001 (Claude as the only LLM) |
+| #14 | Bidder project history (`Erfahrungsregister`, § 16b VOB/A) with outcome form; more GAEB file types accepted |
+| #15 | Animated audit workspace, drag-and-drop upload, flag filters, letter drawer |
+| #17 | Docs aligned with the build after #15 |
+| #30 | Tender board start screen and bid-gap ruler combined with the review workspace; keyboard-accessible letter dialog; five-part team checklist in CHECKING.md |
 
-Branch `feat/combined-review-workspace` uses #27's tender card and bid-gap ruler with #16's price table, findings, GAEB upload and keyboard-accessible letter dialog. The board keeps a way back to the current review. Outcome validation uses localized API error codes.
+PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
 
-The [team checklist](CHECKING.md#split-the-work) assigns the five verification tracks from #6. It is included on this branch.
-
-Branch `fix/workspace-review-reliability` builds on the combined workspace. It rejects duplicate item codes and prices for items outside the tender, clarifies the finding actions, and shows a compact bid-gap warning. Case evidence failures and denied clipboard access now show localized messages in context.
-
-Verified on 2026-12-10 on `fix/workspace-review-reliability`:
+Last verified on 2026-12-10 for #29:
 
 - Backend: Ruff lint and formatting, ty, Vulture, and **52 pytest cases** pass.
-- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, upload, bidder history, keyboard review, draft dialog, failed evidence requests, denied clipboard access, and a 390 px layout.
-- Earlier live Claude run on `main` (before #11). Current browser checks use the built-in fallback. Bieter D is 23,0 % below the next bid, with nine price findings and three tender risks supported by quotes.
+- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, bilingual evidence errors, denied clipboard access, and a 390 px layout.
+- The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
-## 5. Run and check
+## 4. Open items
 
-```bash
-cp .env.example .env        # then put ANTHROPIC_API_KEY=... in it (optional)
-cd backend && uv sync && uv run uvicorn vergabeguard.api:app --port 8000 --env-file ../.env
-cd frontend && corepack pnpm install && corepack pnpm dev   # http://localhost:3000
-```
-
-All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
-
-## 6. Open items
-
-- [x] UI available in German and English (DE/EN switch top right, choice remembered in the browser). Letter, law quotes and tender texts stay German. Add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
-- [ ] Real reference data: the demo cost estimate is synthetic. A real outside reference (BKI, sirAdos, past tenders of the town) is licensed data and must not go into this public repo; it can be uploaded as a priced `.X84` per case.
-- [ ] Repeat the live Claude check on the combined workspace when a key is available.
-- [ ] Complete the five verification tracks in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
+- [x] Screen in German and English. To add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
+- [ ] Real reference prices: the demo cost estimate is made up. Real price databases (BKI, sirAdos) or the town's past tenders are licensed data and must not go into this public repo; they can be uploaded per case as a priced `.X84` file.
+- [ ] Repeat the live Claude check on the combined workspace.
+- [ ] Complete the five check parts in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
-- [ ] Optional: deploy for a public demo link (now it runs only on localhost).
-- [ ] Decide how real tender data is protected before any pilot (options A–D in `docs/arc42/11_risks_and_technical_debt.md`, R1).
-- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be resumed from the tender board within the same page session.
+- [ ] Optional: deploy for a public demo link (it runs only on localhost now).
+- [ ] Decide how real tender data is protected before any pilot (options A–D in [Arc42 §11, R1](docs/arc42/11_risks_and_technical_debt.md)).
+- [ ] Not built: PDF tenders, saving cases (cases live in memory, max 50), login. The current review can be reopened from the start screen until the page is reloaded.
 
-## 7. Never do
+## 5. Never do
 
 - Commit to `main` directly. Branch, pull request, merge, delete the branch.
 - Read, print or commit `.env`, or paste a key anywhere.
-- Add real tender, company or personal data. Demo data stays synthetic, every name ends in "(fiktiv)".
+- Add real tender, company or personal data. Demo data stays made up, every company name ends in "(fiktiv)".
 - Put the per-table Day 1 answers from the hackathon in the repo.
 - Let Claude compute prices, totals, percentages or dates.
 - Send anything to a bidder automatically.
 
-## 8. Change log
+## 6. Change log
 
 - 2026-12-10: App built and merged (#2). READMEs (#3). Review fixes (#4). This handoff file added.
 - 2026-12-10: Playwright e2e with demo screenshots (`corepack pnpm e2e` in `frontend/`).
@@ -118,4 +108,5 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: Docs synced with `main` after #15 (`docs/sync-main-consistency`): PRD FR-8 to FR-12 (cost shift, bid chart, flag filter, project history, DE/EN), file types `.D83`/`.P83`, UI language rule, arc42 building blocks, history runtime, error codes, test counts, 3 demo risks.
 - 2026-12-10: Reconciled the five-part team checklist from #6 with the current handoff after #17.
 - 2026-12-10: Combined the #16 and #27 workspace designs, updated the click-through docs, and localized outcome validation from the #17 follow-up.
-- 2026-12-10: Validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.
+- 2026-12-10: Docs rewritten for readers new to procurement (`docs/plain-language`): plain-language problem with a demo example in the README, glossary extended and linked early, repeated content (run commands, demo numbers, rules, file maps, tool lists) kept in one place and linked from the others.
+- 2026-12-10: PR #29 validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.

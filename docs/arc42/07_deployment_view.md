@@ -19,10 +19,12 @@ flowchart LR
   api -.->|"HTTPS, optional"| anthropic["Anthropic API"]
 ```
 
-| Node | Runs | Start |
-|---|---|---|
-| Backend | `uvicorn vergabeguard.api:app` on port 8000 | `cd backend && uv run uvicorn vergabeguard.api:app --port 8000 --env-file ../.env` |
-| Frontend | Next.js on port 3000 | `cd frontend && corepack pnpm dev` |
+| Node | Runs |
+|---|---|
+| Backend | `uvicorn vergabeguard.api:app` on port 8000 |
+| Frontend | Next.js on port 3000 |
+
+Start commands: [README](../../README.md#run-it).
 
 | Setting | Where | Default |
 |---|---|---|
