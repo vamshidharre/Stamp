@@ -669,26 +669,6 @@ blockquote {
   background: var(--paper);
 }
 
-.shift {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid #ead3af;
-  border-radius: var(--radius);
-  background: var(--amber-bg);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.shift p {
-  margin: 4px 0;
-  text-align: left;
-}
-
-.shift-title {
-  font-weight: 700;
-  color: var(--amber);
-}
-
 .col-active {
   background: var(--cobalt-bg);
 }
