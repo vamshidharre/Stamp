@@ -207,13 +207,27 @@ def _estimate_check(deviation_pct: Decimal | None) -> TotalCheck | None:
     return None
 
 
-def _check_complete(tender: Tender, bid: Bid, label: str, code: str) -> None:
+def _shown_items(items: list[str]) -> str:
+    return ", ".join(items[:MISSING_SHOWN]) + (" …" if len(items) > MISSING_SHOWN else "")
+
+
+def _check_bid_items(tender: Tender, bid: Bid, label: str, code: str) -> None:
     missing = [item.oz for item in tender.items if item.qty > 0 and item.oz not in bid.unit_prices]
     if missing:
-        shown = ", ".join(missing[:MISSING_SHOWN]) + (" …" if len(missing) > MISSING_SHOWN else "")
+        shown = _shown_items(missing)
         raise InputError(
             code,
             f"{label} {bid.bidder_id} unvollständig: kein Einheitspreis für OZ {shown}",
+            file=bid.bidder_id,
+            items=shown,
+        )
+
+    unexpected = sorted(bid.unit_prices.keys() - {item.oz for item in tender.items})
+    if unexpected:
+        shown = _shown_items(unexpected)
+        raise InputError(
+            "unexpected_items",
+            f"{bid.bidder_id}: OZ {shown} nicht im Leistungsverzeichnis",
             file=bid.bidder_id,
             items=shown,
         )
@@ -223,9 +237,9 @@ def analyse(tender: Tender, bids: list[Bid], estimate: Bid | None = None) -> Ana
     if len(bids) < 2:
         raise InputError("too_few_bids", "Mindestens zwei Angebote erforderlich")
     for bid in bids:
-        _check_complete(tender, bid, "Angebot", "incomplete_bid")
+        _check_bid_items(tender, bid, "Angebot", "incomplete_bid")
     if estimate is not None:
-        _check_complete(tender, estimate, "Kostenschätzung", "incomplete_estimate")
+        _check_bid_items(tender, estimate, "Kostenschätzung", "incomplete_estimate")
     estimate_total = bid_total(tender, estimate) if estimate is not None else None
     totals = sorted(((bid_total(tender, b), b) for b in bids), key=lambda pair: pair[0])
     median_total = Decimal(median(t for t, _ in totals))

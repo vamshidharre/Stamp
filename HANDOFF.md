@@ -49,7 +49,7 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #2 | The app: backend, Claude review, frontend, README, CHECKING.md |
 | #3 | Backend and frontend READMEs; broken uploads rejected |
 | #4 | Review fixes: missing prices rejected, correct law citations, upload checks, frontend state bugs |
-| #7 | Playwright e2e in `frontend/e2e/`: loads the demo, saves two screenshots to `frontend/e2e/screenshots/` |
+| #7 | Playwright demo screenshots. The tests now write to `frontend/test-results/` by default. |
 | #8 | UI translated DE/EN with a typed dictionary and language switch |
 | #9 | Stricter checks on Claude's answers: risk texts number-checked, number words rejected, per-flag check, 3 risks in both modes |
 | #10 | Outside reference (cost estimate), cost-shift reasoning, confidential letter (§ 14 Abs. 8 VOB/A) |
@@ -58,18 +58,19 @@ VergabeGuard: a check tool for German municipal construction tenders. It catches
 | #13 | PRD moved to `docs/prd/` and updated to the built MVP; Arc42 sections 1–12; ADR 0001 (Claude as only LLM) |
 | #14 | Municipal project history (`Erfahrungsregister`, § 16b VOB/A) + outcome recording loop, and real-GAEB upload hardening (`qty=0` items, `.D83`/`.P83`/`.X83`, dynamic tender title in risks) |
 | #15 | Live audit pipeline strip, Geist typography, drag-and-drop GAEB upload dock, animated number tickers, shared-element `layoutId` transitions, flag triage filters, copy feedback & slide-over letter drawer (`motion` + `lucide-react`, full `prefers-reduced-motion`) |
-
 | #17 | Documentation aligned with the build after #15 |
 
 Branch `feat/combined-review-workspace` uses #27's tender card and bid-gap ruler with #16's price table, findings, GAEB upload and keyboard-accessible letter dialog. The board keeps a way back to the current review. Outcome validation uses localized API error codes.
 
 The [team checklist](CHECKING.md#split-the-work) assigns the five verification tracks from #6. It is included on this branch.
 
-Verified on 2026-12-10 on the combined branch:
+Branch `fix/workspace-review-reliability` builds on the combined workspace. It rejects duplicate item codes and prices for items outside the tender, clarifies the finding actions, and shows a compact bid-gap warning. Case evidence failures and denied clipboard access now show localized messages in context.
 
-- Backend: ruff, ty, vulture clean; **47 tests pass**.
-- Frontend: oxlint, knip and production build clean. Two Chromium end-to-end checks cover the board, tender evidence, finding focus, draft dialog, localized history errors, GAEB uploads and case navigation. The German and English views fit at 320 px and 390 px.
-- Earlier live Claude run on `main` (before #11). The combined branch was tested with fallback text: demo loads, Bieter D is lowest, 23,0 % below the next bid, red alert, 9 flags; 3 hazardous-material risks with quotes (Floor-Flex, Mineralfaser, Faserzement); letter drafted in about 7 s.
+Verified on 2026-12-10 on `fix/workspace-review-reliability`:
+
+- Backend: Ruff lint and formatting, ty, Vulture, and **52 pytest cases** pass.
+- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, upload, bidder history, keyboard review, draft dialog, failed evidence requests, denied clipboard access, and a 390 px layout.
+- Earlier live Claude run on `main` (before #11). Current browser checks use the built-in fallback. Bieter D is 23,0 % below the next bid, with nine price findings and three tender risks supported by quotes.
 
 ## 5. Run and check
 
@@ -85,6 +86,7 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 
 - [x] UI available in German and English (DE/EN switch top right, choice remembered in the browser). Letter, law quotes and tender texts stay German. Add a language: new file in `frontend/src/i18n/locales/`, register it in `frontend/src/i18n/config.ts`.
 - [ ] Real reference data: the demo cost estimate is synthetic. A real outside reference (BKI, sirAdos, past tenders of the town) is licensed data and must not go into this public repo; it can be uploaded as a priced `.X84` per case.
+- [ ] Repeat the live Claude check on the combined workspace when a key is available.
 - [ ] Complete the five verification tracks in [CHECKING.md](CHECKING.md#split-the-work) and report findings to the team.
 - [ ] Rehearse the 2-minute demo; start the backend one minute early so Claude's results are ready.
 - [ ] Optional: deploy for a public demo link (now it runs only on localhost).
@@ -116,3 +118,4 @@ All checks and the full click-through: [CHECKING.md](CHECKING.md). Code map: [ba
 - 2026-12-10: Docs synced with `main` after #15 (`docs/sync-main-consistency`): PRD FR-8 to FR-12 (cost shift, bid chart, flag filter, project history, DE/EN), file types `.D83`/`.P83`, UI language rule, arc42 building blocks, history runtime, error codes, test counts, 3 demo risks.
 - 2026-12-10: Reconciled the five-part team checklist from #6 with the current handoff after #17.
 - 2026-12-10: Combined the #16 and #27 workspace designs, updated the click-through docs, and localized outcome validation from the #17 follow-up.
+- 2026-12-10: Validated GAEB item codes, clarified finding decisions, reduced the bid-gap warning, and added coverage for failed evidence and clipboard access.

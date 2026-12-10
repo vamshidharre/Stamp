@@ -156,7 +156,7 @@ A flag ID is `<bidder_id>:<OZ>`. Only flags of that bidder count. Letters are ca
 |---|---|
 | 404 | Unknown case ID |
 | 413 | Uploaded file larger than 5 MB |
-| 422 | Not a `.X83` in `tender` or not a `.X84` in `bids`, two files with the same name, a file that is not GAEB, a tender without items, a bid without a unit price for every tender item, fewer than 2 bids, unknown bidder, or no confirmed flag for the letter |
+| 422 | Not a `.X83` in `tender` or not a `.X84` in `bids`, two files with the same name, a file that is not GAEB, a tender without items, duplicate item codes, a missing unit price for a positive-quantity tender item, an offered price for an item outside the tender, fewer than 2 bids, unknown bidder, or no confirmed flag for the letter |
 
 Cases are kept in memory only, at most 50 uploaded cases (the oldest is dropped first). Restarting the server clears uploaded cases; the demo case is rebuilt on demand.
 
@@ -218,7 +218,7 @@ uv run vulture                       # dead code
 uv run pytest                        # 43 tests
 ```
 
-The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files), the number guard, German money formatting and the law store.
+The tests run without an API key (Claude's fallback path). They cover the demo result, the planted flags, the price rules on small cases, every endpoint, upload validation (wrong type, broken or empty files, duplicate item codes and unmatched prices), the number guard, German money formatting and the law store.
 
 ## Rules for changes
 

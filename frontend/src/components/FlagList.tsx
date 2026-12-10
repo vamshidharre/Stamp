@@ -13,7 +13,7 @@ type FilterKind = "all" | "open" | "confirmed" | "dismissed";
 
 interface Props {
   flags: Flag[];
-  explanations: Explanation[] | null;
+  explanations: Explanation[] | "unavailable" | null;
   decisions: Record<string, Decision>;
   selected: string | null;
   onDecide: (flagId: string, decision: Decision) => void;
@@ -23,7 +23,7 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
   const { t, fmt } = useI18n();
   const [filter, setFilter] = useState<FilterKind>("all");
   const filterGroupId = useId();
-  const byId = new Map((explanations ?? []).map((item) => [item.flag_id, item]));
+  const byId = new Map(Array.isArray(explanations) ? explanations.map((item) => [item.flag_id, item]) : []);
 
   const counts = {
     all: flags.length,
@@ -132,16 +132,15 @@ export function FlagList({ flags, explanations, decisions, selected, onDecide }:
                       </span>
                     ))}
                   </p>
-                  <p className="flag-text" lang="de">
-                    {explanation ? (
-                      explanation.text
-                    ) : (
-                      <span className="muted flag-loading">
-                        <Loader2 size={13} className="spin" aria-hidden="true" />
-                        <span>{t.flags.explanationLoading}</span>
-                      </span>
-                    )}
-                  </p>
+                  {explanation ? (
+                    <p className="flag-text" lang="de">{explanation.text}</p>
+                  ) : null}
+                  {explanations === null ? (
+                    <p className="flag-text muted flag-loading">
+                      <Loader2 size={13} className="spin" aria-hidden="true" />
+                      <span>{t.flags.explanationLoading}</span>
+                    </p>
+                  ) : null}
                   <footer>
                     <span className="muted small flag-source-line">
                       <span>{t.flags.rule(flag.kind, flag.basis)}</span>

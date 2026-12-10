@@ -39,9 +39,10 @@ export default function Home() {
   const [openingDemo, setOpeningDemo] = useState(false);
   const [showBoard, setShowBoard] = useState(true);
   const [view, setView] = useState<CaseView | null>(null);
-  const [risks, setRisks] = useState<Risk[] | null>(null);
-  const [explanations, setExplanations] = useState<Explanation[] | null>(null);
+  const [risks, setRisks] = useState<Risk[] | "unavailable" | null>(null);
+  const [explanations, setExplanations] = useState<Explanation[] | "unavailable" | null>(null);
   const [histories, setHistories] = useState<Record<string, BidderHistory>>({});
+  const [historyStatus, setHistoryStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [selection, setSelection] = useState<{ flagId: string; revision: number } | null>(null);
   const [activeBidderId, setActiveBidderId] = useState<string>("");
@@ -83,6 +84,7 @@ export default function Home() {
       setRisks(null);
       setExplanations(null);
       setHistories({});
+      setHistoryStatus("loading");
       setDecisions({});
       setSelection(null);
       setCategoryFilter(null);
@@ -95,12 +97,14 @@ export default function Home() {
         (value: T) => {
           if (currentCase.current === loaded) apply(value);
         };
-      const showError = forThisCase((e: unknown) => setError(toApiError(e)));
-      api.risks(caseId).then(forThisCase(setRisks), showError);
-      api.explanations(caseId).then(forThisCase(setExplanations), showError);
+      api.risks(caseId).then(forThisCase(setRisks), forThisCase(() => setRisks("unavailable")));
+      api.explanations(caseId).then(forThisCase(setExplanations), forThisCase(() => setExplanations("unavailable")));
       api.history(caseId).then(
-        forThisCase((list) => setHistories(Object.fromEntries(list.map((entry) => [entry.bidder_id, entry])))),
-        showError,
+        forThisCase((list) => {
+          setHistories(Object.fromEntries(list.map((entry) => [entry.bidder_id, entry])));
+          setHistoryStatus("ready");
+        }),
+        forThisCase(() => setHistoryStatus("unavailable")),
       );
     } catch (e) {
       setError(toApiError(e));
@@ -327,7 +331,7 @@ export default function Home() {
               <section id="risks" className="panel risk-panel" aria-labelledby="risks-title">
                 <div className="panel-header">
                   <h2 id="risks-title"><ShieldAlert size={18} aria-hidden="true" />{t.risks.title}</h2>
-                  {risks ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
+                  {Array.isArray(risks) ? <span className="count num">{fmt.qty(String(risks.length))}</span> : null}
                 </div>
                 <RiskList risks={risks} />
               </section>
@@ -349,6 +353,8 @@ export default function Home() {
                 <h2>{inspectedId === lowestId ? t.flags.title(inspectedLabel) : t.flags.titleBidder(inspectedLabel)}</h2>
                 <span className="count">{t.flags.open(openCount)}</span>
               </div>
+              {view.analysis.flags.length > 0 ? <p className="muted small">{t.flags.decisionHint}</p> : null}
+              {explanations === "unavailable" ? <p className="error" role="alert">{t.flags.explanationUnavailable}</p> : null}
               {inspectedShift ? <CostShiftPanel shift={inspectedShift} /> : null}
               {inspectedFlags.length > 0 ? (
                 <FlagList
@@ -381,6 +387,7 @@ export default function Home() {
               bidderId={inspectedId}
               bidderName={inspectedBid?.bidder_name ?? inspectedLabel}
               history={histories[inspectedId] ?? null}
+              historyStatus={historyStatus}
               onSaveOutcome={saveOutcome}
             />
 

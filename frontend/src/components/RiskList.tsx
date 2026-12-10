@@ -5,7 +5,7 @@ import { Loader2, Sparkles, Tag } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Risk } from "@/lib/api";
 
-export function RiskList({ risks }: { risks: Risk[] | null }) {
+export function RiskList({ risks }: { risks: Risk[] | "unavailable" | null }) {
   const { t } = useI18n();
   if (risks === null) {
     return (
@@ -19,6 +19,7 @@ export function RiskList({ risks }: { risks: Risk[] | null }) {
       </div>
     );
   }
+  if (risks === "unavailable") return <p className="error" role="alert">{t.risks.unavailable}</p>;
   if (risks.length === 0) return <p className="muted risk-empty">{t.risks.none}</p>;
   return (
     <ul className="risks">

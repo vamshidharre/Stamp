@@ -13,10 +13,11 @@ interface Props {
   bidderId: string;
   bidderName: string;
   history: BidderHistory | null;
+  historyStatus: "loading" | "ready" | "unavailable";
   onSaveOutcome: (payload: OutcomeInput) => Promise<void>;
 }
 
-export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: Props) {
+export function HistoryPanel({ bidderId, bidderName, history, historyStatus, onSaveOutcome }: Props) {
   const { t, fmt } = useI18n();
   const [openForm, setOpenForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -81,19 +82,22 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
           <p className="muted small history-note">{t.history.legalNote}</p>
         </div>
         <div className="history-actions">
-          <span className={statusClass}>
-            {history?.status === "review" ? (
-              <AlertCircle size={13} aria-hidden="true" />
-            ) : history?.status === "ok" ? (
-              <CheckCircle2 size={13} aria-hidden="true" />
-            ) : null}
-            <span>{statusText}</span>
-          </span>
+          {history || historyStatus === "ready" ? (
+            <span className={statusClass}>
+              {history?.status === "review" ? (
+                <AlertCircle size={13} aria-hidden="true" />
+              ) : history?.status === "ok" ? (
+                <CheckCircle2 size={13} aria-hidden="true" />
+              ) : null}
+              <span>{statusText}</span>
+            </span>
+          ) : null}
           <motion.button
             type="button"
             className="btn btn-compact"
             whileTap={{ scale: 0.96 }}
             transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+            disabled={historyStatus === "loading"}
             onClick={() => setOpenForm((v) => !v)}
           >
             {openForm ? <X size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
@@ -227,9 +231,16 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
             ))}
           </ul>
         </>
-      ) : (
+      ) : null}
+      {!history && historyStatus === "loading" ? (
+        <p className="muted small history-empty" role="status">{t.history.loading}</p>
+      ) : null}
+      {!history && historyStatus === "unavailable" ? (
+        <p className="error" role="alert">{t.history.unavailable}</p>
+      ) : null}
+      {(!history || history.project_count === 0) && historyStatus === "ready" ? (
         <p className="muted small history-empty">{t.history.noneBody}</p>
-      )}
+      ) : null}
     </section>
   );
 }

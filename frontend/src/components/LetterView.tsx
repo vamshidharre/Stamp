@@ -9,18 +9,23 @@ import type { Letter } from "@/lib/api";
 
 export function LetterView({ letter }: { letter: Letter }) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed" | "failed-in-drawer">("idle");
+  const copied = copyStatus === "copied";
   const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    const timer = setTimeout(() => setCopyStatus("idle"), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const copyBody = async () => {
-    await navigator.clipboard.writeText(letter.body);
-    setCopied(true);
+  const copyBody = async (inDrawer: boolean) => {
+    try {
+      await navigator.clipboard.writeText(letter.body);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus(inDrawer ? "failed-in-drawer" : "failed");
+    }
   };
 
   const letterSheet = (inDrawer: boolean) => (
@@ -58,7 +63,7 @@ export function LetterView({ letter }: { letter: Letter }) {
           className={copied ? "btn btn-copied" : "btn"}
           whileTap={{ scale: 0.96 }}
           transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
-          onClick={copyBody}
+          onClick={() => copyBody(inDrawer)}
         >
           <AnimatePresence mode="popLayout" initial={false}>
             {copied ? (
@@ -90,6 +95,9 @@ export function LetterView({ letter }: { letter: Letter }) {
         </motion.button>
         <span className="muted small">{letter.by_claude ? t.letter.byClaude : t.letter.byTemplate}</span>
       </div>
+      {copyStatus === (inDrawer ? "failed-in-drawer" : "failed") ? (
+        <p className="error" role="alert">{t.letter.copyFailed}</p>
+      ) : null}
       <h3>{t.letter.sources}</h3>
       <ul className="sources">
         {letter.sources.map((source) => (
