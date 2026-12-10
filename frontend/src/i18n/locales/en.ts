@@ -4,6 +4,14 @@ import type { Messages } from "./de";
 
 type ErrorParams = Record<string, string>;
 
+const units = new Map<string, string>([
+  ["psch", "lump sum"],
+  ["St", "pcs"],
+  ["h", "hrs"],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const en: Messages = {
   meta: {
     tagline: "Bid review under VOB/A",
@@ -70,8 +78,7 @@ export const en: Messages = {
   common: {
     bidder: (letter: string) => `Bidder ${letter}`,
     item: (oz: string) => `Item ${oz}`,
-    unit: (unit: string): string =>
-      ({ psch: "lump sum", St: "pcs", h: "hrs", m2: "m²", m3: "m³" } as Record<string, string>)[unit] ?? unit,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {

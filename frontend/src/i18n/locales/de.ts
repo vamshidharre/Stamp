@@ -2,6 +2,14 @@ import type { Basis, FlagKind } from "@/lib/api";
 
 type ErrorParams = Record<string, string>;
 
+const units = new Map<string, string>([
+  ["psch", "pauschal"],
+  ["St", "Stück"],
+  ["h", "Std."],
+  ["m2", "m²"],
+  ["m3", "m³"],
+]);
+
 export const de = {
   meta: {
     tagline: "Angebotsprüfung nach VOB/A",
@@ -67,8 +75,7 @@ export const de = {
   common: {
     bidder: (letter: string) => `Bieter ${letter}`,
     item: (oz: string) => `OZ ${oz}`,
-    unit: (unit: string): string =>
-      ({ psch: "pauschal", St: "Stück", h: "Std.", m2: "m²", m3: "m³" } as Record<string, string>)[unit] ?? unit,
+    unit: (unit: string) => units.get(unit) ?? unit,
   },
   summary: {
     headline: {
