@@ -1,0 +1,78 @@
+{
+  "checked": "2026-12-10",
+  "note": "Short excerpts only, each with its official or reference source. Update this file when a rule changes; the app reads it at start.",
+  "sources": [
+    {
+      "id": "vob_a_15_1",
+      "level": "national",
+      "cite": "§ 15 Abs. 1 Nr. 1 VOB/A",
+      "title": "Aufklärung des Angebotsinhalts",
+      "quote": "Bei Ausschreibungen darf der Auftraggeber nach Öffnung der Angebote bis zur Zuschlagserteilung von einem Bieter nur Aufklärung verlangen, um sich über [...] die Angemessenheit der Preise, wenn nötig durch Einsicht in die vorzulegenden Preisermittlungen (Kalkulationen), zu unterrichten.",
+      "version": "VOB/A Abschnitt 1, Ausgabe 2019 (BAnz AT 19.02.2019 B2), zuletzt geändert BAnz AT 16.12.2025 B7",
+      "url": "https://www.vergabevorschriften.de/vob-a/15"
+    },
+    {
+      "id": "vob_a_15_2",
+      "level": "national",
+      "cite": "§ 15 Abs. 2 VOB/A",
+      "title": "Folge verweigerter Aufklärung",
+      "quote": "Verweigert ein Bieter die geforderten Aufklärungen und Angaben oder lässt er die ihm gesetzte angemessene Frist unbeantwortet verstreichen, so ist sein Angebot auszuschließen.",
+      "version": "VOB/A Abschnitt 1, Ausgabe 2019, zuletzt geändert BAnz AT 16.12.2025 B7",
+      "url": "https://www.vergabevorschriften.de/vob-a/15"
+    },
+    {
+      "id": "vob_a_16d_1_1",
+      "level": "national",
+      "cite": "§ 16d Abs. 1 Nr. 1 VOB/A",
+      "title": "Kein Zuschlag auf unangemessene Preise",
+      "quote": "Auf ein Angebot mit einem unangemessen hohen oder niedrigen Preis darf der Zuschlag nicht erteilt werden.",
+      "version": "VOB/A Abschnitt 1, Ausgabe 2019, zuletzt geändert BAnz AT 16.12.2025 B7",
+      "url": "https://www.vergabevorschriften.de/vob-a/16d"
+    },
+    {
+      "id": "vob_a_16d_1_2",
+      "level": "national",
+      "cite": "§ 16d Abs. 1 Nr. 2 VOB/A",
+      "title": "Aufklärungspflicht bei unangemessen niedrigem Preis",
+      "quote": "Erscheint ein Angebotspreis unangemessen niedrig und ist anhand vorliegender Unterlagen über die Preisermittlung die Angemessenheit nicht zu beurteilen, ist in Textform vom Bieter Aufklärung über die Ermittlung der Preise für die Gesamtleistung oder für Teilleistungen zu verlangen, gegebenenfalls unter Festlegung einer zumutbaren Antwortfrist.",
+      "version": "VOB/A Abschnitt 1, Ausgabe 2019, zuletzt geändert BAnz AT 16.12.2025 B7",
+      "url": "https://www.vergabevorschriften.de/vob-a/16d"
+    },
+    {
+      "id": "vob_a_eu_16d_1_2",
+      "level": "eu",
+      "cite": "§ 16d EU Abs. 1 Nr. 2 VOB/A",
+      "title": "Aufklärung vor Ablehnung (oberhalb der EU-Schwelle)",
+      "quote": "Erscheint ein Angebotspreis unangemessen niedrig [...], ist vor Ablehnung des Angebots vom Bieter in Textform Aufklärung über die Ermittlung der Preise oder Kosten für die Gesamtleistung oder für Teilleistungen zu verlangen [...].",
+      "version": "VOB/A Abschnitt 2, Ausgabe 2026 vom 22.07.2026 (BAnz AT 24.08.2026 B6)",
+      "url": "https://www.vergabevorschriften.de/vob-a/16d-eu"
+    },
+    {
+      "id": "eu_threshold_works_2026",
+      "level": "eu",
+      "cite": "Art. 4 RL 2014/24/EU",
+      "title": "EU-Schwellenwert Bauaufträge ab 01.01.2026",
+      "quote": "Öffentliche Bauaufträge: 5.404.000 EUR (bis 31.12.2025: 5.538.000 EUR).",
+      "version": "Gültig ab 01.01.2026",
+      "url": "https://www.diearchitekten.org/quicklinks/newsroom/detail/neue-eu-schwellenwerte-zum-112026-veroeffentlicht/"
+    },
+    {
+      "id": "by_kommunal_1_1_1",
+      "level": "bayern",
+      "cite": "Nr. 1.1.1 Bek. Vergabe im kommunalen Bereich (BayVV 73-I)",
+      "title": "Bayerische Kommunen wenden VOB/A Abschnitt 1 an",
+      "quote": "Anzuwenden sind: Teil A: Allgemeine Bestimmungen für die Vergabe von Bauleistungen (Abschnitt 1) in der Fassung der Bekanntmachung vom 31. Januar 2019 (BAnz. AT 19.02.2019 B2).",
+      "version": "Bek. StMI vom 31.07.2018, zuletzt geändert 27.12.2024 (BayMBl. 2025 Nr. 11)",
+      "url": "https://www.gesetze-bayern.de/Content/Document/BayVV_73_I_2325/True"
+    },
+    {
+      "id": "by_kommunal_1_2_1",
+      "level": "bayern",
+      "cite": "Nr. 1.2.1 Bek. Vergabe im kommunalen Bereich (BayVV 73-I)",
+      "title": "Direktauftrag Bauleistungen in Bayern",
+      "quote": "Ein Direktauftrag ohne Durchführung eines Vergabeverfahrens ist [...] zulässig bei der Vergabe von Bauleistungen bis zu einer Wertgrenze von einschließlich 250 000 Euro (ohne Umsatzsteuer).",
+      "version": "Bek. StMI vom 31.07.2018, zuletzt geändert 27.12.2024 (BayMBl. 2025 Nr. 11)",
+      "url": "https://www.gesetze-bayern.de/Content/Document/BayVV_73_I_2325/True"
+    }
+  ]
+}
