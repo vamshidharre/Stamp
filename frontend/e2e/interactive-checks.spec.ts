@@ -20,7 +20,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await page.keyboard.press("Enter");
   const finding = page.locator(".flag.is-selected");
   await expect(finding).toBeFocused();
-  await finding.getByRole("button", { name: "In Entwurf aufnehmen" }).click();
+  await finding.getByRole("button", { name: "Ins Schreiben aufnehmen" }).click();
   await page.getByRole("button", { name: "Entwurf erstellen" }).click();
   const fullView = page.getByRole("button", { name: "Vollansicht" });
   await fullView.click();
@@ -73,7 +73,7 @@ test("interactive bidder history, outcome recording, EN switch, and GAEB upload"
   await expect(page.locator(".alert-value")).toHaveText("23.0%");
   await page.getByRole("button", { name: "All tenders" }).click();
   await expect(page.getByRole("heading", { name: "Tenders", exact: true })).toBeFocused();
-  await page.getByRole("button", { name: "+ New Project" }).click();
+  await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("heading", { name: "Review GAEB files" })).toBeVisible();
   await page.getByRole("button", { name: "Resume review" }).click();
   await expect(page.locator(".alert-value")).toHaveText("23.0%");

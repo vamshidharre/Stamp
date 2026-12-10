@@ -66,10 +66,10 @@ All merged on `main`:
 
 PR #29 adds checks for duplicate and unmatched GAEB item codes, clearer finding actions, a compact bid-gap warning, and recovery messages for failed evidence loading and denied clipboard access.
 
-Last verified on 2026-12-10 for #29:
+Last verified on 2026-12-10:
 
-- Backend: Ruff lint and formatting, ty, Vulture, and **52 pytest cases** pass.
-- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, bilingual evidence errors, denied clipboard access, and a 390 px layout.
+- Backend: Ruff lint and formatting, ty, Vulture, and **57 pytest cases** pass.
+- Frontend: Oxlint, Knip, and the production build pass. **Four Chromium end-to-end tests** cover the demo, GAEB upload, bidder history, keyboard review, the letter dialog, synced trade-group toggling/feedback, bilingual evidence errors, denied clipboard access, and a 390 px layout.
 - The demo shows the values in [CHECKING.md](CHECKING.md#6-click-through-the-demo). It was last run with a real Claude key before #11; after #30 it was run with fixed text blocks only.
 
 ## 4. Open items
@@ -113,5 +113,8 @@ Last verified on 2026-12-10 for #29:
 - 2026-12-10: Removed the bid-gap ruler from the headline box; the box keeps the gap, its status and the flag count (#33).
 - 2026-12-10: Bid cards in "Angebote im Vergleich" show the company name instead of "Bieter A–D" (#34).
 - 2026-12-10: Removed the yellow cost-shift box above the flag cards; the cost shift stays in each explanation and in the letter question. PRD FR-8 updated (#37).
-- 2026-12-10: Issues #31, #22, #25, #20, #26: added `+ New Project` entry tile on `TenderBoard`; backend Claude/fallback item grouping (`grouping.py`) + feedback API synced with `BidBreakdownChart` and collapsible `PriceTable` group subtotals (toggleable on/off); recorded ADR 0002 (whole-offer RCF vs trade-group diagnosis) and ADR 0003 (validated LLM skills & multi-agent freestyle ingestion roadmap).
+- 2026-12-10: Issues #22, #25, #20, #26: backend Claude/fallback item grouping (`grouping.py`) + feedback API synced with `BidBreakdownChart` and collapsible `PriceTable` group subtotals (toggleable on/off); recorded ADR 0002 (whole-offer RCF vs trade-group diagnosis) and ADR 0003 (validated LLM skills & multi-agent freestyle ingestion roadmap).
 - 2026-12-10: Flag cards lead with the deviation from the median and the estimate; explanation and rule fold into "Erklärung und Regel" (#36, part of #42).
+- 2026-12-10: Start screen: the "GAEB-Dateien importieren" dropdown is now a "Neues Projekt" tile next to the sample case; its button opens the upload form (#31).
+- 2026-12-10: After "Entwurf erstellen", the page scrolls to the draft and focuses it (#43).
+- 2026-12-10: Decision buttons renamed to "Ins Schreiben aufnehmen" / "Kein Problem" (EN "Add to letter" / "Not a problem"); the chosen one shows a check mark (#40).

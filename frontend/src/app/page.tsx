@@ -8,6 +8,7 @@ import { type Decision, FlagList } from "@/components/FlagList";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LetterView } from "@/components/LetterView";
+import { NewProjectTile } from "@/components/NewProjectTile";
 import { PriceTable } from "@/components/PriceTable";
 import { RiskList } from "@/components/RiskList";
 import { Summary } from "@/components/Summary";
@@ -62,7 +63,6 @@ export default function Home() {
   const [previewPending, setPreviewPending] = useState(true);
   const [openingDemo, setOpeningDemo] = useState(false);
   const [showBoard, setShowBoard] = useState(true);
-  const [uploadOpen, setUploadOpen] = useState(false);
   const [view, setView] = useState<CaseView | null>(null);
   const [risks, setRisks] = useState<Risk[] | "unavailable" | null>(null);
   const [explanations, setExplanations] = useState<Explanation[] | "unavailable" | null>(null);
@@ -120,7 +120,6 @@ export default function Home() {
       setLetter(null);
       setView(loaded);
       setShowBoard(false);
-      setUploadOpen(false);
       setActiveBidderId(loaded.analysis.lowest_bidder_id);
       const forThisCase =
         <T,>(apply: (value: T) => void) =>
@@ -312,13 +311,11 @@ export default function Home() {
               busy={busy}
               opening={openingDemo}
               openCase={view}
-              uploadOpen={uploadOpen}
               onResumeCase={() => setShowBoard(false)}
               headingRef={boardHeading}
               onOpenDemo={openDemo}
-              onToggleUpload={() => setUploadOpen((openState) => !openState)}
             />
-            {uploadOpen ? <div className="board-import">{uploadDock}</div> : null}
+            <NewProjectTile>{uploadDock}</NewProjectTile>
           </>
         ) : null}
 

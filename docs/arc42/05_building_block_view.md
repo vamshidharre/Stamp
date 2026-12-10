@@ -46,7 +46,7 @@ Grouped by area; every file is listed in [frontend/README.md](../../frontend/REA
 | Area | Parts | Responsibility |
 |---|---|---|
 | Screen | `app/page.tsx`, `app/*.css` | Screen state, loading, letter button; plain CSS |
-| Intake | `TenderBoard`, `UploadDock` | Sample case tile, `+ New Project` tile, and drag-and-drop GAEB upload |
+| Intake | `TenderBoard`, `NewProjectTile`, `UploadDock` | Sample case tile, `New project` tile, and drag-and-drop GAEB upload |
 | Overview | `Summary` | Alert with the bid gap and ranked bid cards |
 | Prices | `PriceTable`, `BidBreakdownChart` | Synced trade-grouped/flat Preisspiegel with subtotals, grouping feedback form, and stacked bid chart |
 | Review | `FlagList`, `RiskList`, `HistoryPanel` | Flag cards with confirm, false alarm and status filter; hazardous-material risks with quotes; project history and outcome form |
