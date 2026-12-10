@@ -1,3 +1,7 @@
+"use client";
+
+import { AlertCircle, CheckCircle2, History, Plus, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -69,86 +73,119 @@ export function HistoryPanel({ bidderId, bidderName, history, onSaveOutcome }: P
     <section className="history-panel">
       <div className="history-head">
         <div>
-          <h2>{t.history.title(label)}</h2>
+          <h2>
+            <History size={17} aria-hidden="true" />
+            <span>{t.history.title(label)}</span>
+          </h2>
           <p className="muted small history-note">{t.history.legalNote}</p>
         </div>
         <div className="history-actions">
-          <span className={statusClass}>{statusText}</span>
-          <button type="button" className="btn btn-compact" onClick={() => setOpenForm((v) => !v)}>
-            {openForm ? t.history.recordCancel : t.history.recordToggle}
-          </button>
+          <span className={statusClass}>
+            {history?.status === "review" ? (
+              <AlertCircle size={13} aria-hidden="true" />
+            ) : history?.status === "ok" ? (
+              <CheckCircle2 size={13} aria-hidden="true" />
+            ) : null}
+            <span>{statusText}</span>
+          </span>
+          <motion.button
+            type="button"
+            className="btn btn-compact"
+            whileTap={{ scale: 0.96 }}
+            transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+            onClick={() => setOpenForm((v) => !v)}
+          >
+            {openForm ? <X size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
+            <span>{openForm ? t.history.recordCancel : t.history.recordToggle}</span>
+          </motion.button>
         </div>
       </div>
 
-      {openForm ? (
-        <form className="history-form" onSubmit={submit}>
-          <p className="muted small history-form-hint">{t.history.recordHint}</p>
-          {formError ? <p className="error">{formError}</p> : null}
-          <div className="history-form-grid">
-            <label>
-              <span>{t.history.fieldProject}</span>
-              <input
-                type="text"
-                required
-                value={projectTitle}
-                onChange={(e) => setProjectTitle(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t.history.fieldYear}</span>
-              <input
-                type="number"
-                min={2000}
-                max={2100}
-                required
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t.history.fieldAwarded}</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                required
-                placeholder="100000.00"
-                value={awarded}
-                onChange={(e) => setAwarded(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t.history.fieldFinal}</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                required
-                placeholder="128000.00"
-                value={finalTotal}
-                onChange={(e) => setFinalTotal(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t.history.fieldDelay}</span>
-              <input
-                type="number"
-                min={0}
-                required
-                value={delayDays}
-                onChange={(e) => setDelayDays(e.target.value)}
-              />
-            </label>
-            <label className="history-note-field">
-              <span>{t.history.fieldNote}</span>
-              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} />
-            </label>
-          </div>
-          <div className="history-form-submit">
-            <button type="submit" className="btn btn-primary btn-compact" disabled={saving}>
-              {saving ? t.history.saving : t.history.save}
-            </button>
-          </div>
-        </form>
-      ) : null}
+      <AnimatePresence initial={false}>
+        {openForm ? (
+          <motion.form
+            key="history-form"
+            className="history-form"
+            initial={{ opacity: 0, y: -6, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.99 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            onSubmit={submit}
+          >
+            <p className="muted small history-form-hint">{t.history.recordHint}</p>
+            {formError ? <p className="error">{formError}</p> : null}
+            <div className="history-form-grid">
+              <label>
+                <span>{t.history.fieldProject}</span>
+                <input
+                  type="text"
+                  required
+                  value={projectTitle}
+                  onChange={(e) => setProjectTitle(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>{t.history.fieldYear}</span>
+                <input
+                  type="number"
+                  min={2000}
+                  max={2100}
+                  required
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>{t.history.fieldAwarded}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  placeholder="100000.00"
+                  value={awarded}
+                  onChange={(e) => setAwarded(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>{t.history.fieldFinal}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  placeholder="128000.00"
+                  value={finalTotal}
+                  onChange={(e) => setFinalTotal(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>{t.history.fieldDelay}</span>
+                <input
+                  type="number"
+                  min={0}
+                  required
+                  value={delayDays}
+                  onChange={(e) => setDelayDays(e.target.value)}
+                />
+              </label>
+              <label className="history-note-field">
+                <span>{t.history.fieldNote}</span>
+                <input type="text" value={note} onChange={(e) => setNote(e.target.value)} />
+              </label>
+            </div>
+            <div className="history-form-submit">
+              <motion.button
+                type="submit"
+                className="btn btn-primary btn-compact"
+                disabled={saving}
+                whileTap={saving ? undefined : { scale: 0.96 }}
+                transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {saving ? t.history.saving : t.history.save}
+              </motion.button>
+            </div>
+          </motion.form>
+        ) : null}
+      </AnimatePresence>
 
       {history && history.project_count > 0 ? (
         <>

@@ -1,8 +1,15 @@
+"use client";
+
+import { Check, FileText, Loader2, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useId, useState } from "react";
+
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Explanation, Flag } from "@/lib/api";
 import { bidderLetter } from "@/lib/format";
 
 export type Decision = "confirmed" | "dismissed";
+type FilterKind = "all" | "open" | "confirmed" | "dismissed";
 
 interface Props {
   flags: Flag[];
@@ -14,77 +21,171 @@ interface Props {
 
 export function FlagList({ flags, explanations, decisions, selected, onDecide }: Props) {
   const { t, fmt } = useI18n();
+  const [filter, setFilter] = useState<FilterKind>("all");
+  const filterGroupId = useId();
   const byId = new Map((explanations ?? []).map((item) => [item.flag_id, item]));
+
+  const counts = {
+    all: flags.length,
+    open: flags.filter((f) => !decisions[f.flag_id]).length,
+    confirmed: flags.filter((f) => decisions[f.flag_id] === "confirmed").length,
+    dismissed: flags.filter((f) => decisions[f.flag_id] === "dismissed").length,
+  };
+
+  const visibleFlags = flags.filter((flag) => {
+    const d = decisions[flag.flag_id];
+    if (filter === "open") return !d;
+    if (filter === "confirmed") return d === "confirmed";
+    if (filter === "dismissed") return d === "dismissed";
+    return true;
+  });
+
+  const filterTabs: { key: FilterKind; label: string; count: number }[] = [
+    { key: "all", label: t.flags.filterAll, count: counts.all },
+    { key: "open", label: t.flags.filterOpen, count: counts.open },
+    { key: "confirmed", label: t.flags.filterConfirmed, count: counts.confirmed },
+    { key: "dismissed", label: t.flags.filterDismissed, count: counts.dismissed },
+  ];
+
   return (
-    <ul className="flags">
-      {flags.map((flag) => {
-        const explanation = byId.get(flag.flag_id);
-        const decision = decisions[flag.flag_id];
-        return (
-          <li
-            key={flag.flag_id}
-            id={`flag-${flag.flag_id}`}
-            className={`flag flag-card-${flag.kind} ${selected === flag.flag_id ? "is-selected" : ""} ${decision ? `is-${decision}` : ""}`}
-          >
-            <header>
-              <span className={`tag tag-${flag.kind}`}>{t.flags.kind[flag.kind]}</span>
-              <span className="flag-title">
-                {t.common.bidder(bidderLetter(flag.bidder_id))} · {t.common.item(flag.oz)}{" "}
-                <span lang="de">{flag.short_text}</span>
-              </span>
-            </header>
-            <p className="flag-numbers num">
-              {fmt.money(flag.unit_price)}/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
-            </p>
-            <ul className="flag-refs">
-              {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
-                <li>
-                  {t.flags.insteadOfMedian}: {fmt.money(flag.median_unit_price)} ({fmt.signedPct(flag.deviation_pct)})
-                </li>
-              ) : null}
-              {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
-                <li>
-                  {t.flags.estimate}: {fmt.money(flag.estimate_unit_price)} ({fmt.signedPct(flag.estimate_deviation_pct)})
-                </li>
-              ) : null}
-            </ul>
-            <p className="flag-basis small">
-              {flag.basis.map((basis) => (
-                <span key={basis} className="chip">
-                  {t.flags.basis[basis]}
-                </span>
-              ))}
-            </p>
-            <p className="flag-text" lang="de">
-              {explanation ? explanation.text : <span className="muted">{t.flags.explanationLoading}</span>}
-            </p>
-            <footer>
-              <span className="muted small">
-                {t.flags.rule(flag.kind, flag.basis)}
-                {explanation
-                  ? ` · ${explanation.by_claude ? t.flags.explanationByClaude : t.flags.explanationByTemplate}`
-                  : ""}
-              </span>
-              <span className="decide">
+    <div className="flags-wrap">
+      {flags.length > 1 ? (
+        <LayoutGroup id={`flag-filter-${filterGroupId}`}>
+          <div className="flag-filters" role="group">
+            {filterTabs.map((tab) => {
+              const active = filter === tab.key;
+              return (
                 <button
+                  key={tab.key}
                   type="button"
-                  className={decision === "confirmed" ? "btn btn-on" : "btn"}
-                  onClick={() => onDecide(flag.flag_id, "confirmed")}
+                  aria-pressed={active}
+                  className={active ? "flag-filter-btn is-active" : "flag-filter-btn"}
+                  onClick={() => setFilter(tab.key)}
                 >
-                  {t.flags.confirm}
+                  {active ? (
+                    <motion.span
+                      layoutId="flag-filter-pill"
+                      className="flag-filter-pill"
+                      transition={{ type: "spring", duration: 0.32, bounce: 0 }}
+                    />
+                  ) : null}
+                  <span className="flag-filter-text">
+                    {tab.label} <span className="flag-filter-count num">{tab.count}</span>
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  className={decision === "dismissed" ? "btn btn-off" : "btn"}
-                  onClick={() => onDecide(flag.flag_id, "dismissed")}
+              );
+            })}
+          </div>
+        </LayoutGroup>
+      ) : null}
+
+      {visibleFlags.length === 0 ? (
+        <p className="muted small">{t.flags.noMatchesFilter}</p>
+      ) : (
+        <ul className="flags">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visibleFlags.map((flag) => {
+              const explanation = byId.get(flag.flag_id);
+              const decision = decisions[flag.flag_id];
+              const KindIcon = flag.kind === "dumping" ? TrendingDown : TrendingUp;
+              return (
+                <motion.li
+                  key={flag.flag_id}
+                  layout="position"
+                  id={`flag-${flag.flag_id}`}
+                  initial={{ opacity: 0, y: 8, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                  className={`flag flag-card-${flag.kind} ${selected === flag.flag_id ? "is-selected" : ""} ${decision ? `is-${decision}` : ""}`}
                 >
-                  {t.flags.dismiss}
-                </button>
-              </span>
-            </footer>
-          </li>
-        );
-      })}
-    </ul>
+                  <header>
+                    <span className={`tag tag-${flag.kind}`}>
+                      <KindIcon size={13} aria-hidden="true" />
+                      <span>{t.flags.kind[flag.kind]}</span>
+                    </span>
+                    <span className="flag-title">
+                      {t.common.bidder(bidderLetter(flag.bidder_id))} · {t.common.item(flag.oz)}{" "}
+                      <span lang="de">{flag.short_text}</span>
+                    </span>
+                  </header>
+                  <p className="flag-numbers num">
+                    {fmt.money(flag.unit_price)}/{flag.unit} · {fmt.qty(flag.qty)} {flag.unit}
+                  </p>
+                  <ul className="flag-refs">
+                    {flag.median_unit_price !== null && flag.deviation_pct !== null ? (
+                      <li>
+                        {t.flags.insteadOfMedian}: {fmt.money(flag.median_unit_price)} ({fmt.signedPct(flag.deviation_pct)})
+                      </li>
+                    ) : null}
+                    {flag.estimate_unit_price !== null && flag.estimate_deviation_pct !== null ? (
+                      <li>
+                        {t.flags.estimate}: {fmt.money(flag.estimate_unit_price)} ({fmt.signedPct(flag.estimate_deviation_pct)})
+                      </li>
+                    ) : null}
+                  </ul>
+                  <p className="flag-basis small">
+                    {flag.basis.map((basis) => (
+                      <span key={basis} className="chip">
+                        {t.flags.basis[basis]}
+                      </span>
+                    ))}
+                  </p>
+                  <p className="flag-text" lang="de">
+                    {explanation ? (
+                      explanation.text
+                    ) : (
+                      <span className="muted flag-loading">
+                        <Loader2 size={13} className="spin" aria-hidden="true" />
+                        <span>{t.flags.explanationLoading}</span>
+                      </span>
+                    )}
+                  </p>
+                  <footer>
+                    <span className="muted small flag-source-line">
+                      <span>{t.flags.rule(flag.kind, flag.basis)}</span>
+                      {explanation ? (
+                        <span className="flag-author-chip">
+                          {explanation.by_claude ? (
+                            <Sparkles size={12} aria-hidden="true" />
+                          ) : (
+                            <FileText size={12} aria-hidden="true" />
+                          )}
+                          <span>
+                            {explanation.by_claude ? t.flags.explanationByClaude : t.flags.explanationByTemplate}
+                          </span>
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="decide">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+                        className={decision === "confirmed" ? "btn btn-on" : "btn"}
+                        onClick={() => onDecide(flag.flag_id, "confirmed")}
+                      >
+                        <Check size={14} aria-hidden="true" />
+                        <span>{t.flags.confirm}</span>
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+                        className={decision === "dismissed" ? "btn btn-off" : "btn"}
+                        onClick={() => onDecide(flag.flag_id, "dismissed")}
+                      >
+                        <X size={14} aria-hidden="true" />
+                        <span>{t.flags.dismiss}</span>
+                      </motion.button>
+                    </span>
+                  </footer>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
+      )}
+    </div>
   );
 }

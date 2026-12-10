@@ -274,7 +274,7 @@ export function BidBreakdownChart({
       <div className="breakdown-layout">
         <div className="breakdown-chart-wrap">
           <svg
-            viewBox="0 0 760 326"
+            viewBox="0 0 820 326"
             className="breakdown-svg"
             role="img"
             aria-label={t.chart.title}
@@ -488,7 +488,7 @@ export function BidBreakdownChart({
                 <rect
                   x={chartRight + 10}
                   y={yEstimateLabel - 11}
-                  width={176}
+                  width={234}
                   height={22}
                   rx={4}
                   fill="#1f3a5f"
@@ -525,7 +525,7 @@ export function BidBreakdownChart({
                 <rect
                   x={chartRight + 10}
                   y={yMedianLabel - 11}
-                  width={176}
+                  width={234}
                   height={22}
                   rx={4}
                   fill="#0f766e"

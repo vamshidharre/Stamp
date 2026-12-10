@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { createFormatters, type Formatters } from "@/lib/format";
@@ -34,7 +35,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [locale],
   );
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useI18n(): I18nContextValue {
